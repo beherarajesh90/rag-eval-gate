@@ -108,4 +108,5 @@ def test_render_blueprint_uses_free_docker_plan_and_unsynced_key():
     # Values the owner edits in the dashboard must not be reapplied from YAML on each sync.
     origin = text[text.index("key: ALLOWED_ORIGIN"):]
     assert origin.splitlines()[1].strip() == "sync: false"
+    assert "key: TRUSTED_PROXY_HOPS" in text
     assert "buildFilter:" in text and "frontend" not in text.split("buildFilter:")[1]

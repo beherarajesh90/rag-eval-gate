@@ -39,13 +39,14 @@ class QueryRequest(BaseModel):
     project: Literal["fastapi"] | None = None
 
 
-def client_key(request: Request) -> str:
-    """Rightmost X-Forwarded-For entry (added by the platform proxy; earlier entries are
-    client-controlled), else the socket peer."""
+def client_key(request: Request, trusted_proxy_hops: int = 0) -> str:
+    """The X-Forwarded-For entry just left of the `trusted_proxy_hops` entries our own
+    platform proxies append (entries further left are client-controlled), else the
+    socket peer. A chain shorter than expected falls back to its leftmost entry."""
     forwarded = request.headers.get("x-forwarded-for", "")
     parts = [p.strip() for p in forwarded.split(",") if p.strip()]
     if parts:
-        return parts[-1]
+        return parts[max(len(parts) - 1 - trusted_proxy_hops, 0)]
     return request.client.host if request.client else "unknown"
 
 
@@ -77,7 +78,7 @@ def create_app(settings: Settings, index: Index, llm: LLMClient) -> FastAPI:
     def debug_client(request: Request) -> dict[str, str]:
         return {
             "x_forwarded_for": request.headers.get("x-forwarded-for", ""),
-            "client_key": client_key(request),
+            "client_key": client_key(request, settings.trusted_proxy_hops),
         }
 
     @app.post("/query")
@@ -85,7 +86,7 @@ def create_app(settings: Settings, index: Index, llm: LLMClient) -> FastAPI:
         question = body.question.strip()
         if not question or len(body.question) > settings.max_question_chars:
             raise HTTPException(422, f"question must be 1 to {settings.max_question_chars} characters")
-        if not per_ip.allow(client_key(request)) or not daily.take():
+        if not per_ip.allow(client_key(request, settings.trusted_proxy_hops)) or not daily.take():
             return JSONResponse(QUOTA_REACHED, status_code=429)
         log.info("query accepted (chars=%d, project=%s)", len(question), body.project)
 

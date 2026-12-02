@@ -54,3 +54,8 @@ def test_require_llm_key_returns_key_when_present():
 def test_require_llm_key_raises_when_missing():
     with pytest.raises(ValueError, match="GROQ_API_KEY"):
         Settings.from_env({}).require_llm_key()
+
+
+def test_trusted_proxy_hops_defaults_to_zero_and_reads_env():
+    assert Settings.from_env({}).trusted_proxy_hops == 0
+    assert Settings.from_env({"TRUSTED_PROXY_HOPS": "2"}).trusted_proxy_hops == 2

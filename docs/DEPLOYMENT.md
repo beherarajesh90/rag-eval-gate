@@ -92,3 +92,4 @@ Note on CORS: `ALLOWED_ORIGIN` takes a comma-separated list (trailing slashes ig
 - Render may restart a free service at any time. The in-memory daily cap resets then; Groq's own limits remain the backstop.
 - The service is created from `render.yaml` (New > Blueprint). `GROQ_API_KEY` is `sync: false`: entered in the dashboard, never committed. The container listens on Render's `PORT`.
 - Source: render.com/docs/free.
+- Proxy chain, measured 2026-12-02 from one network with a spoofed header: `X-Forwarded-For` arrives as `[client-supplied..., real client, Render edge (public), Render internal (private)]`. The rightmost entry is a shared private address, so keying the per-IP limit on it would make one bucket for every visitor. `TRUSTED_PROXY_HOPS=2` (set in `render.yaml`) keys on the real client entry; a spoofed left value cannot move it.

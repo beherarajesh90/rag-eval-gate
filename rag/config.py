@@ -20,6 +20,8 @@ class Settings:
     max_question_chars: int = 500
     daily_cap: int = 30
     per_ip_per_minute: int = 2
+    # Proxies that append to X-Forwarded-For after the real client (Render: 2). 0 = rightmost entry.
+    trusted_proxy_hops: int = 0
     allowed_origin: str = "http://localhost:3000"
     index_dir: str = "index/bm25"
     chunks_path: str = "data/chunks.jsonl"
@@ -41,6 +43,7 @@ class Settings:
             max_question_chars=int(get("MAX_QUESTION_CHARS", str(d.max_question_chars))),
             daily_cap=int(get("DAILY_CAP", str(d.daily_cap))),
             per_ip_per_minute=int(get("PER_IP_PER_MINUTE", str(d.per_ip_per_minute))),
+            trusted_proxy_hops=int(get("TRUSTED_PROXY_HOPS", str(d.trusted_proxy_hops))),
             allowed_origin=get("ALLOWED_ORIGIN", d.allowed_origin),
             index_dir=get("INDEX_DIR", d.index_dir),
             chunks_path=get("CHUNKS_PATH", d.chunks_path),

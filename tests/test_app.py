@@ -163,3 +163,28 @@ def test_debug_client_echoes_only_the_callers_own_forwarding_data():
     r = _client().get("/debug/client", headers={"X-Forwarded-For": "1.1.1.1, 2.2.2.2"})
     assert r.status_code == 200
     assert r.json() == {"x_forwarded_for": "1.1.1.1, 2.2.2.2", "client_key": "2.2.2.2"}
+
+
+def test_client_key_skips_trusted_proxy_hops_and_ignores_spoofed_entries():
+    # Chain measured on Render: [client-supplied..., real client, edge proxy, internal proxy].
+    s = replace(BASE, trusted_proxy_hops=2)
+    c = _client(s)
+    real = c.get("/debug/client", headers={"X-Forwarded-For": "198.51.100.7, 104.16.0.1, 10.0.0.5"})
+    spoofed = c.get("/debug/client", headers={"X-Forwarded-For": "203.0.113.9, 198.51.100.7, 104.16.0.1, 10.0.0.5"})
+    assert real.json()["client_key"] == "198.51.100.7"
+    assert spoofed.json()["client_key"] == "198.51.100.7"
+
+
+def test_client_key_with_short_chain_uses_leftmost_entry():
+    c = _client(replace(BASE, trusted_proxy_hops=2))
+    assert c.get("/debug/client", headers={"X-Forwarded-For": "10.0.0.5"}).json()["client_key"] == "10.0.0.5"
+
+
+def test_per_ip_limit_separates_clients_behind_the_same_proxies():
+    s = replace(BASE, trusted_proxy_hops=2, per_ip_per_minute=1, daily_cap=100)
+    c = _client(s)
+    a = {"X-Forwarded-For": "198.51.100.7, 104.16.0.1, 10.0.0.5"}
+    b = {"X-Forwarded-For": "198.51.100.8, 104.16.0.1, 10.0.0.5"}
+    assert c.post("/query", json={"question": "q"}, headers=a).status_code == 200
+    assert c.post("/query", json={"question": "q"}, headers=b).status_code == 200
+    assert c.post("/query", json={"question": "q"}, headers=a).status_code == 429

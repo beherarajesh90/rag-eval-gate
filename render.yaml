@@ -23,5 +23,7 @@ services:
         sync: false
       - key: ALLOWED_ORIGIN
         sync: false
+      - key: TRUSTED_PROXY_HOPS
+        value: "2"
       - key: GENERATOR_MODEL
         value: openai/gpt-oss-120b
