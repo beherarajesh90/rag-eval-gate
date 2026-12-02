@@ -63,7 +63,7 @@ def resolve_code_includes(text: str, repo_root: Path) -> str:
     root = repo_root.resolve()
     seen: set[tuple[str, str]] = set()
 
-    def inline(rel: str, ln_spec: str) -> str:
+    def inline(rel: str, ln_spec: str, fenced: bool) -> str:
         target = (base / rel).resolve()
         if not target.is_relative_to(root) or not target.is_file():
             return f"[missing code: {rel}]"
@@ -74,15 +74,19 @@ def resolve_code_includes(text: str, repo_root: Path) -> str:
         code = target.read_text(encoding="utf-8").rstrip("\n")
         if ln_spec:
             code = _select_lines(code, ln_spec)
+        if not fenced:
+            return code
         lang = _LANG_BY_SUFFIX.get(target.suffix, "")
         return f"```{lang}\n{code}\n```"
 
     def star(m: re.Match[str]) -> str:
+        # {* *} stands alone in the docs, so it becomes its own fenced block.
         ln = _LN_SPEC.search(m.group(2))
-        return inline(m.group(1), ln.group(1) if ln else "")
+        return inline(m.group(1), ln.group(1) if ln else "", fenced=True)
 
     def bang(m: re.Match[str]) -> str:
-        return inline(m.group(1), "")
+        # {! !} already sits inside a fence in the docs, so it inlines raw code.
+        return inline(m.group(1), "", fenced=False)
 
     return _BANG_INCLUDE.sub(bang, _STAR_INCLUDE.sub(star, text))
 

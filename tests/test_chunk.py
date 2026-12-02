@@ -105,9 +105,10 @@ def test_resolve_code_includes_inlines_star_directive(tmp_path: Path):
 
 def test_resolve_code_includes_inlines_bang_directives(tmp_path: Path):
     root = _repo_with_code(tmp_path)
-    out = resolve_code_includes("{!> ../../docs_src/x/c.js!}\n{!../../docs_src/x/t.py!}", root)
-    assert "```javascript\nconsole.log(1)\n```" in out
-    assert "```python\nprint('hi')\n```" in out
+    # Bang includes sit inside an existing fence in the docs, so they inline raw code.
+    text = "```js\n{!> ../../docs_src/x/c.js!}\n```\n```py\n{!../../docs_src/x/t.py!}\n```"
+    out = resolve_code_includes(text, root)
+    assert out == "```js\nconsole.log(1)\n```\n```py\nprint('hi')\n```"
 
 
 def test_resolve_code_includes_marks_missing_file(tmp_path: Path):

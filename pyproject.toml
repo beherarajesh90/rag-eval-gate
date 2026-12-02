@@ -9,6 +9,8 @@ description = "Hybrid RAG over the FastAPI docs with a calibrated judge and CI e
 requires-python = ">=3.12"
 dependencies = [
   "bm25s",
+  "PyStemmer",
+  "numpy",
   "fastapi",
   "uvicorn[standard]",
   "groq",

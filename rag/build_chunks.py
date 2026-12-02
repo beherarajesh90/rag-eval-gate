@@ -1,0 +1,64 @@
+"""Build data/chunks.jsonl from the fetched docs.
+
+Usage: python -m rag.build_chunks   (reads data/raw/fastapi, writes data/chunks.jsonl)
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict
+from pathlib import Path
+
+from rag.chunk import chunk_markdown, resolve_code_includes
+from rag.fetch_docs import DEFAULT_EXCLUDES, ENGLISH_DOCS, select_markdown_files
+from rag.types import Chunk
+
+# Citation links point at the rendered docs site: GitHub does not render the mkdocs
+# `{ #id }` heading ids or the code-include directives. The live site can drift from the
+# pinned SHA; `source` + `anchor` stay the stable key for gold labels.
+DOCS_SITE = "https://fastapi.tiangolo.com/"
+
+
+def page_url_for(source: str) -> str:
+    rel = source.removeprefix(ENGLISH_DOCS.as_posix() + "/")
+    if rel == "index.md":
+        path = ""
+    elif rel.endswith("/index.md"):
+        path = rel.removesuffix("index.md")
+    else:
+        path = rel.removesuffix(".md") + "/"
+    return DOCS_SITE + path
+
+
+def build_chunks(repo_root: Path, project: str, exclude: tuple[str, ...] = DEFAULT_EXCLUDES) -> list[Chunk]:
+    chunks: list[Chunk] = []
+    for md in select_markdown_files(repo_root, exclude):
+        source = md.relative_to(repo_root).as_posix()
+        text = resolve_code_includes(md.read_text(encoding="utf-8"), repo_root)
+        chunks.extend(chunk_markdown(text, source=source, project=project, page_url=page_url_for(source)))
+    return chunks
+
+
+def write_chunks(chunks: list[Chunk], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        for c in chunks:
+            f.write(json.dumps(asdict(c), ensure_ascii=False) + "\n")
+
+
+def read_chunks(path: Path) -> list[Chunk]:
+    chunks: list[Chunk] = []
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                d = json.loads(line)
+                d["heading_path"] = tuple(d["heading_path"])
+                chunks.append(Chunk(**d))
+    return chunks
+
+
+if __name__ == "__main__":
+    out = Path("data/chunks.jsonl")
+    built = build_chunks(Path("data/raw/fastapi"), "fastapi")
+    write_chunks(built, out)
+    print(f"wrote {len(built)} chunks to {out} ({out.stat().st_size / 1e6:.2f} MB)")
