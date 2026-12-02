@@ -64,7 +64,7 @@ Decided 2026-12-02. The owner asked Claude to produce the labels (golden questio
 2. ~~Human labeling time.~~ Resolved: D12. Remaining need: the owner sets aside review time in P2 (about 150 questions, about 150 judge examples, plus about 50 blind labels). Build a fast review tool (CLI or sheet) so each item takes seconds.
 3. **Which Groq and Gemini models** to pin. Verify current names and free-tier limits at the start of P0.
 4. **Which model drafts labels.** Pick in P2: a strong model from a family different from the judge (the owner has a small paid budget for offline work).
-5. **Reranker choice** after CPU latency benchmark in P1.
+5. ~~Reranker choice after CPU latency benchmark in P1.~~ Partly resolved 2026-12-02 (`docs/DEPLOYMENT.md`, "P1 model benchmark"): no local reranker fits Render free. Remaining choice: a hosted rerank API with a usable free tier, or offline-only reranking in the ablation.
 6. **Code includes and API stubs** handling in the chunker, after inspecting raw markdown in P0.
 7. **Smoke set size**, after free-tier call arithmetic in P2.
 

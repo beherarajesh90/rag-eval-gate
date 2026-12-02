@@ -94,6 +94,27 @@ Note on CORS: `ALLOWED_ORIGIN` takes a comma-separated list (trailing slashes ig
 - Source: render.com/docs/free.
 - Proxy chain, measured 2026-12-02 from one network with a spoofed header: `X-Forwarded-For` arrives as `[client-supplied..., real client, Render edge (public), Render internal (private)]`. The rightmost entry is a shared private address, so keying the per-IP limit on it would make one bucket for every visitor. `TRUSTED_PROXY_HOPS=2` (set in `render.yaml`) keys on the real client entry; a spoofed left value cannot move it.
 
+### P1 model benchmark (2026-12-02)
+
+Render free is 0.1 CPU and 512 MB RAM (render.com/docs/compute-plans). Measured locally on Windows, one process per model, one thread (`OMP_NUM_THREADS=1`, `torch.set_num_threads(1)`, fastembed `threads=1`), on the real FastAPI chunks (most are long and truncated at 512 tokens). Memory is the Windows working set, so treat it as approximate. Render's 0.1 CPU should be roughly 10 times slower than one local thread. That factor is an estimate, not a measurement.
+
+| Setup | RSS after load | Peak | Work measured | Time (one local thread) |
+|---|---|---|---|---|
+| Python + bm25s + chunks (baseline) | 56 MB | 56 MB | n/a | n/a |
+| fastembed (ONNX) bge-small-en-v1.5 | 219 MB | 1288 MB after batch embedding | 600 chunks / one query | 322 s / 11 ms p50, 18 ms p95 |
+| sentence-transformers (torch) bge-small-en-v1.5 | 536 MB | 923 MB | 600 chunks / one query | 155 s / 23 ms p50 |
+| fastembed MiniLM-L6 cross-encoder | 201 MB | 1325 MB | rerank 20 chunks | 5.5 s p50, 6.1 s p95 |
+| sentence-transformers MiniLM-L6 cross-encoder | 491 MB | 723 MB | rerank 20 chunks | 5.4 s p50, 6.2 s p95 |
+| fastembed bge-reranker-base | 1423 MB | 2085 MB | rerank 20 chunks | 34 s p50 |
+| sentence-transformers bge-reranker-base | 1792 MB | 2177 MB | rerank 20 chunks | 20 s p50 |
+
+Conclusions:
+- **No local reranker on Render free.** Even MiniLM-L6 needs about 5 s per query on one local thread, so about a minute at 0.1 CPU. `bge-reranker-base` does not fit in memory. Live reranking needs a hosted API (free tier to be verified), or reranking is measured offline in the ablation only.
+- **Query embedding can run locally** with fastembed's ONNX bge-small: about 220 MB after load and about 11 ms per query on one local thread. Torch-based sentence-transformers does not fit (536 MB after load).
+- **No document embedding at runtime.** Batch embedding is slow and pushes the ONNX memory arena past 1 GB. Corpus vectors are computed offline and shipped with the image. For lab uploads, dense retrieval and the semantic chunker use a hosted embedding API or are shown on the preset documents only (D14 "Models in the lab").
+- **Still to verify on Render:** the deployed service's real memory with the fastembed query model loaded, and query latency at 0.1 CPU.
+- Script: a throwaway spike, not committed. Rerun it the same way before any model change.
+
 ### Live URLs (P0 exit check, 2026-12-02)
 
 - Frontend (Vercel Hobby, project `rag-eval-gate`): https://rag-eval-gate-ivory.vercel.app
