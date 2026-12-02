@@ -75,3 +75,12 @@ Sources: Groq docs (`console.groq.com/docs/rate-limits`, `/docs/models`, `/docs/
 - Against 8,000 tokens/minute and 200,000 tokens/day: about 2 to 5 requests a minute and 50 to 130 a day. `DAILY_CAP=30` stays conservative until real usage is measured from response `usage` fields.
 
 Note on CORS: `ALLOWED_ORIGIN` takes a comma-separated list (trailing slashes ignored), for example `https://<project>.vercel.app,http://localhost:3000`. Vercel preview-deployment URLs are not allowed and will show CORS errors; test against production or add the preview URL explicitly.
+
+### Live Groq check (2026-12-02, `openai/gpt-oss-120b`, reasoning_effort=low, include_reasoning=false)
+
+- Streamed deltas carried only `role` and `content`; no reasoning text reached the answer.
+- `finish_reason=stop` on every call; reasoning used 8 to 38 tokens; full requests used 670 to 780 tokens (prompt about 550 to 690, completion 30 to 230).
+- First token in 0.3 to 0.8 s; whole answer in about 1 s.
+- Off-topic question ("What is the capital of France?") returned exactly the abstention sentence at temperature 0 and 0.6. Temperature stays 0: no repetition or truncation seen.
+- At about 750 tokens per request, 200,000 tokens/day allows roughly 250 requests a day; the 8,000 tokens/minute limit allows roughly 10 a minute. `DAILY_CAP=30` is now very conservative and can be raised after launch.
+- gpt-oss often cites as `【2】` instead of `[2]`; the parser accepts both, and the prompt asks for ASCII brackets.

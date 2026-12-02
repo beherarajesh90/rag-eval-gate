@@ -39,6 +39,19 @@ def test_extract_citations_returns_sorted_unique_in_range():
     assert extract_citations("a [2] b [1][2] c", n_hits=3) == [1, 2]
 
 
+def test_extract_citations_accepts_fullwidth_brackets_used_by_gpt_oss():
+    assert extract_citations("Use it 【2】 and 【1†L3-L5】.", n_hits=3) == [1, 2]
+
+
+def test_extract_citations_ignores_non_numeric_brackets():
+    assert extract_citations('allow_origins=["*"] see [1]', n_hits=3) == [1]
+
+
+def test_system_prompt_asks_for_ascii_square_brackets():
+    msgs = build_messages("q", [_hit(0)])
+    assert "ASCII square brackets" in msgs[0]["content"]
+
+
 def test_extract_citations_drops_out_of_range_and_handles_none():
     assert extract_citations("x [9] [0]", n_hits=3) == []
     assert extract_citations("no cites", n_hits=3) == []
