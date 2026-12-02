@@ -19,6 +19,13 @@ def test_tokenize_lowercases_stems_and_drops_stopwords():
     assert tokenize("The Parameters are declared") == ["paramet", "declar"]
 
 
+def test_tokenize_query_also_drops_question_words():
+    from rag.bm25 import tokenize_query
+
+    assert tokenize_query("How do I declare a path parameter?") == ["declar", "path", "paramet"]
+    assert tokenize("How do I declare") == ["how", "do", "declar"]  # corpus side keeps them
+
+
 def test_bm25_ranks_matching_chunk_first():
     hits = BM25Index.build(CHUNKS).search("query parameters", k=3)
     assert hits[0].chunk.id == "c1"

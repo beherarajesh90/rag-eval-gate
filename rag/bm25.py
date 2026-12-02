@@ -18,9 +18,30 @@ _STOP = frozenset(STOPWORDS_EN)
 _STEMMER = Stemmer.Stemmer("english")
 
 
+# Generic question scaffolding that users type but docs rarely use as content. Dropped
+# from queries only; it is not tuned to any particular question.
+_QUESTION_WORDS = frozenset(
+    "how what which why when where who whom do does did can could should would will i me my we you your".split()
+)
+
+
 def tokenize(text: str) -> list[str]:
     words = [w for w in _WORD.findall(text.lower()) if w not in _STOP]
     return _STEMMER.stemWords(words)
+
+
+def tokenize_query(text: str) -> list[str]:
+    words = [w for w in _WORD.findall(text.lower()) if w not in _STOP and w not in _QUESTION_WORDS]
+    return _STEMMER.stemWords(words)
+
+
+def index_text(chunk: Chunk) -> str:
+    """Text that BM25 indexes: the full heading path (page title included) plus the chunk.
+
+    Chunk.text carries only the deepest heading, so without this a section loses its page
+    title as a retrieval signal. Chunk.text itself is unchanged (it is what the LLM sees).
+    """
+    return " ".join(chunk.heading_path) + "\n" + chunk.text
 
 
 class BM25Index:
@@ -34,13 +55,13 @@ class BM25Index:
     @classmethod
     def build(cls, chunks: list[Chunk]) -> BM25Index:
         retriever = bm25s.BM25()
-        retriever.index([tokenize(c.text) for c in chunks], show_progress=False)
+        retriever.index([tokenize(index_text(c)) for c in chunks], show_progress=False)
         return cls(retriever, list(chunks))
 
     def search(self, query: str, k: int, project: str | None = None) -> list[Hit]:
         """Top-k hits with score > 0. The project filter applies before truncation."""
         vocab = self._retriever.vocab_dict
-        terms = [t for t in tokenize(query) if t in vocab]
+        terms = [t for t in tokenize_query(query) if t in vocab]
         if not terms or k <= 0:
             return []
         scores = self._retriever.get_scores(terms)
