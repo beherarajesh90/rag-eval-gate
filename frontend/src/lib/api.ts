@@ -7,9 +7,16 @@ export const UNREACHABLE_MESSAGE = "Could not reach the server. It may be waking
 export const UNAVAILABLE_MESSAGE = "The server is starting up or unavailable. Try again in a minute.";
 export const INVALID_MESSAGE = `Please enter a question of 1 to ${MAX_QUESTION_CHARS} characters.`;
 export const INTERRUPTED_MESSAGE = "The answer was interrupted. Please try again.";
+export const NOT_CONFIGURED_MESSAGE =
+  "This site is not connected to its backend (NEXT_PUBLIC_API_URL is not set at build time).";
 
 function baseUrl(apiUrl?: string): string {
   return (apiUrl ?? process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+}
+
+/** False when no backend URL was set at build time (NEXT_PUBLIC_* values are inlined by next build). */
+export function isConfigured(apiUrl?: string): boolean {
+  return baseUrl(apiUrl) !== "";
 }
 
 export function isValidQuestion(question: string): boolean {
@@ -27,6 +34,10 @@ export async function streamQuery(
   opts: { apiUrl?: string; signal?: AbortSignal } = {},
 ): Promise<void> {
   if (!isValidQuestion(question)) return;
+  if (!isConfigured(opts.apiUrl)) {
+    onEvent({ type: "error", message: NOT_CONFIGURED_MESSAGE });
+    return;
+  }
 
   let response: Response;
   try {

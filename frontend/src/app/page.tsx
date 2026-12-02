@@ -1,12 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { MAX_QUESTION_CHARS, checkHealth, isValidQuestion, streamQuery } from "@/lib/api";
+import {
+  MAX_QUESTION_CHARS,
+  NOT_CONFIGURED_MESSAGE,
+  checkHealth,
+  isConfigured,
+  isValidQuestion,
+  streamQuery,
+} from "@/lib/api";
 import type { Citation } from "@/lib/sse";
 import styles from "./page.module.css";
 
 type Status = "idle" | "waiting" | "streaming" | "done" | "error";
-type Server = "checking" | "ready" | "waking";
+type Server = "checking" | "ready" | "waking" | "unconfigured";
 
 const EXAMPLES = [
   "How do I declare a path parameter?",
@@ -32,6 +39,10 @@ export default function Home() {
     let cancelled = false;
     let attempts = 0;
     async function poll() {
+      if (!isConfigured()) {
+        setServer("unconfigured");
+        return;
+      }
       while (!cancelled && attempts < HEALTH_POLL_LIMIT) {
         attempts += 1;
         if (await checkHealth()) {
@@ -109,6 +120,7 @@ export default function Home() {
           {server === "checking" && "Checking server…"}
           {server === "ready" && "Server ready"}
           {server === "waking" && "Waking the server, which can take about 30 seconds on the free tier…"}
+          {server === "unconfigured" && NOT_CONFIGURED_MESSAGE}
         </p>
       </header>
 
@@ -152,7 +164,7 @@ export default function Home() {
       </form>
 
       <section className={styles.result} aria-live="polite">
-        {status === "waiting" && <p className={styles.note}>Waiting for the server. A cold start can take about 30 seconds.</p>}
+        {status === "waiting" && server !== "ready" && <p className={styles.note}>Waiting for the server. A cold start can take about 30 seconds.</p>}
         {answer && <pre className={styles.answer}>{answer}</pre>}
         {error && <p className={styles.error}>{error}</p>}
 

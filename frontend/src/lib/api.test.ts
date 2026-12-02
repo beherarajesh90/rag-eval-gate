@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   INTERRUPTED_MESSAGE,
+  NOT_CONFIGURED_MESSAGE,
+  isConfigured,
   QUOTA_MESSAGE,
   UNAVAILABLE_MESSAGE,
   UNREACHABLE_MESSAGE,
@@ -70,6 +72,19 @@ describe("streamQuery", () => {
       { type: "token", text: "a" },
       { type: "error", message: INTERRUPTED_MESSAGE },
     ]);
+  });
+
+  it("reports a config error without fetching when no API URL is configured", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "");
+    const events: QueryEvent[] = [];
+    await streamQuery("How?", (e) => events.push(e), { apiUrl: "" });
+    expect(events).toEqual([{ type: "error", message: NOT_CONFIGURED_MESSAGE }]);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(isConfigured("")).toBe(false);
+    expect(isConfigured(API)).toBe(true);
+    vi.unstubAllEnvs();
   });
 
   it("never calls the API for blank or oversize questions", async () => {
