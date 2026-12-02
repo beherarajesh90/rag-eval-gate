@@ -156,3 +156,10 @@ def test_importing_backend_app_needs_no_env_or_index(tmp_path: Path):
         [sys.executable, "-c", "import backend.app"], cwd=tmp_path, env=env, capture_output=True, text=True
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_debug_client_echoes_only_the_callers_own_forwarding_data():
+    # Temporary diagnostic for the proxy-chain check on Render; removed after the check.
+    r = _client().get("/debug/client", headers={"X-Forwarded-For": "1.1.1.1, 2.2.2.2"})
+    assert r.status_code == 200
+    assert r.json() == {"x_forwarded_for": "1.1.1.1, 2.2.2.2", "client_key": "2.2.2.2"}

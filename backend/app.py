@@ -72,6 +72,14 @@ def create_app(settings: Settings, index: Index, llm: LLMClient) -> FastAPI:
     def health() -> dict[str, Any]:
         return {"status": "ok", "chunks": len(index)}
 
+    # TEMPORARY: proxy-chain check on Render. Shows callers only their own headers.
+    @app.get("/debug/client")
+    def debug_client(request: Request) -> dict[str, str]:
+        return {
+            "x_forwarded_for": request.headers.get("x-forwarded-for", ""),
+            "client_key": client_key(request),
+        }
+
     @app.post("/query")
     def query(body: QueryRequest, request: Request):
         question = body.question.strip()
