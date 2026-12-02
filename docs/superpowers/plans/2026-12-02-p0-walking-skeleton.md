@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Work only inside the nested repo `D:\cheat sheets\AI\projects\RAG\rag-eval-gate`. Before every commit or push run `git rev-parse --show-toplevel`; it must print that path, never `D:/cheat sheets`.
+- Work only inside the nested `rag-eval-gate` repo. Before every commit or push run `git rev-parse --show-toplevel`; it must print the `rag-eval-gate` path, never the private parent folder.
 - Branch is `master`; remote `origin` is `https://github.com/beherarajesh90/rag-eval-gate.git`.
 - Plain Python with thin libraries. No LangChain, no LlamaIndex.
 - Corpus: FastAPI docs only, `docs/en` only, pinned commit SHA recorded in `data/SOURCES.md`.

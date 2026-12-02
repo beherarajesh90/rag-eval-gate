@@ -105,6 +105,6 @@ Exit: README leads with the results table; every number links to a reproducible 
 
 ## First steps after approval
 
-1. Create `rag-eval-gate/` in this folder, run `git init` inside it, and add `AI/projects/RAG/rag-eval-gate/` to the parent `D:\cheat sheets\.gitignore` (`docs/DECISIONS.md` D11). Verify with `git rev-parse --show-toplevel` from inside it.
+1. Create `rag-eval-gate/` in this folder, run `git init` inside it, and add it to the private parent repo's `.gitignore` (`docs/DECISIONS.md` D11). Verify with `git rev-parse --show-toplevel` from inside it.
 2. Copy this planning folder's docs into the nested repo's `docs/`.
 3. Start P0 using the checklist in `docs/TASKS.md`.
