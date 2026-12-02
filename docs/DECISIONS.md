@@ -65,3 +65,17 @@ After the plan is approved, the first step is to write the design doc into the n
 
 8. **Eval budget is separate from the demo budget.** Groq limits apply per organization, so CI evals and the public demo share one 200,000 tokens/day pool. The P2/P3 nightly run (about 180 questions times about 5 calls) exceeds it by an order of magnitude. Before P2, decide the eval budget: the small paid offline key, Gemini free tier for judge calls, aggressive caching, or a mix.
 9. **Confirm the Free-plan row** on the Groq console limits page (`console.groq.com/settings/limits`) when creating the key in Task 9; the docs table may show Developer-plan limits.
+
+### Task 2 ingestion findings (FastAPI @ 7249dc2, 2026-12-02)
+
+- 159 English markdown pages, about 1.57 MB in total.
+- **Code includes**, three syntaxes, paths relative to `docs/en/`, pointing into `docs_src/`:
+  - `{* ../../docs_src/first_steps/tutorial001.py hl[1] *}` (92 pages; optional `hl[...]` line highlights to ignore)
+  - `{!> ../../docs_src/generate_clients/tutorial004.js!}`
+  - `{!../../docs_src/templates/templates/item.html!}`
+  The chunker resolves all three to fenced code blocks; a missing target becomes a `[missing code: <path>]` marker.
+- **Explicit heading ids**: headings carry `{ #id }` suffixes, for example `## Additional Response with model { #additional-response-with-model }`. The chunker uses that id as the anchor and strips it from the heading text; headings without one fall back to slugify.
+- **Repeated headings in one page** (release notes repeat `### Fixes` per version) would collide; anchors are deduplicated per page with `-1`, `-2` suffixes, GitHub style.
+- **Ruling: exclude `release-notes.md` in P0.** It is 753 KB, about 48% of the corpus, and would dominate BM25 for generic queries. Keep it for P1, where it feeds version-pinned questions.
+- **Ruling: exclude `reference/` in P0.** Its 22 pages are mkdocstrings stubs (`::: fastapi.APIRouter`, 19 KB total) whose real content lives in Python docstrings. Ingesting docstrings is a P1 option.
+- Admonitions use `/// tip`, `/// note`, `/// warning` blocks; kept as plain text.

@@ -9,3 +9,4 @@ dist/
 .superpowers/
 frontend/node_modules/
 frontend/.next/
+.pytest_tmp/
