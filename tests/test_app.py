@@ -8,7 +8,9 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from backend.app import create_app
+from starlette.requests import Request
+
+from backend.app import client_key, create_app
 from rag.config import Settings
 from rag.llm import LLMError
 from rag.types import Chunk, Hit
@@ -158,26 +160,21 @@ def test_importing_backend_app_needs_no_env_or_index(tmp_path: Path):
     assert result.returncode == 0, result.stderr
 
 
-def test_debug_client_echoes_only_the_callers_own_forwarding_data():
-    # Temporary diagnostic for the proxy-chain check on Render; removed after the check.
-    r = _client().get("/debug/client", headers={"X-Forwarded-For": "1.1.1.1, 2.2.2.2"})
-    assert r.status_code == 200
-    assert r.json() == {"x_forwarded_for": "1.1.1.1, 2.2.2.2", "client_key": "2.2.2.2"}
+def _request(headers: dict[str, str]) -> Request:
+    raw = [(k.encode(), v.encode()) for k, v in headers.items()]
+    return Request({"type": "http", "headers": raw, "client": ("127.0.0.1", 1)})
 
 
 def test_client_key_skips_trusted_proxy_hops_and_ignores_spoofed_entries():
     # Chain measured on Render: [client-supplied..., real client, edge proxy, internal proxy].
-    s = replace(BASE, trusted_proxy_hops=2)
-    c = _client(s)
-    real = c.get("/debug/client", headers={"X-Forwarded-For": "198.51.100.7, 104.16.0.1, 10.0.0.5"})
-    spoofed = c.get("/debug/client", headers={"X-Forwarded-For": "203.0.113.9, 198.51.100.7, 104.16.0.1, 10.0.0.5"})
-    assert real.json()["client_key"] == "198.51.100.7"
-    assert spoofed.json()["client_key"] == "198.51.100.7"
+    real = _request({"x-forwarded-for": "198.51.100.7, 104.16.0.1, 10.0.0.5"})
+    spoofed = _request({"x-forwarded-for": "203.0.113.9, 198.51.100.7, 104.16.0.1, 10.0.0.5"})
+    assert client_key(real, trusted_proxy_hops=2) == "198.51.100.7"
+    assert client_key(spoofed, trusted_proxy_hops=2) == "198.51.100.7"
 
 
 def test_client_key_with_short_chain_uses_leftmost_entry():
-    c = _client(replace(BASE, trusted_proxy_hops=2))
-    assert c.get("/debug/client", headers={"X-Forwarded-For": "10.0.0.5"}).json()["client_key"] == "10.0.0.5"
+    assert client_key(_request({"x-forwarded-for": "10.0.0.5"}), trusted_proxy_hops=2) == "10.0.0.5"
 
 
 def test_per_ip_limit_separates_clients_behind_the_same_proxies():
