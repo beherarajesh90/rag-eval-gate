@@ -3,7 +3,7 @@
 ## Components
 
 ```
-                 Vercel (Next.js)                         Hugging Face Space (Docker, FastAPI)
+                 Vercel (Next.js)                         Render web service (Docker, FastAPI)
   user ───►  /  chat  ──── SSE stream ───────────►  /query  ──► safety ──► pipeline ──► LLM
              /evals  ◄── results JSON (GitHub)         │          (rate limit,   │        (Groq)
                                                        │           Turnstile,    │

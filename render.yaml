@@ -1,0 +1,17 @@
+# Render Blueprint: free Docker web service for the backend API.
+# Create it from the Render dashboard (New > Blueprint) and enter GROQ_API_KEY there.
+services:
+  - type: web
+    name: rag-eval-gate
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GENERATOR_MODEL
+        value: openai/gpt-oss-120b
+      - key: ALLOWED_ORIGIN
+        value: http://localhost:3000

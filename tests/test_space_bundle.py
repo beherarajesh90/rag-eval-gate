@@ -91,5 +91,17 @@ def test_dockerfile_builds_index_as_app_user_and_runs_factory():
     assert text.index("chown user:user /home/user/app") < text.index("WORKDIR /home/user/app")
     assert "-c constraints.txt" in text
     assert "PYTHONUNBUFFERED=1" in text
-    assert '"backend.app:build_app", "--factory"' in text
-    assert '"7860"' in text
+    assert "backend.app:build_app --factory" in text
+    # Render injects PORT; the HF-style default 7860 is used when it is unset.
+    assert "--port ${PORT:-7860}" in text
+    assert "exec uvicorn" in text  # uvicorn is PID 1 and receives SIGTERM
+
+
+def test_render_blueprint_uses_free_docker_plan_and_unsynced_key():
+    text = (REPO / "render.yaml").read_text(encoding="utf-8")
+    assert "runtime: docker" in text
+    assert "plan: free" in text
+    assert "healthCheckPath: /health" in text
+    assert "key: GROQ_API_KEY" in text
+    assert "sync: false" in text  # value is entered in the dashboard, never committed
+    assert "gsk_" not in text

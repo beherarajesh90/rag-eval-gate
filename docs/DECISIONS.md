@@ -34,6 +34,10 @@ Unlimited free Actions minutes and portfolio visibility.
 ### D10. LLM providers
 Groq (generator), Gemini (judge), OpenRouter free models (fallback), small paid budget for offline reference runs only. Free providers only on the public demo.
 
+### D13. Backend runs on Render, not Hugging Face Spaces
+Decided 2026-12-02 by the owner. Creating the Docker Space failed with HTTP 402: Hugging Face now requires a PRO subscription for Gradio and Docker Spaces on free CPU Basic. Options were Render's free Docker web service, a Vercel Python function, or paying for HF PRO ($9/month). Render keeps the same Dockerfile (only the port now comes from `PORT`) and a single instance, so the in-memory per-IP limits stay meaningful.
+Trade-off accepted: about 1 minute to wake after 15 minutes idle, compared with 1 to 3 seconds on Vercel. The frontend already shows a waking message while it polls `/health`. `rag/space_bundle.py` is kept for a possible HF deployment but is no longer on the deploy path.
+
 ### D11. Code lives in a nested repo inside this folder
 Decided 2026-12-02. The real code goes in `D:\cheat sheets\AI\projects\RAG\rag-eval-gate\` with its own `git init` and its own public GitHub remote. `D:\cheat sheets` is an existing git repo (origin `github.com/beherarajesh90/cheatsheets`) holding unrelated PDFs and notes, so that parent repo must never be made public. Required at setup: add `AI/projects/RAG/rag-eval-gate/` to the parent `.gitignore` so the parent does not track or accidentally commit the nested repo. These planning docs stay in the parent folder as notes and are copied into the nested repo's `docs/`.
 Trade-off accepted: everything is in one place, but nested repos are easy to confuse. Always check `git rev-parse --show-toplevel` before committing or pushing.

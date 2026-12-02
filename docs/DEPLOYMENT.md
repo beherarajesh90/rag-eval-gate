@@ -7,7 +7,7 @@ Free-tier limits change often. Verify current limits at the start of P0 and agai
 | Layer | Service | Notes |
 |---|---|---|
 | Frontend | Vercel Hobby (Next.js) | Non-commercial portfolio use. Env: `NEXT_PUBLIC_API_URL` |
-| Backend | Hugging Face Spaces, Docker SDK | Free CPU, port 7860, sleeps when idle, ephemeral disk |
+| Backend | Render free web service, Docker (`render.yaml`) | Sleeps after 15 min idle, about 1 min to wake, 750 free instance hours/month, ephemeral disk, `PORT` set by Render |
 | Index | Baked into the Docker image | FAISS plus BM25 from the hash-keyed artifact; no external DB |
 | Embeddings and rerank | Local models on CPU | No API cost or rate limit |
 | Generator LLM | Groq free tier | Behind a config switch |
@@ -32,7 +32,7 @@ Alternatives considered: Render free web service (512 MB RAM is too small for th
 - [ ] Prompt-injection test set passes (no system prompt leak, citations valid).
 - [ ] Model names pinned in config and printed in every eval report.
 
-Known limit: the daily cap counter lives in memory and resets when the Space restarts. Provider-side rate limits remain the backstop.
+Known limit: the daily cap counter lives in memory and resets when the service restarts or sleeps. Provider-side rate limits remain the backstop.
 
 ## CI secrets and fork PRs
 
@@ -49,7 +49,7 @@ Known limit: the daily cap counter lives in memory and resets when the Space res
 
 ## Cold-start behavior
 
-HF Spaces sleep after inactivity. The frontend shows a wake-up state while polling `/health`. Preset answers are served from static JSON so first-contact recruiters see results immediately even if the Space is asleep.
+The Render free service sleeps after 15 minutes without traffic. The frontend shows a wake-up state while polling `/health`. Preset answers are served from static JSON so first-contact recruiters see results immediately even if the Space is asleep.
 
 ## Verified provider facts (2026-12-02)
 
@@ -61,7 +61,7 @@ Sources: Groq docs (`console.groq.com/docs/rate-limits`, `/docs/models`, `/docs/
 
 **Consequence for the design:** a RAG request is roughly 3,000 to 5,000 tokens (prompt plus answer), so the 8,000 tokens/minute limit allows about one request a minute and the 200,000 tokens/day limit allows about 40 to 60 requests a day across all visitors. Therefore: defaults are `TOP_K=4`, `DAILY_CAP=30`, `PER_IP_PER_MINUTE=2`, output capped at 600 tokens; preset questions must be served from cached answers (P4); add a second free provider (Gemini or OpenRouter) as a fallback before launch; the provider 429 must surface as a friendly error, never a hang.
 
-**Hugging Face Spaces:** free CPU Basic is 2 vCPU, 16 GB RAM, 50 GB disk; sleeps after 48 hours of inactivity and wakes on the next visit; custom sleep time needs paid hardware. Git pushes reject non-LFS files over 10 MB (keep `data/chunks.jsonl` under that or use LFS). Space secrets are runtime variables; the Docker build must not depend on them (our index build needs no key).
+**Hugging Face Spaces (not used, see D13):** on 2026-12-02 `create_repo(space_sdk="docker")` returned 402: "hosting Gradio and Docker Spaces on free cpu-basic requires a PRO subscription". Earlier facts, kept for reference: free CPU Basic is 2 vCPU, 16 GB RAM, 50 GB disk; sleeps after 48 hours of inactivity and wakes on the next visit; custom sleep time needs paid hardware. Git pushes reject non-LFS files over 10 MB (keep `data/chunks.jsonl` under that or use LFS). Space secrets are runtime variables; the Docker build must not depend on them (our index build needs no key).
 
 **Vercel Hobby:** non-commercial personal use only (a portfolio demo qualifies); function duration cap 300 s on current docs.
 
@@ -84,3 +84,11 @@ Note on CORS: `ALLOWED_ORIGIN` takes a comma-separated list (trailing slashes ig
 - Off-topic question ("What is the capital of France?") returned exactly the abstention sentence at temperature 0 and 0.6. Temperature stays 0: no repetition or truncation seen.
 - At about 750 tokens per request, 200,000 tokens/day allows roughly 250 requests a day; the 8,000 tokens/minute limit allows roughly 10 a minute. `DAILY_CAP=30` is now very conservative and can be raised after launch.
 - gpt-oss often cites as `【2】` instead of `[2]`; the parser accepts both, and the prompt asks for ASCII brackets.
+
+### Render (backend host, verified 2026-12-02)
+
+- Free web services spin down after 15 minutes without inbound traffic and take about a minute to start on the next request. Spun-down services use no free instance hours (750 per workspace per month).
+- Filesystem is ephemeral; no persistent disk. The index is built into the image, so nothing is lost on spin-down.
+- Render may restart a free service at any time. The in-memory daily cap resets then; Groq's own limits remain the backstop.
+- The service is created from `render.yaml` (New > Blueprint). `GROQ_API_KEY` is `sync: false`: entered in the dashboard, never committed. The container listens on Render's `PORT`.
+- Source: render.com/docs/free.

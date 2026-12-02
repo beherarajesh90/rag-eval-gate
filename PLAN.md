@@ -40,10 +40,10 @@ Anti-goals (failure even if it technically works)
 | Corpus | FastAPI + Pydantic + Starlette docs, pinned commit SHAs, `docs/en` only |
 | Code style | Plain Python with thin libraries |
 | Frontend | Next.js on Vercel Hobby: chat with citations, plus `/evals` dashboard |
-| Backend | FastAPI on Hugging Face Spaces (Docker SDK, free CPU) |
+| Backend | FastAPI in Docker on a Render free web service (`render.yaml`); Hugging Face Docker Spaces now need PRO (D13) |
 | LLMs | Groq (generator), Gemini free tier (judge), OpenRouter free models as fallback; small paid Anthropic/OpenAI budget for offline eval only, never the public demo |
 | Golden set and judge labels | Drafted by Claude (different model family from the judge), reviewed by the owner item by item, plus a blind human subset and hand-written hard cases; provenance recorded (`docs/DECISIONS.md` D12) |
-| Repo | Nested repo `rag-eval-gate/` inside this folder with its own `.git` and public GitHub remote; parent `.gitignore` excludes it; default `*.vercel.app` and `*.hf.space` URLs (`docs/DECISIONS.md` D11) |
+| Repo | Nested repo `rag-eval-gate/` inside this folder with its own `.git` and public GitHub remote; parent `.gitignore` excludes it; default `*.vercel.app` and `*.onrender.com` URLs (`docs/DECISIONS.md` D11) |
 | Timeline | No deadline; each phase ships publicly |
 
 See `docs/DECISIONS.md` for the decision log and open questions.
@@ -53,7 +53,7 @@ See `docs/DECISIONS.md` for the decision log and open questions.
 Each phase ends in a public, working state. Do not start a phase before the previous one is deployed and documented. Task checklists live in `docs/TASKS.md`.
 
 ### P0: Walking skeleton
-Ingest FastAPI docs only, BM25-only retrieval, one LLM call, minimal API on a HF Space, hello chat on Vercel. Proves the whole free deploy path early.
+Ingest FastAPI docs only, BM25-only retrieval, one LLM call, minimal API on Render (free Docker web service), hello chat on Vercel. Proves the whole free deploy path early.
 Also in P0: inspect the raw markdown before designing the chunker (include directives for `docs_src/`, mkdocstrings stubs, translations).
 Exit: a public URL answers a question with citations.
 
@@ -85,7 +85,7 @@ Exit: README leads with the results table; every number links to a reproducible 
 
 - Free-tier models and limits drift. Mitigation: config-driven, pinned names, recorded in every report, re-verify at the start of each phase.
 - Reranker latency on free CPU. Mitigation: benchmark in P1, reduce candidates or use a smaller cross-encoder.
-- HF Space sleeps and has ephemeral disk. Mitigation: cold-start UI; in-memory counters are acceptable.
+- Render free service sleeps after 15 minutes idle (about 1 minute to wake) and has ephemeral disk. Mitigation: cold-start UI; in-memory counters are acceptable.
 - Judge noise or bias. Mitigation: held-out calibration, state the error rate.
 - Circular calibration, because an LLM drafts the labels. Mitigation: different model family from the judge, owner reviews every item, blind human subset, provenance tracked, honest disclosure.
 - CI rate limits. Mitigation: cache, small smoke subset, nightly full run.

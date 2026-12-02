@@ -12,7 +12,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] BM25 retrieval
 - [ ] Generator with citations and abstention (`rag/generate.py`)
 - [ ] FastAPI `/health` and `/query` (SSE)
-- [ ] Dockerfile; deploy HF Space
+- [ ] Dockerfile; deploy to Render free web service (HF Docker Spaces need PRO, see D13)
 - [ ] Minimal Next.js chat; deploy to Vercel
 - [ ] Exit check: public URL answers with citations
 

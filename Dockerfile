@@ -21,4 +21,5 @@ USER user
 RUN python -m rag.build_index
 
 EXPOSE 7860
-CMD ["uvicorn", "backend.app:build_app", "--factory", "--host", "0.0.0.0", "--port", "7860"]
+# Render sets PORT at runtime; 7860 is the default elsewhere (local docker run, HF Spaces).
+CMD ["sh", "-c", "exec uvicorn backend.app:build_app --factory --host 0.0.0.0 --port ${PORT:-7860}"]
