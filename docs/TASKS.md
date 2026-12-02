@@ -17,6 +17,9 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Exit check: public URL answers with citations: https://rag-eval-gate-ivory.vercel.app (verified 2026-12-02)
 
 ## P1: Retrieval and ablations
+- [ ] Benchmark memory and latency of dense model and reranker against Render's 512 MB (D13, D14)
+- [ ] Loader interface with markdown, PDF and HTML adapters (D14)
+- [ ] Chunking strategies: fixed with overlap, recursive, heading-aware, semantic (D14)
 - [ ] Add Pydantic and Starlette docs
 - [ ] Dense retrieval (bge-small, FAISS), RRF fusion, metadata filter
 - [ ] Cross-encoder rerank; benchmark CPU p50/p95
@@ -25,6 +28,13 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] `evals/ablate.py` including closed-book and chunk-size variants
 - [ ] Retrieval check workflow on every PR
 - [ ] Hash-keyed index artifact shared by CI and Docker image
+
+## P1b: Ingestion Lab (D14)
+- [ ] Lab API: ingest upload or URL into an in-memory session; chunk per strategy; search per method
+- [ ] Limits: upload size, PDF pages, text length, parse time; session time limit and memory cap
+- [ ] URL fetch with SSRF checks on every redirect
+- [ ] Turnstile on lab ingest endpoints
+- [ ] Lab page: load, chunk and retrieve views; provider notice before upload
 
 ## P2: Generation, judge, calibration
 - [ ] Golden categories: multi-hop, version-pinned, unanswerable, injection
@@ -45,6 +55,12 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] `ci-smoke.yml` with PR comment diff table; fork PRs retrieval-only
 - [ ] `nightly-eval.yml` writing `latest.json` and `history.jsonl`
 - [ ] Bad-PR test blocks; neutral-PR test passes 10 reruns
+
+## P3b: Lab audit (D14)
+- [ ] Question generation from document sections, gold as character spans
+- [ ] Hit rate per chunking strategy and retrieval method, with bootstrap intervals and "unverified" label
+- [ ] Daily cap on live audits
+- [ ] Two openly licensed preset documents with full offline reports
 
 ## P4: Hardening and deploy
 - [x] Per-client and daily limits with friendly messages (shipped in P0, without slowapi)

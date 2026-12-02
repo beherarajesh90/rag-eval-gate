@@ -2,7 +2,7 @@
 
 Hybrid RAG over the FastAPI + Pydantic + Starlette docs, with a human-calibrated LLM judge and a CI gate that blocks quality regressions. Deployed for free, with a public chat demo and a public `/evals` dashboard.
 
-Status: planning. No code yet. Last updated 2026-12-02.
+Status: P0 deployed; P1 next. Ingestion Lab added to the roadmap (D14). Last updated 2026-12-02.
 
 ## Why this project
 
@@ -58,8 +58,12 @@ Also in P0: inspect the raw markdown before designing the chunker (include direc
 Exit: a public URL answers a question with citations.
 
 ### P1: Retrieval and ablations
-Ingest all three projects. Add dense retrieval, RRF fusion, reranker, metadata filter. Build golden v0 (retrieval labels, about 80 questions). Produce the ablation table with confidence intervals, including closed-book (no retrieval).
+Start with a memory and latency benchmark of the dense model and reranker on Render's 512 MB instance. Add a loader interface (markdown, PDF, HTML adapters) and pluggable chunking strategies (fixed with overlap, recursive, heading-aware, semantic). Ingest all three projects. Add dense retrieval, RRF fusion, reranker, metadata filter. Build golden v0 (retrieval labels, about 80 questions). Produce the ablation table with confidence intervals, including closed-book (no retrieval) and the chunking strategies.
 Exit: `evals/ablate.py` reproduces the table; the retrieval check runs on every PR.
+
+### P1b: Ingestion Lab (D14)
+Public page that loads an uploaded document or a URL and shows each stage: extracted text and structure, chunk boundaries per strategy, retrieved chunks per method. No LLM calls. In-memory sessions with a time limit, upload and fetch limits, SSRF checks, Turnstile on ingest endpoints.
+Exit: a visitor can upload a PDF or paste a URL and inspect load, chunk and retrieve on the live site.
 
 ### P2: Generation, judge, calibration
 Full golden set with categories. Generation metrics (faithfulness, answer relevance, correctness, citation precision, abstention). Human labels, judge prompt chosen on a dev split, kappa reported on a held-out split, bias tests. Free-tier call arithmetic done here, before the smoke set size is fixed.
@@ -68,6 +72,10 @@ Exit: calibration report published in `docs/`.
 ### P3: CI gate
 Smoke and nightly workflows, paired-bootstrap gate, `baseline.json`, PR comment with metric diff, cost guard, LLM response cache.
 Exit: a deliberately bad PR is blocked; a neutral PR passes 10 reruns with zero false failures.
+
+### P3b: Lab audit (D14)
+Auto-generated questions from a visitor's document compare chunking strategies and retrieval methods by hit rate, with bootstrap intervals and an "unverified" label. Two preset documents get full offline reports, including faithfulness and abstention from the calibrated judge.
+Exit: live audit works within its daily cap; preset reports load without quota.
 
 ### P4: Hardening and deploy
 Rate limit, daily cap, Turnstile, cached preset answers, cold-start UI, PII redaction, injection tests, Langfuse tracing.
@@ -90,6 +98,7 @@ Exit: README leads with the results table; every number links to a reproducible 
 - Circular calibration, because an LLM drafts the labels. Mitigation: different model family from the judge, owner reviews every item, blind human subset, provenance tracked, honest disclosure.
 - CI rate limits. Mitigation: cache, small smoke subset, nightly full run.
 - LLM memorization of these docs inflates answer quality. Mitigation: closed-book row, version-pinned questions, contamination note.
+- Public uploads and URL fetching (P1b) open abuse and SSRF risks. Mitigation: size and time limits, private-address checks on every redirect, in-memory sessions only, Turnstile on ingest endpoints.
 - Scope creep. Mitigation: phase gates above.
 
 ## End-to-end verification
