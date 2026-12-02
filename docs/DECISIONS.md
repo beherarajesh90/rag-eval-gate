@@ -70,7 +70,7 @@ Decided 2026-12-02. The owner asked Claude to produce the labels (golden questio
 
 ## Process note
 
-After the plan is approved, the first step is to write the design doc into the new repo at `docs/superpowers/specs/2026-12-02-rag-eval-gate-design.md` (a copy exists in this folder), then produce the implementation plan with the writing-plans skill.
+After the plan is approved, the first step is to write the design doc into the new repo at `docs/superpowers/specs/2026-12-02-rag-eval-gate-design.md`, then produce the implementation plan with the writing-plans skill.
 
 ### Added 2026-12-02 (after Task 1 provider check)
 

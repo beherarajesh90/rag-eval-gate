@@ -3,7 +3,7 @@
 Check items off as they land. Do not start a phase until the previous one is deployed and documented. Details and exit criteria are in `PLAN.md`.
 
 ## P0: Walking skeleton
-- [x] Create `rag-eval-gate/` in this folder, `git init` inside it, add it to the private parent repo's `.gitignore`, verify `git rev-parse --show-toplevel` (D11)
+- [x] Create the standalone `rag-eval-gate` repo and verify `git rev-parse --show-toplevel` (D11)
 - [x] Create public GitHub remote for the nested repo; copy planning docs into its `docs/`
 - [ ] Verify current free-tier limits (HF Spaces, Vercel, Groq, Gemini); record date in `docs/DEPLOYMENT.md` (Groq, HF, Render, Vercel done 2026-12-02; Gemini pending for P2)
 - [x] `data/fetch_docs.py`: clone FastAPI docs at pinned SHA, `docs/en` only
