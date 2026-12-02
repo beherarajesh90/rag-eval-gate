@@ -64,3 +64,12 @@ Sources: Groq docs (`console.groq.com/docs/rate-limits`, `/docs/models`, `/docs/
 **Hugging Face Spaces:** free CPU Basic is 2 vCPU, 16 GB RAM, 50 GB disk; sleeps after 48 hours of inactivity and wakes on the next visit; custom sleep time needs paid hardware. Git pushes reject non-LFS files over 10 MB (keep `data/chunks.jsonl` under that or use LFS). Space secrets are runtime variables; the Docker build must not depend on them (our index build needs no key).
 
 **Vercel Hobby:** non-commercial personal use only (a portfolio demo qualifies); function duration cap 300 s on current docs.
+
+### Measured token budget per request (updated after Task 5)
+
+- Chunks: median 154, p95 467, max 500 approx tokens (`data/chunks.jsonl`).
+- Context is capped at 2,400 tokens by `fit_context`; with `TOP_K=4` the worst case is 2,000.
+- System prompt about 200 tokens; question at most 125 (500 characters).
+- Completion: `max_completion_tokens=1024`, reasoning at `reasoning_effort="low"` and excluded from the response. Groq's docs do not say whether reasoning tokens count toward the cap; assume they do.
+- Worst case about 3,750 tokens per request; typical about 1,500 (four median chunks, short reasoning, short answer).
+- Against 8,000 tokens/minute and 200,000 tokens/day: about 2 to 5 requests a minute and 50 to 130 a day. `DAILY_CAP=30` stays conservative until real usage is measured from response `usage` fields.
