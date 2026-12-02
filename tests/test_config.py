@@ -31,6 +31,17 @@ def test_settings_int_overrides_are_parsed():
     assert s.daily_cap == 5
 
 
+def test_settings_blank_values_fall_back_to_defaults():
+    s = Settings.from_env(
+        {"GENERATOR_MODEL": "", "ALLOWED_ORIGIN": "  ", "TOP_K": "", "DAILY_CAP": " "}
+    )
+    d = Settings()
+    assert s.generator_model == d.generator_model
+    assert s.allowed_origin == d.allowed_origin
+    assert s.top_k == d.top_k
+    assert s.daily_cap == d.daily_cap
+
+
 def test_require_llm_key_returns_key_when_present():
     assert Settings.from_env({"GROQ_API_KEY": "k"}).require_llm_key() == "k"
 

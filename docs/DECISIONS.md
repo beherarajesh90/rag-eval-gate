@@ -60,3 +60,8 @@ Decided 2026-12-02. The owner asked Claude to produce the labels (golden questio
 ## Process note
 
 After the plan is approved, the first step is to write the design doc into the new repo at `docs/superpowers/specs/2026-12-02-rag-eval-gate-design.md` (a copy exists in this folder), then produce the implementation plan with the writing-plans skill.
+
+### Added 2026-12-02 (after Task 1 provider check)
+
+8. **Eval budget is separate from the demo budget.** Groq limits apply per organization, so CI evals and the public demo share one 200,000 tokens/day pool. The P2/P3 nightly run (about 180 questions times about 5 calls) exceeds it by an order of magnitude. Before P2, decide the eval budget: the small paid offline key, Gemini free tier for judge calls, aggressive caching, or a mix.
+9. **Confirm the Free-plan row** on the Groq console limits page (`console.groq.com/settings/limits`) when creating the key in Task 9; the docs table may show Developer-plan limits.

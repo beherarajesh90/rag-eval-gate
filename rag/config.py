@@ -28,16 +28,22 @@ class Settings:
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
         e = os.environ if env is None else env
         d = cls()
+
+        def get(name: str, default: str) -> str:
+            # Blank values (common with platform env UIs and .env templates) mean "unset".
+            value = (e.get(name) or "").strip()
+            return value or default
+
         return cls(
-            groq_api_key=e.get("GROQ_API_KEY", d.groq_api_key),
-            generator_model=e.get("GENERATOR_MODEL", d.generator_model),
-            top_k=int(e.get("TOP_K", d.top_k)),
-            max_question_chars=int(e.get("MAX_QUESTION_CHARS", d.max_question_chars)),
-            daily_cap=int(e.get("DAILY_CAP", d.daily_cap)),
-            per_ip_per_minute=int(e.get("PER_IP_PER_MINUTE", d.per_ip_per_minute)),
-            allowed_origin=e.get("ALLOWED_ORIGIN", d.allowed_origin),
-            index_dir=e.get("INDEX_DIR", d.index_dir),
-            chunks_path=e.get("CHUNKS_PATH", d.chunks_path),
+            groq_api_key=get("GROQ_API_KEY", d.groq_api_key),
+            generator_model=get("GENERATOR_MODEL", d.generator_model),
+            top_k=int(get("TOP_K", str(d.top_k))),
+            max_question_chars=int(get("MAX_QUESTION_CHARS", str(d.max_question_chars))),
+            daily_cap=int(get("DAILY_CAP", str(d.daily_cap))),
+            per_ip_per_minute=int(get("PER_IP_PER_MINUTE", str(d.per_ip_per_minute))),
+            allowed_origin=get("ALLOWED_ORIGIN", d.allowed_origin),
+            index_dir=get("INDEX_DIR", d.index_dir),
+            chunks_path=get("CHUNKS_PATH", d.chunks_path),
         )
 
     def require_llm_key(self) -> str:
