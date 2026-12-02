@@ -1,0 +1,69 @@
+# Task checklist
+
+Check items off as they land. Do not start a phase until the previous one is deployed and documented. Details and exit criteria are in `PLAN.md`.
+
+## P0: Walking skeleton
+- [ ] Create `rag-eval-gate/` in this folder, `git init` inside it, add it to the parent `D:\cheat sheets\.gitignore`, verify `git rev-parse --show-toplevel` (D11)
+- [ ] Create public GitHub remote for the nested repo; copy planning docs into its `docs/`
+- [ ] Verify current free-tier limits (HF Spaces, Vercel, Groq, Gemini); record date in `docs/DEPLOYMENT.md`
+- [ ] `data/fetch_docs.py`: clone FastAPI docs at pinned SHA, `docs/en` only
+- [ ] Inspect raw markdown: `docs_src` include directives, mkdocstrings stubs; record findings in `docs/DECISIONS.md`
+- [ ] Markdown heading-aware chunker; write `chunks.jsonl`
+- [ ] BM25 retrieval
+- [ ] Generator with citations and abstention (`rag/generate.py`)
+- [ ] FastAPI `/health` and `/query` (SSE)
+- [ ] Dockerfile; deploy HF Space
+- [ ] Minimal Next.js chat; deploy to Vercel
+- [ ] Exit check: public URL answers with citations
+
+## P1: Retrieval and ablations
+- [ ] Add Pydantic and Starlette docs
+- [ ] Dense retrieval (bge-small, FAISS), RRF fusion, metadata filter
+- [ ] Cross-encoder rerank; benchmark CPU p50/p95
+- [ ] Golden v0 (about 80 retrieval-labeled questions, section-level gold)
+- [ ] Retrieval metrics (recall@k, MRR, nDCG, all-gold-found) plus bootstrap CIs
+- [ ] `evals/ablate.py` including closed-book and chunk-size variants
+- [ ] Retrieval check workflow on every PR
+- [ ] Hash-keyed index artifact shared by CI and Docker image
+
+## P2: Generation, judge, calibration
+- [ ] Golden categories: multi-hop, version-pinned, unanswerable, injection
+- [ ] Pick the label-drafting model (different family from the judge)
+- [ ] Build a fast review tool (CLI or sheet) for accept/fix/reject
+- [ ] Claude drafts about 150 questions; owner reviews every item; owner writes about 30 hard cases; dev/test split
+- [ ] Generation metrics: faithfulness, relevance, correctness, citation precision, abstention
+- [ ] Claude drafts about 150 judge labels; owner reviews every item; owner blind-labels a random subset of about 50
+- [ ] Record `label_origin` per item; report correction rate and blind-subset agreement
+- [ ] Judge prompt chosen on dev; kappa on test; bias tests
+- [ ] Free-tier call arithmetic; fix smoke set size
+- [ ] Publish `docs/judge-calibration.md`
+
+## P3: CI gate
+- [ ] LLM response cache (hash of prompt, model, params); commit smoke cache
+- [ ] Cost guard: max calls and tokens per run
+- [ ] `ci_gate.py`: threshold plus paired-bootstrap rule vs `baseline.json`
+- [ ] `ci-smoke.yml` with PR comment diff table; fork PRs retrieval-only
+- [ ] `nightly-eval.yml` writing `latest.json` and `history.jsonl`
+- [ ] Bad-PR test blocks; neutral-PR test passes 10 reruns
+
+## P4: Hardening and deploy
+- [ ] slowapi per-IP limit, daily cap, friendly quota message
+- [ ] Turnstile verification
+- [ ] Cached preset answers
+- [ ] PII redaction; BYOK header stripping
+- [ ] Langfuse spans per stage
+- [ ] Injection test set in evals
+- [ ] Walk the safety checklist in `docs/DEPLOYMENT.md`
+
+## P5: Frontend polish
+- [ ] Streaming chat with citation panel and project filter
+- [ ] Cold-start wake-up UI
+- [ ] `/evals`: ablation table, calibration, CI history, latency and cost
+- [ ] Thumbs feedback to `/feedback`
+
+## P6: Feedback loop and write-up
+- [ ] `evals/promote_failure.py`
+- [ ] README: results first, reproducible commands per number
+- [ ] Architecture diagram
+- [ ] "What failed and why" and contamination sections
+- [ ] Optional blog post

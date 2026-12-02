@@ -1,0 +1,62 @@
+# Decision log and open questions
+
+## Decisions
+
+### D1. Corpus: FastAPI + Pydantic + Starlette docs
+Open license, markdown, cross-references between the three projects give natural multi-hop questions, and the owner can judge answers. Cost: heavily memorized by LLMs, so contamination mitigations are mandatory (closed-book row, version-pinned questions).
+Alternatives considered: PostgreSQL docs (large, exact-term heavy), Kubernetes docs (large, many near-duplicates), arXiv papers (PDF parsing cost), own documents (no outside ground truth).
+
+### D2. Plain Python pipeline
+Own pipeline with `sentence-transformers`, `bm25s`, FAISS, direct LLM SDK calls. Shows understanding of internals and keeps the Docker image small.
+Alternatives considered: LlamaIndex (faster start, more abstraction to explain), LangChain/LangGraph (most recognized keyword, heaviest footprint). An agentic extension with LangGraph stays possible later.
+
+### D3. Backend on Hugging Face Spaces
+Free CPU with enough RAM for embedding model and reranker. Alternatives: Render free (too little RAM), Cloud Run (needs a card).
+
+### D4. Index baked into the image
+No external database for a corpus this small. Removes a failure point and a cold-start dependency. Revisit only if the corpus grows past about 100 MB.
+
+### D5. Gold labels at section level
+Keeps chunking ablations comparable.
+
+### D6. Judge is a different provider from the generator
+Avoids self-preference bias; quantified in bias tests.
+
+### D7. CI gate uses threshold AND paired-bootstrap significance
+Avoids flakes from LLM noise and small samples. Nightly full run is the real gate for mid-size drops.
+
+### D8. Golden set: synthetic draft plus human verification
+Credible labels at realistic effort. Fully synthetic would make calibration circular.
+
+### D9. Public standalone monorepo
+Unlimited free Actions minutes and portfolio visibility.
+
+### D10. LLM providers
+Groq (generator), Gemini (judge), OpenRouter free models (fallback), small paid budget for offline reference runs only. Free providers only on the public demo.
+
+### D11. Code lives in a nested repo inside this folder
+Decided 2026-12-02. The real code goes in `D:\cheat sheets\AI\projects\RAG\rag-eval-gate\` with its own `git init` and its own public GitHub remote. `D:\cheat sheets` is an existing git repo (origin `github.com/beherarajesh90/cheatsheets`) holding unrelated PDFs and notes, so that parent repo must never be made public. Required at setup: add `AI/projects/RAG/rag-eval-gate/` to the parent `.gitignore` so the parent does not track or accidentally commit the nested repo. These planning docs stay in the parent folder as notes and are copied into the nested repo's `docs/`.
+Trade-off accepted: everything is in one place, but nested repos are easy to confuse. Always check `git rev-parse --show-toplevel` before committing or pushing.
+
+### D12. Labels are drafted by Claude, reviewed by the owner (with safeguards)
+Decided 2026-12-02. The owner asked Claude to produce the labels (golden questions and judge examples) and will review them. This risks the anti-goal of circular calibration if the review is shallow, so the protocol in `docs/EVAL_STRATEGY.md` applies:
+- Every label records its origin: `llm_drafted`, `human_reviewed`, `human_corrected`, or `human_written`.
+- The labeling model is a different model family from the judge under test.
+- The owner reviews every item; corrections are recorded, and the correction rate is reported.
+- A random blind subset (about 50 judge examples) is labeled by the owner without seeing the draft label. Human-versus-draft agreement on this subset is reported, and kappa for the judge is computed against the human-reviewed labels, with the blind subset reported separately.
+- The write-up states plainly how labels were produced. Hiding this would damage credibility; stating it with the correction rate and blind-subset agreement is a strength.
+- Hard cases (about 30) are written or rewritten by the owner, not drafted by an LLM.
+
+## Open questions
+
+1. ~~Repo location and name.~~ Resolved: D11. Repo folder name `rag-eval-gate`; confirm the GitHub repo name when creating the remote.
+2. ~~Human labeling time.~~ Resolved: D12. Remaining need: the owner sets aside review time in P2 (about 150 questions, about 150 judge examples, plus about 50 blind labels). Build a fast review tool (CLI or sheet) so each item takes seconds.
+3. **Which Groq and Gemini models** to pin. Verify current names and free-tier limits at the start of P0.
+4. **Which model drafts labels.** Pick in P2: a strong model from a family different from the judge (the owner has a small paid budget for offline work).
+5. **Reranker choice** after CPU latency benchmark in P1.
+6. **Code includes and API stubs** handling in the chunker, after inspecting raw markdown in P0.
+7. **Smoke set size**, after free-tier call arithmetic in P2.
+
+## Process note
+
+After the plan is approved, the first step is to write the design doc into the new repo at `docs/superpowers/specs/2026-12-02-rag-eval-gate-design.md` (a copy exists in this folder), then produce the implementation plan with the writing-plans skill.
