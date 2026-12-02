@@ -1,0 +1,161 @@
+.main {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.header h1 {
+  font-size: 1.9rem;
+  margin: 0 0 8px;
+}
+
+.sub {
+  margin: 0;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.server {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #8884;
+  background: transparent;
+  color: inherit;
+  resize: vertical;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.row button {
+  font: inherit;
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: none;
+  background: #0b7a5f;
+  color: #fff;
+  cursor: pointer;
+}
+
+.row button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.count {
+  font-size: 0.8rem;
+  opacity: 0.6;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.example {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #8886;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.example:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.note {
+  margin: 0;
+  opacity: 0.75;
+}
+
+.answer {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-family: inherit;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.error {
+  margin: 0;
+  color: #c0392b;
+}
+
+.h2 {
+  font-size: 1rem;
+  margin: 8px 0;
+}
+
+.citations {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.citation,
+.cited {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #8883;
+}
+
+.cited {
+  border-color: #0b7a5f;
+  background: #0b7a5f14;
+}
+
+.citation a,
+.cited a {
+  color: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.snippet {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+  white-space: pre-wrap;
+  max-height: 4.5em;
+  overflow: hidden;
+}

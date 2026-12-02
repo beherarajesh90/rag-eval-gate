@@ -1,0 +1,93 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  INTERRUPTED_MESSAGE,
+  QUOTA_MESSAGE,
+  UNAVAILABLE_MESSAGE,
+  UNREACHABLE_MESSAGE,
+  checkHealth,
+  streamQuery,
+} from "./api";
+import type { QueryEvent } from "./sse";
+
+const API = "https://space.example/";
+
+function sseResponse(frames: string[]): Response {
+  const enc = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const f of frames) controller.enqueue(enc.encode(f));
+      controller.close();
+    },
+  });
+  return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
+}
+
+async function collect(question = "How?"): Promise<QueryEvent[]> {
+  const events: QueryEvent[] = [];
+  await streamQuery(question, (e) => events.push(e), { apiUrl: API });
+  return events;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("streamQuery", () => {
+  it("posts the question and emits events split across network chunks", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      sseResponse(['data: {"type":"token","te', 'xt":"Hi"}\n\ndata: {"type":"done"}\n\n']),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await collect()).toEqual([{ type: "token", text: "Hi" }, { type: "done" }]);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://space.example/query");
+    expect(JSON.parse(init.body)).toEqual({ question: "How?" });
+  });
+
+  it("maps 429 quota_reached to a friendly error event", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error: "quota_reached" }, { status: 429 })));
+    expect(await collect()).toEqual([{ type: "error", message: QUOTA_MESSAGE }]);
+  });
+
+  it("maps network failure to an error event", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    expect(await collect()).toEqual([{ type: "error", message: UNREACHABLE_MESSAGE }]);
+  });
+
+  it("treats a 503 HTML page (sleeping Space) as unavailable, never parsing it", async () => {
+    const html = new Response("<html>Building...</html>", { status: 503, headers: { "content-type": "text/html" } });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(html));
+    expect(await collect()).toEqual([{ type: "error", message: UNAVAILABLE_MESSAGE }]);
+  });
+
+  it("treats a 200 response that is not an event stream as unavailable", async () => {
+    const html = new Response("<html>ok</html>", { status: 200, headers: { "content-type": "text/html" } });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(html));
+    expect(await collect()).toEqual([{ type: "error", message: UNAVAILABLE_MESSAGE }]);
+  });
+
+  it("reports an interrupted stream that ends without done or error", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(sseResponse(['data: {"type":"token","text":"a"}\n\n'])));
+    expect(await collect()).toEqual([
+      { type: "token", text: "a" },
+      { type: "error", message: INTERRUPTED_MESSAGE },
+    ]);
+  });
+
+  it("never calls the API for blank or oversize questions", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await collect("   ")).toEqual([]);
+    expect(await collect("x".repeat(501))).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("checkHealth", () => {
+  it("is true only for a JSON ok response", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ status: "ok", chunks: 3 })));
+    expect(await checkHealth(API)).toBe(true);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html/>", { status: 503 })));
+    expect(await checkHealth(API)).toBe(false);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("down")));
+    expect(await checkHealth(API)).toBe(false);
+  });
+});

@@ -1,0 +1,93 @@
+import { parseSSE, type QueryEvent } from "./sse";
+
+export const MAX_QUESTION_CHARS = 500;
+
+export const QUOTA_MESSAGE = "Demo quota reached for now. Try again later.";
+export const UNREACHABLE_MESSAGE = "Could not reach the server. It may be waking up; try again in a moment.";
+export const UNAVAILABLE_MESSAGE = "The server is starting up or unavailable. Try again in a minute.";
+export const INVALID_MESSAGE = `Please enter a question of 1 to ${MAX_QUESTION_CHARS} characters.`;
+export const INTERRUPTED_MESSAGE = "The answer was interrupted. Please try again.";
+
+function baseUrl(apiUrl?: string): string {
+  return (apiUrl ?? process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+}
+
+export function isValidQuestion(question: string): boolean {
+  return question.trim().length > 0 && question.length <= MAX_QUESTION_CHARS;
+}
+
+/**
+ * Stream an answer from the backend, calling `onEvent` for each event.
+ * Every failure becomes a single `error` event; this function never throws
+ * (an aborted request ends silently).
+ */
+export async function streamQuery(
+  question: string,
+  onEvent: (e: QueryEvent) => void,
+  opts: { apiUrl?: string; signal?: AbortSignal } = {},
+): Promise<void> {
+  if (!isValidQuestion(question)) return;
+
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl(opts.apiUrl)}/query`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+      signal: opts.signal,
+    });
+  } catch {
+    if (opts.signal?.aborted) return;
+    onEvent({ type: "error", message: UNREACHABLE_MESSAGE });
+    return;
+  }
+
+  if (response.status === 429) {
+    onEvent({ type: "error", message: QUOTA_MESSAGE });
+    return;
+  }
+  if (response.status === 422) {
+    onEvent({ type: "error", message: INVALID_MESSAGE });
+    return;
+  }
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!response.ok || !contentType.startsWith("text/event-stream") || !response.body) {
+    onEvent({ type: "error", message: UNAVAILABLE_MESSAGE });
+    return;
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let finished = false;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parsed = parseSSE(buffer);
+      buffer = parsed.rest;
+      for (const event of parsed.events) {
+        if (event.type === "done" || event.type === "error") finished = true;
+        onEvent(event);
+      }
+    }
+  } catch {
+    if (opts.signal?.aborted) return;
+  }
+  if (!finished && !opts.signal?.aborted) {
+    onEvent({ type: "error", message: INTERRUPTED_MESSAGE });
+  }
+}
+
+/** True when the backend answers /health with JSON status "ok" (used for cold-start polling). */
+export async function checkHealth(apiUrl?: string): Promise<boolean> {
+  try {
+    const response = await fetch(`${baseUrl(apiUrl)}/health`, { cache: "no-store" });
+    if (!response.ok) return false;
+    const body = await response.json();
+    return body?.status === "ok";
+  } catch {
+    return false;
+  }
+}
