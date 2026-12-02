@@ -114,6 +114,22 @@ def test_groq_client_temperature_is_configurable():
     assert comp.kwargs["temperature"] == 0.6
 
 
+def test_groq_client_logs_warning_when_answer_is_truncated(caplog):
+    final = SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=None), finish_reason="length")])
+    comp = FakeCompletions([_chunk(content="partial"), final])
+    with caplog.at_level("WARNING", logger="rag.llm"):
+        out = list(_client(comp).stream([{"role": "user", "content": "q"}]))
+    assert out == ["partial"]
+    assert any("finish_reason=length" in r.getMessage() for r in caplog.records)
+
+
+def test_groq_client_does_not_warn_on_normal_stop(caplog):
+    final = SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=None), finish_reason="stop")])
+    with caplog.at_level("WARNING", logger="rag.llm"):
+        list(_client(FakeCompletions([_chunk(content="ok"), final])).stream([]))
+    assert not caplog.records
+
+
 def test_groq_client_wraps_midstream_errors_in_llmerror():
     comp = FakeCompletions([_chunk(content="a"), _chunk(content="b")], error=RuntimeError("boom"), error_after=1)
     gen = _client(comp).stream([{"role": "user", "content": "q"}])

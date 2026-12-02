@@ -65,9 +65,15 @@ class GroqClient:
             for chunk in response:
                 if not chunk.choices:
                     continue
-                content = getattr(chunk.choices[0].delta, "content", None)
+                choice = chunk.choices[0]
+                content = getattr(choice.delta, "content", None)
                 if content:
                     yield content
+                finish = getattr(choice, "finish_reason", None)
+                if finish == "length":
+                    # Reasoning plus answer hit max_completion_tokens: the answer is cut off.
+                    log.warning("LLM answer truncated: finish_reason=length (max_completion_tokens=%d)",
+                                self._max_completion_tokens)
         except LLMError:
             raise
         except Exception as exc:  # provider SDK errors, network errors

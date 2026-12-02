@@ -88,6 +88,7 @@ def test_bundle_rebuild_replaces_stale_files(tmp_path: Path):
 def test_dockerfile_builds_index_as_app_user_and_runs_factory():
     text = (REPO / "Dockerfile").read_text(encoding="utf-8")
     assert text.index("USER user") < text.index("python -m rag.build_index")
+    assert text.index("chown user:user /home/user/app") < text.index("WORKDIR /home/user/app")
     assert "-c constraints.txt" in text
     assert "PYTHONUNBUFFERED=1" in text
     assert '"backend.app:build_app", "--factory"' in text
