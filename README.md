@@ -1,25 +1,59 @@
-# rag-eval-gate (planning folder)
+# rag-eval-gate
 
-Hybrid RAG over the FastAPI, Pydantic, and Starlette docs, with a human-calibrated LLM judge and a CI gate that blocks quality regressions. Free public demo plus a public `/evals` dashboard.
+Retrieval-augmented question answering over the FastAPI documentation, with numbered citations and an honest "I can't answer that" when the docs don't cover a question. The goal of the project is the evaluation around it: a human-calibrated LLM judge and a CI gate that blocks quality regressions. Those arrive in later phases (see Roadmap).
 
-Status: planning only. No code yet.
+- **Live demo:** frontend on Vercel (link added after deploy)
+- **Backend API:** https://rag-eval-gate-h3ln.onrender.com (`GET /health`, `POST /query`). The free instance sleeps when idle; the first request can take about a minute.
 
-## Documents
+## Status
 
-| File | Purpose |
-|---|---|
-| `PLAN.md` | Goals, confirmed decisions, phases with exit criteria, risks, verification |
-| `docs/superpowers/specs/2026-12-02-rag-eval-gate-design.md` | Design doc: intent, approaches considered, constraints |
-| `docs/ARCHITECTURE.md` | Components, repo layout, retrieval pipeline, data and index |
-| `docs/EVAL_STRATEGY.md` | Golden set, metrics, ablations, judge calibration, CI gate |
-| `docs/DEPLOYMENT.md` | Free-tier stack, safety checklist, deploy flow |
-| `docs/TASKS.md` | Per-phase checklist |
-| `docs/DECISIONS.md` | Decision log and open questions |
+P0, the walking skeleton, is deployed end to end on free tiers: FastAPI docs only, BM25 retrieval, one LLM call per question, streamed answers with citations.
 
-## Important
+## How it works
 
-This folder sits inside the `D:\cheat sheets` git repository, which contains unrelated files. Do not publish that repository. The code will live in a nested repo at `rag-eval-gate/` inside this folder, with its own `.git` and its own public remote; the parent `.gitignore` must exclude it (`docs/DECISIONS.md`, D11). Check `git rev-parse --show-toplevel` before every commit or push.
+1. **Ingestion** (`rag/fetch_docs.py`, `rag/chunk.py`): FastAPI docs pinned to one commit, English pages only. A heading-aware markdown chunker resolves the docs' code-include directives and keeps each chunk's page anchor, so every citation links to the exact section on fastapi.tiangolo.com.
+2. **Retrieval** (`rag/bm25.py`): BM25 over chunk text plus its heading path, with question words like "how" and "what" dropped from queries.
+3. **Generation** (`rag/generate.py`, `rag/llm.py`): Groq `openai/gpt-oss-120b`. The prompt allows only facts from the numbered passages, requires `[n]` citations, and defines one exact abstention sentence.
+4. **API** (`backend/app.py`): FastAPI streams Server-Sent Events (`citations`, `token`, `cited`, `done`, `error`). Per-client rate limit, global daily cap, input length limit, and CORS locked to the frontend origin.
+5. **Frontend** (`frontend/`): Next.js chat page that streams the answer, highlights the passages it cites, and shows a wake-up message while the free backend starts.
 
-## Results (to be filled in)
+Measured on the live service: first token in under 1 second; about 750 tokens per request.
 
-The README of the real repo will lead with the ablation table, judge calibration numbers, and CI gate history, each linked to the command that reproduces it.
+## Run locally
+
+Requirements: Python 3.12, Node 20 or later, a free Groq API key.
+
+```bash
+python -m venv .venv && .venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
+pip install -c constraints.txt -e ".[dev]"
+cp .env.example .env                                  # then put your GROQ_API_KEY in .env
+python -m rag.build_index                             # builds index/ from data/chunks.jsonl
+uvicorn backend.app:build_app --factory --port 7860   # needs the .env values in the environment
+pytest
+
+cd frontend
+npm install
+NEXT_PUBLIC_API_URL=http://localhost:7860 npm run dev
+npm test
+```
+
+To rebuild the corpus from source: `python -m rag.fetch_docs` then `python -m rag.build_chunks`.
+
+## Deployment
+
+- Backend: Docker on a Render free web service, described by `render.yaml`. `GROQ_API_KEY` and `ALLOWED_ORIGIN` are set in the Render dashboard, never committed.
+- Frontend: Vercel Hobby, root directory `frontend`, with `NEXT_PUBLIC_API_URL` set to the backend URL before the first build.
+- Details, free-tier limits, and measurements: `docs/DEPLOYMENT.md`.
+
+## Roadmap
+
+- **P1:** Pydantic and Starlette docs, dense retrieval with rank fusion and reranking, a golden question set, an ablation table with confidence intervals.
+- **P2:** generation metrics, an LLM judge calibrated against human labels on a held-out split, bias tests.
+- **P3:** a CI gate that fails a pull request only on statistically significant regressions.
+- **P4–P6:** demo hardening, an `/evals` dashboard, and a feedback loop from flagged answers to new test cases.
+
+Design and planning documents: `PLAN.md`, `docs/ARCHITECTURE.md`, `docs/EVAL_STRATEGY.md`, `docs/DECISIONS.md`.
+
+## License
+
+MIT (see `LICENSE`). The FastAPI documentation in `data/` is MIT-licensed by its authors (`data/LICENSE-fastapi.txt`).

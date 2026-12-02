@@ -23,6 +23,8 @@ services:
         sync: false
       - key: ALLOWED_ORIGIN
         sync: false
+      - key: PER_IP_PER_MINUTE
+        value: "5"
       - key: TRUSTED_PROXY_HOPS
         value: "2"
       - key: GENERATOR_MODEL

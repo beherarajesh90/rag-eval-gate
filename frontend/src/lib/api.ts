@@ -3,6 +3,7 @@ import { parseSSE, type QueryEvent } from "./sse";
 export const MAX_QUESTION_CHARS = 500;
 
 export const QUOTA_MESSAGE = "Demo quota reached for now. Try again later.";
+export const RATE_LIMITED_MESSAGE = "You are asking quickly. Wait a few seconds, then try again.";
 export const UNREACHABLE_MESSAGE = "Could not reach the server. It may be waking up; try again in a moment.";
 export const UNAVAILABLE_MESSAGE = "The server is starting up or unavailable. Try again in a minute.";
 export const INVALID_MESSAGE = `Please enter a question of 1 to ${MAX_QUESTION_CHARS} characters.`;
@@ -54,7 +55,13 @@ export async function streamQuery(
   }
 
   if (response.status === 429) {
-    onEvent({ type: "error", message: QUOTA_MESSAGE });
+    let kind = "";
+    try {
+      kind = (await response.json())?.error ?? "";
+    } catch {
+      // non-JSON 429 (platform proxy): treat as quota
+    }
+    onEvent({ type: "error", message: kind === "rate_limited" ? RATE_LIMITED_MESSAGE : QUOTA_MESSAGE });
     return;
   }
   if (response.status === 422) {

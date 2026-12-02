@@ -27,6 +27,7 @@ log = logging.getLogger(__name__)
 
 GENERIC_ERROR_MESSAGE = "Something went wrong while answering. Please try again."
 QUOTA_REACHED = {"error": "quota_reached"}
+RATE_LIMITED = {"error": "rate_limited"}
 
 
 class Index(Protocol):
@@ -78,7 +79,9 @@ def create_app(settings: Settings, index: Index, llm: LLMClient) -> FastAPI:
         question = body.question.strip()
         if not question or len(body.question) > settings.max_question_chars:
             raise HTTPException(422, f"question must be 1 to {settings.max_question_chars} characters")
-        if not per_ip.allow(client_key(request, settings.trusted_proxy_hops)) or not daily.take():
+        if not per_ip.allow(client_key(request, settings.trusted_proxy_hops)):
+            return JSONResponse(RATE_LIMITED, status_code=429, headers={"Retry-After": "60"})
+        if not daily.take():
             return JSONResponse(QUOTA_REACHED, status_code=429)
         log.info("query accepted (chars=%d, project=%s)", len(question), body.project)
 

@@ -76,13 +76,14 @@ def test_query_rejects_empty_whitespace_and_oversize_question_with_422():
     assert client.post("/query", json={"question": "ok", "project": "django"}).status_code == 422
 
 
-def test_query_rate_limit_returns_429_quota_reached():
+def test_query_per_ip_limit_returns_429_rate_limited_with_retry_after():
     client = _client(replace(BASE, per_ip_per_minute=2))
     assert client.post("/query", json={"question": "a"}).status_code == 200
     assert client.post("/query", json={"question": "a"}).status_code == 200
     resp = client.post("/query", json={"question": "a"})
     assert resp.status_code == 429
-    assert resp.json() == {"error": "quota_reached"}
+    assert resp.json() == {"error": "rate_limited"}
+    assert resp.headers["retry-after"] == "60"
 
 
 def test_per_ip_key_uses_rightmost_forwarded_for_value():

@@ -4,6 +4,7 @@ import {
   NOT_CONFIGURED_MESSAGE,
   isConfigured,
   QUOTA_MESSAGE,
+  RATE_LIMITED_MESSAGE,
   UNAVAILABLE_MESSAGE,
   UNREACHABLE_MESSAGE,
   checkHealth,
@@ -47,6 +48,11 @@ describe("streamQuery", () => {
   it("maps 429 quota_reached to a friendly error event", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error: "quota_reached" }, { status: 429 })));
     expect(await collect()).toEqual([{ type: "error", message: QUOTA_MESSAGE }]);
+  });
+
+  it("maps 429 rate_limited to a wait-a-moment message, not the quota message", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error: "rate_limited" }, { status: 429 })));
+    expect(await collect()).toEqual([{ type: "error", message: RATE_LIMITED_MESSAGE }]);
   });
 
   it("maps network failure to an error event", async () => {
