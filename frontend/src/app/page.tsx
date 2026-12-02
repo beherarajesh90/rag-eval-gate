@@ -119,7 +119,7 @@ export default function Home() {
         <p className={styles.server} aria-live="polite">
           {server === "checking" && "Checking server…"}
           {server === "ready" && "Server ready"}
-          {server === "waking" && "Waking the server, which can take about 30 seconds on the free tier…"}
+          {server === "waking" && "Waking the server, which can take about a minute on the free tier…"}
           {server === "unconfigured" && NOT_CONFIGURED_MESSAGE}
         </p>
       </header>
@@ -164,7 +164,7 @@ export default function Home() {
       </form>
 
       <section className={styles.result} aria-live="polite">
-        {status === "waiting" && server !== "ready" && <p className={styles.note}>Waiting for the server. A cold start can take about 30 seconds.</p>}
+        {status === "waiting" && server !== "ready" && <p className={styles.note}>Waiting for the server. A cold start can take about a minute.</p>}
         {answer && <pre className={styles.answer}>{answer}</pre>}
         {error && <p className={styles.error}>{error}</p>}
 

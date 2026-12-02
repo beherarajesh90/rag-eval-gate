@@ -1,5 +1,6 @@
 # Render Blueprint: free Docker web service for the backend API.
-# Create it from the Render dashboard (New > Blueprint) and enter GROQ_API_KEY there.
+# Create it from the Render dashboard (New > Blueprint). Render asks for the
+# `sync: false` values once, at creation; later blueprint syncs leave them alone.
 services:
   - type: web
     name: rag-eval-gate
@@ -8,10 +9,19 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     autoDeploy: true
+    # Rebuild only when backend inputs change, not on frontend-only commits.
+    buildFilter:
+      paths:
+        - Dockerfile
+        - pyproject.toml
+        - constraints.txt
+        - rag/**
+        - backend/**
+        - data/**
     envVars:
       - key: GROQ_API_KEY
         sync: false
+      - key: ALLOWED_ORIGIN
+        sync: false
       - key: GENERATOR_MODEL
         value: openai/gpt-oss-120b
-      - key: ALLOWED_ORIGIN
-        value: http://localhost:3000
