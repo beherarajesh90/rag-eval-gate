@@ -101,6 +101,7 @@ Render free is 0.1 CPU and 512 MB RAM (render.com/docs/compute-plans). Measured 
 | Setup | RSS after load | Peak | Work measured | Time (one local thread) |
 |---|---|---|---|---|
 | Python + bm25s + chunks (baseline) | 56 MB | 56 MB | n/a | n/a |
+| fastembed (ONNX) bge-small-en-v1.5, query path only (warm model cache, 25 queries, no batch) | 203 MB, 214 MB after queries | 237 MB | one query | 8 ms p50; 133 ms p95 (about 500-character questions); load 1.2 to 1.5 s |
 | fastembed (ONNX) bge-small-en-v1.5 | 219 MB | 1288 MB after batch embedding | 600 chunks / one query | 322 s / 11 ms p50, 18 ms p95 |
 | sentence-transformers (torch) bge-small-en-v1.5 | 536 MB | 923 MB | 600 chunks / one query | 155 s / 23 ms p50 |
 | fastembed MiniLM-L6 cross-encoder | 201 MB | 1325 MB | rerank 20 chunks | 5.5 s p50, 6.1 s p95 |
@@ -110,7 +111,8 @@ Render free is 0.1 CPU and 512 MB RAM (render.com/docs/compute-plans). Measured 
 
 Conclusions:
 - **No local reranker on Render free.** Even MiniLM-L6 needs about 5 s per query on one local thread, so about a minute at 0.1 CPU. `bge-reranker-base` does not fit in memory. Live reranking needs a hosted API (free tier to be verified), or reranking is measured offline in the ablation only.
-- **Query embedding can run locally** with fastembed's ONNX bge-small: about 220 MB after load and about 11 ms per query on one local thread. Torch-based sentence-transformers does not fit (536 MB after load).
+- **Query embedding can run locally** with fastembed's ONNX bge-small, measured on the query path alone: 214 MB after 25 queries, 237 MB peak, 8 ms p50 and 133 ms p95 on one local thread (the slow tail is maximum-length questions). At 0.1 CPU expect roughly 0.1 to 1.5 s per query and about 15 s to load the model. Torch-based sentence-transformers does not fit (536 MB after load). Load times in the other rows include the first model download.
+- **Constraints for the dense design:** corpus vectors come from the same fastembed model and version that embeds queries (not torch, even though it was faster for batches); the model is downloaded into the image at build time; ONNX threads are set to 1 explicitly; the embedder loads in the background with BM25 as fallback, so a slow load or out-of-memory error never takes the chat down.
 - **No document embedding at runtime.** Batch embedding is slow and pushes the ONNX memory arena past 1 GB. Corpus vectors are computed offline and shipped with the image. For lab uploads, dense retrieval and the semantic chunker use a hosted embedding API or are shown on the preset documents only (D14 "Models in the lab").
 - **Still to verify on Render:** the deployed service's real memory with the fastembed query model loaded, and query latency at 0.1 CPU.
 - Script: a throwaway spike, not committed. Rerun it the same way before any model change.
