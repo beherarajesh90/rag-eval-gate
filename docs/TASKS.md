@@ -3,18 +3,18 @@
 Check items off as they land. Do not start a phase until the previous one is deployed and documented. Details and exit criteria are in `PLAN.md`.
 
 ## P0: Walking skeleton
-- [ ] Create `rag-eval-gate/` in this folder, `git init` inside it, add it to the private parent repo's `.gitignore`, verify `git rev-parse --show-toplevel` (D11)
-- [ ] Create public GitHub remote for the nested repo; copy planning docs into its `docs/`
-- [ ] Verify current free-tier limits (HF Spaces, Vercel, Groq, Gemini); record date in `docs/DEPLOYMENT.md`
-- [ ] `data/fetch_docs.py`: clone FastAPI docs at pinned SHA, `docs/en` only
-- [ ] Inspect raw markdown: `docs_src` include directives, mkdocstrings stubs; record findings in `docs/DECISIONS.md`
-- [ ] Markdown heading-aware chunker; write `chunks.jsonl`
-- [ ] BM25 retrieval
-- [ ] Generator with citations and abstention (`rag/generate.py`)
-- [ ] FastAPI `/health` and `/query` (SSE)
-- [ ] Dockerfile; deploy to Render free web service (HF Docker Spaces need PRO, see D13)
-- [ ] Minimal Next.js chat; deploy to Vercel
-- [ ] Exit check: public URL answers with citations
+- [x] Create `rag-eval-gate/` in this folder, `git init` inside it, add it to the private parent repo's `.gitignore`, verify `git rev-parse --show-toplevel` (D11)
+- [x] Create public GitHub remote for the nested repo; copy planning docs into its `docs/`
+- [ ] Verify current free-tier limits (HF Spaces, Vercel, Groq, Gemini); record date in `docs/DEPLOYMENT.md` (Groq, HF, Render, Vercel done 2026-12-02; Gemini pending for P2)
+- [x] `data/fetch_docs.py`: clone FastAPI docs at pinned SHA, `docs/en` only
+- [x] Inspect raw markdown: `docs_src` include directives, mkdocstrings stubs; record findings in `docs/DECISIONS.md`
+- [x] Markdown heading-aware chunker; write `chunks.jsonl`
+- [x] BM25 retrieval
+- [x] Generator with citations and abstention (`rag/generate.py`)
+- [x] FastAPI `/health` and `/query` (SSE)
+- [x] Dockerfile; deploy to Render free web service (HF Docker Spaces need PRO, see D13)
+- [x] Minimal Next.js chat; deploy to Vercel
+- [x] Exit check: public URL answers with citations: https://rag-eval-gate-ivory.vercel.app (verified 2026-12-02)
 
 ## P1: Retrieval and ablations
 - [ ] Add Pydantic and Starlette docs

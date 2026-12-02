@@ -93,3 +93,10 @@ Note on CORS: `ALLOWED_ORIGIN` takes a comma-separated list (trailing slashes ig
 - The service is created from `render.yaml` (New > Blueprint). `GROQ_API_KEY` is `sync: false`: entered in the dashboard, never committed. The container listens on Render's `PORT`.
 - Source: render.com/docs/free.
 - Proxy chain, measured 2026-12-02 from one network with a spoofed header: `X-Forwarded-For` arrives as `[client-supplied..., real client, Render edge (public), Render internal (private)]`. The rightmost entry is a shared private address, so keying the per-IP limit on it would make one bucket for every visitor. `TRUSTED_PROXY_HOPS=2` (set in `render.yaml`) keys on the real client entry; a spoofed left value cannot move it.
+
+### Live URLs (P0 exit check, 2026-12-02)
+
+- Frontend (Vercel Hobby, project `rag-eval-gate`): https://rag-eval-gate-ivory.vercel.app
+- Backend (Render free): https://rag-eval-gate-h3ln.onrender.com
+- Render `ALLOWED_ORIGIN`: `https://rag-eval-gate-ivory.vercel.app,http://localhost:3000`. Vercel preview URLs are not allowed by design.
+- Browser check: the page reached "Server ready"; the three example questions, clicked back to back, each streamed an answer with highlighted cited sources linking to fastapi.tiangolo.com anchors; no 429 and no console errors.

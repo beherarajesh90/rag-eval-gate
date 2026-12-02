@@ -11,6 +11,7 @@ import {
 } from "@/lib/api";
 import type { Citation } from "@/lib/sse";
 import { showWakeNote, type AskStatus } from "@/lib/wake";
+import { normalizeCitations } from "@/lib/cite";
 import styles from "./page.module.css";
 
 type Server = "checking" | "ready" | "waking" | "unconfigured";
@@ -179,7 +180,7 @@ export default function Home() {
         {showWakeNote(status, waitedMs) && (
           <p className={styles.note}>Waiting for the server. A cold start can take about a minute.</p>
         )}
-        {answer && <pre className={styles.answer}>{answer}</pre>}
+        {answer && <pre className={styles.answer}>{normalizeCitations(answer)}</pre>}
         {error && <p className={styles.error}>{error}</p>}
 
         {primary.length > 0 && (

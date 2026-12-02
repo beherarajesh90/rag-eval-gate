@@ -2,7 +2,7 @@
 
 Retrieval-augmented question answering over the FastAPI documentation, with numbered citations and an honest "I can't answer that" when the docs don't cover a question. The goal of the project is the evaluation around it: a human-calibrated LLM judge and a CI gate that blocks quality regressions. Those arrive in later phases (see Roadmap).
 
-- **Live demo:** frontend on Vercel (link added after deploy)
+- **Live demo:** https://rag-eval-gate-ivory.vercel.app
 - **Backend API:** https://rag-eval-gate-h3ln.onrender.com (`GET /health`, `POST /query`). The free instance sleeps when idle; the first request can take about a minute.
 
 ## Status
