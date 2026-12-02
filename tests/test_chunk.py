@@ -1,12 +1,12 @@
 from pathlib import Path
 
-from rag.chunk import chunk_markdown, resolve_code_includes, slugify
+from rag.chunk import approx_tokens, chunk_markdown, resolve_code_includes, slugify
 
 PAGE = "https://x/p.md"
 
 
-def _chunks(text: str, max_words: int = 400):
-    return chunk_markdown(text, source="docs/en/docs/p.md", project="fastapi", page_url=PAGE, max_words=max_words)
+def _chunks(text: str, max_tokens: int = 500):
+    return chunk_markdown(text, source="docs/en/docs/p.md", project="fastapi", page_url=PAGE, max_tokens=max_tokens)
 
 
 def test_slugify_matches_mkdocs_style():
@@ -34,7 +34,7 @@ def test_chunk_markdown_uses_explicit_heading_id_and_strips_it():
 def test_chunk_ids_unique_when_page_repeats_a_heading():
     text = "# Notes\nx\n\n### Fixes\na\n\n### Fixes\nb\n\n### Fixes\nc\n"
     chunks = _chunks(text)
-    assert [c.anchor for c in chunks] == ["notes", "fixes", "fixes-1", "fixes-2"]
+    assert [c.anchor for c in chunks] == ["notes", "fixes", "fixes_1", "fixes_2"]
     assert len({c.id for c in chunks}) == len(chunks)
 
 
@@ -50,14 +50,26 @@ def test_chunk_markdown_splits_oversized_section():
     body = "\n\n".join([para] * 6)  # 900 words
     chunks = _chunks(f"# Big\n{body}\n")
     assert len(chunks) >= 3
-    assert all(len(c.text.split()) <= 400 for c in chunks)
+    assert all(approx_tokens(c.text) <= 500 for c in chunks)
     assert len({c.id for c in chunks}) == len(chunks)
 
 
 def test_chunk_markdown_splits_single_block_larger_than_limit():
     code = "\n".join(f"line_{i} = {i}" for i in range(500))  # one block, ~1500 words
     chunks = _chunks(f"# Code\n```python\n{code}\n```\n")
-    assert all(len(c.text.split()) <= 400 for c in chunks)
+    assert all(approx_tokens(c.text) <= 500 for c in chunks)
+
+
+def test_chunk_markdown_caps_code_heavy_text_by_tokens_not_words():
+    long_line = " ".join(["very_long_identifier_name_here"] * 300)  # 300 words, ~2,300 tokens
+    chunks = _chunks(f"# Code\n{long_line}\n")
+    assert len(chunks) >= 4
+    assert all(approx_tokens(c.text) <= 500 for c in chunks)
+
+
+def test_approx_tokens_is_chars_over_four_rounded_up():
+    assert approx_tokens("") == 0
+    assert approx_tokens("abcde") == 2
 
 
 def test_chunk_markdown_sets_url_from_page_url_and_anchor():
@@ -110,3 +122,20 @@ def test_resolve_code_includes_refuses_paths_outside_repo(tmp_path: Path):
     out = resolve_code_includes("{* ../../../secret.py *}", root)
     assert "SECRET" not in out
     assert "[missing code:" in out
+
+
+def test_resolve_code_includes_respects_ln_line_ranges(tmp_path: Path):
+    root = _repo_with_code(tmp_path)
+    lines = "\n".join(f"L{i}" for i in range(1, 11))
+    (root / "docs_src" / "x" / "many.py").write_text(lines + "\n", encoding="utf-8")
+    out = resolve_code_includes("{* ../../docs_src/x/many.py ln[2:3,5] hl[2] *}", root)
+    assert "```python\nL2\nL3\nL5\n```" in out
+    assert "L1\n" not in out and "L4" not in out
+
+
+def test_resolve_code_includes_inlines_repeated_include_once_per_page(tmp_path: Path):
+    root = _repo_with_code(tmp_path)
+    text = "{* ../../docs_src/x/t.py *}\nmid\n{* ../../docs_src/x/t.py hl[1] *}"
+    out = resolve_code_includes(text, root)
+    assert out.count("print('hi')") == 1
+    assert "(same code as above: docs_src/x/t.py)" in out
