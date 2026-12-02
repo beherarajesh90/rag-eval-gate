@@ -10,7 +10,7 @@ Alternatives considered: PostgreSQL docs (large, exact-term heavy), Kubernetes d
 Own pipeline with `sentence-transformers`, `bm25s`, FAISS, direct LLM SDK calls. Shows understanding of internals and keeps the Docker image small.
 Alternatives considered: LlamaIndex (faster start, more abstraction to explain), LangChain/LangGraph (most recognized keyword, heaviest footprint). An agentic extension with LangGraph stays possible later.
 
-### D3. Backend on Hugging Face Spaces
+### D3. Backend on Hugging Face Spaces (superseded by D13)
 Free CPU with enough RAM for embedding model and reranker. Alternatives: Render free (too little RAM), Cloud Run (needs a card).
 
 ### D4. Index baked into the image

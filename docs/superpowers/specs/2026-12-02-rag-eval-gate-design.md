@@ -1,6 +1,6 @@
 # Design: rag-eval-gate
 
-Date: 2026-12-02. Status: draft, awaiting owner approval.
+Date: 2026-12-02. Status: approved by the owner; P0 deployed. Amended by D13 (backend on Render) and D14 (Ingestion Lab, `2026-12-02-ingestion-lab-design.md`).
 
 ## Intent and why
 
@@ -25,10 +25,10 @@ Flaky gate, circular calibration, quota-draining demo, publishing unrelated repo
 ## Constraints
 
 - Everything on free tiers; limits change and must be re-verified.
-- HF Space CPU only, sleeps when idle, ephemeral disk.
+- Render free web service (D13): 512 MB RAM, small CPU share, sleeps after 15 minutes idle, ephemeral disk.
 - No LLM secrets available to fork PRs.
 - Labels are drafted by Claude and reviewed by the project owner; the owner is the final authority and must review every item and blind-label a subset (see `docs/EVAL_STRATEGY.md`, "Label provenance").
-- Code lives in a nested repo `rag-eval-gate/` inside this folder; the parent cheat-sheets repo must stay private and ignore it.
+- Code lives in its own standalone public repo; nothing outside it is published (D11).
 
 ## Approaches considered
 
@@ -38,8 +38,8 @@ Flaky gate, circular calibration, quota-draining demo, publishing unrelated repo
 - C. LangChain/LangGraph. Most recognized, heaviest dependency footprint, hides the parts being evaluated.
 
 ### Backend hosting
-- A. Hugging Face Spaces (Docker). Chosen. Enough RAM for local embedder and reranker. Sleeps when idle.
-- B. Render free. Too little RAM, slow cold start.
+- A. Hugging Face Spaces (Docker). Chosen first. Enough RAM for local embedder and reranker. Superseded: Docker Spaces now need a paid PRO plan (D13).
+- B. Render free. Chosen in P0 (D13). 512 MB RAM may be too little for local embedder and reranker; measured at the start of P1, with small, quantized or hosted models as the fallback. About 1 minute to wake.
 - C. Cloud Run. Generous limits but needs a billing card.
 
 ### Retrieval store

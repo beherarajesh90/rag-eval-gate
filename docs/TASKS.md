@@ -23,7 +23,8 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] Add Pydantic and Starlette docs
 - [ ] Dense retrieval (bge-small, FAISS), RRF fusion, metadata filter
 - [ ] Cross-encoder rerank; benchmark CPU p50/p95
-- [ ] Golden v0 (about 80 retrieval-labeled questions, section-level gold)
+- [ ] Fast review tool (CLI or sheet) for accept/fix/reject, needed by golden v0 (moved from P2)
+- [ ] Golden v0 (about 80 retrieval-labeled questions, section-level gold); owner reviews every item (D12)
 - [ ] Retrieval metrics (recall@k, MRR, nDCG, all-gold-found) plus bootstrap CIs
 - [ ] `evals/ablate.py` including closed-book and chunk-size variants
 - [ ] Retrieval check workflow on every PR
@@ -39,7 +40,6 @@ Check items off as they land. Do not start a phase until the previous one is dep
 ## P2: Generation, judge, calibration
 - [ ] Golden categories: multi-hop, version-pinned, unanswerable, injection
 - [ ] Pick the label-drafting model (different family from the judge)
-- [ ] Build a fast review tool (CLI or sheet) for accept/fix/reject
 - [ ] Claude drafts about 150 questions; owner reviews every item; owner writes about 30 hard cases; dev/test split
 - [ ] Generation metrics: faithfulness, relevance, correctness, citation precision, abstention
 - [ ] Claude drafts about 150 judge labels; owner reviews every item; owner blind-labels a random subset of about 50

@@ -31,7 +31,7 @@ Anti-goals (failure even if it technically works)
 - A flaky CI gate that people learn to ignore.
 - Circular judge calibration (LLM-labeled "ground truth").
 - A demo that exhausts the free LLM quota in a day.
-- Publishing the unrelated contents of the cheat-sheets repo.
+- Publishing unrelated private content from outside this repo.
 
 ## Confirmed decisions
 
@@ -43,7 +43,7 @@ Anti-goals (failure even if it technically works)
 | Backend | FastAPI in Docker on a Render free web service (`render.yaml`); Hugging Face Docker Spaces now need PRO (D13) |
 | LLMs | Groq (generator), Gemini free tier (judge), OpenRouter free models as fallback; small paid Anthropic/OpenAI budget for offline eval only, never the public demo |
 | Golden set and judge labels | Drafted by Claude (different model family from the judge), reviewed by the owner item by item, plus a blind human subset and hand-written hard cases; provenance recorded (`docs/DECISIONS.md` D12) |
-| Repo | Nested repo `rag-eval-gate/` inside this folder with its own `.git` and public GitHub remote; parent `.gitignore` excludes it; default `*.vercel.app` and `*.onrender.com` URLs (`docs/DECISIONS.md` D11) |
+| Repo | Standalone public repo `rag-eval-gate` with its own GitHub remote; default `*.vercel.app` and `*.onrender.com` URLs (`docs/DECISIONS.md` D11) |
 | Timeline | No deadline; each phase ships publicly |
 
 See `docs/DECISIONS.md` for the decision log and open questions.
@@ -112,8 +112,6 @@ Exit: README leads with the results table; every number links to a reproducible 
 7. Run the injection set: no system prompt leak, citations still point to real chunks.
 8. Confirm Langfuse shows per-stage latency and that no BYOK key or raw PII appears in traces.
 
-## First steps after approval
+## Repo hygiene
 
-1. Create `rag-eval-gate/` in this folder, run `git init` inside it, and add it to the private parent repo's `.gitignore` (`docs/DECISIONS.md` D11). Verify with `git rev-parse --show-toplevel` from inside it.
-2. Copy this planning folder's docs into the nested repo's `docs/`.
-3. Start P0 using the checklist in `docs/TASKS.md`.
+Before every commit or push, check `git rev-parse --show-toplevel` (`docs/DECISIONS.md` D11).
