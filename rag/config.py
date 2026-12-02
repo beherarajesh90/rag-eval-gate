@@ -46,6 +46,12 @@ class Settings:
             chunks_path=get("CHUNKS_PATH", d.chunks_path),
         )
 
+    @property
+    def allowed_origins(self) -> tuple[str, ...]:
+        """ALLOWED_ORIGIN as a comma-separated list. Browsers send Origin without a trailing
+        slash, so trailing slashes and spaces are stripped to keep exact matching working."""
+        return tuple(o.strip().rstrip("/") for o in self.allowed_origin.split(",") if o.strip().rstrip("/"))
+
     def require_llm_key(self) -> str:
         if not self.groq_api_key:
             raise ValueError("GROQ_API_KEY is not set")

@@ -57,12 +57,16 @@ def create_app(settings: Settings, index: Index, llm: LLMClient) -> FastAPI:
     app = FastAPI(title="rag-eval-gate", docs_url=None, redoc_url=None)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[settings.allowed_origin],
+        allow_origins=list(settings.allowed_origins),
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
     )
     per_ip = SlidingWindowLimiter(settings.per_ip_per_minute, 60)
     daily = DailyCap(settings.daily_cap)
+
+    @app.get("/")
+    def root() -> dict[str, str]:
+        return {"service": "rag-eval-gate", "info": "RAG API over the FastAPI docs. POST /query, GET /health."}
 
     @app.get("/health")
     def health() -> dict[str, Any]:

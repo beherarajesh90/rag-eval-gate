@@ -73,3 +73,5 @@ Sources: Groq docs (`console.groq.com/docs/rate-limits`, `/docs/models`, `/docs/
 - Completion: `max_completion_tokens=1024`, reasoning at `reasoning_effort="low"` and excluded from the response. Groq's docs do not say whether reasoning tokens count toward the cap; assume they do.
 - Worst case about 3,750 tokens per request; typical about 1,500 (four median chunks, short reasoning, short answer).
 - Against 8,000 tokens/minute and 200,000 tokens/day: about 2 to 5 requests a minute and 50 to 130 a day. `DAILY_CAP=30` stays conservative until real usage is measured from response `usage` fields.
+
+Note on CORS: `ALLOWED_ORIGIN` takes a comma-separated list (trailing slashes ignored), for example `https://<project>.vercel.app,http://localhost:3000`. Vercel preview-deployment URLs are not allowed and will show CORS errors; test against production or add the preview URL explicitly.

@@ -114,6 +114,20 @@ def test_cors_only_allows_configured_origin():
     assert "access-control-allow-origin" not in bad.headers
 
 
+def test_cors_allows_each_origin_in_a_list_with_trailing_slash():
+    client = _client(replace(BASE, allowed_origin="https://a.vercel.app/, http://localhost:3000"))
+    pre = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"}
+    for origin in ("https://a.vercel.app", "http://localhost:3000"):
+        resp = client.options("/query", headers={"Origin": origin, **pre})
+        assert resp.headers.get("access-control-allow-origin") == origin
+
+
+def test_root_returns_short_json_description():
+    resp = _client().get("/")
+    assert resp.status_code == 200
+    assert resp.json()["service"] == "rag-eval-gate"
+
+
 def test_llm_error_arrives_as_error_event_with_200_stream():
     resp = _client(llm=FakeLLM(fail=True)).post("/query", json={"question": "How?"})
     assert resp.status_code == 200

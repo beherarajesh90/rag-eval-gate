@@ -42,6 +42,11 @@ def test_settings_blank_values_fall_back_to_defaults():
     assert s.daily_cap == d.daily_cap
 
 
+def test_allowed_origins_splits_list_and_strips_slashes_and_spaces():
+    s = Settings.from_env({"ALLOWED_ORIGIN": "https://a.vercel.app/, http://localhost:3000 ,,"})
+    assert s.allowed_origins == ("https://a.vercel.app", "http://localhost:3000")
+
+
 def test_require_llm_key_returns_key_when_present():
     assert Settings.from_env({"GROQ_API_KEY": "k"}).require_llm_key() == "k"
 
