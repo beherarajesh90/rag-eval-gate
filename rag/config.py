@@ -1,0 +1,46 @@
+"""Runtime settings, read from environment variables.
+
+Importing this module has no side effects. `Settings.from_env` never raises, so
+tools that do not call an LLM (index building, tests) run with an empty
+environment. Only `require_llm_key` enforces that the Groq key is present.
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Settings:
+    groq_api_key: str = ""
+    generator_model: str = "openai/gpt-oss-120b"
+    top_k: int = 4
+    max_question_chars: int = 500
+    daily_cap: int = 30
+    per_ip_per_minute: int = 2
+    allowed_origin: str = "http://localhost:3000"
+    index_dir: str = "index/bm25"
+    chunks_path: str = "data/chunks.jsonl"
+
+    @classmethod
+    def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
+        e = os.environ if env is None else env
+        d = cls()
+        return cls(
+            groq_api_key=e.get("GROQ_API_KEY", d.groq_api_key),
+            generator_model=e.get("GENERATOR_MODEL", d.generator_model),
+            top_k=int(e.get("TOP_K", d.top_k)),
+            max_question_chars=int(e.get("MAX_QUESTION_CHARS", d.max_question_chars)),
+            daily_cap=int(e.get("DAILY_CAP", d.daily_cap)),
+            per_ip_per_minute=int(e.get("PER_IP_PER_MINUTE", d.per_ip_per_minute)),
+            allowed_origin=e.get("ALLOWED_ORIGIN", d.allowed_origin),
+            index_dir=e.get("INDEX_DIR", d.index_dir),
+            chunks_path=e.get("CHUNKS_PATH", d.chunks_path),
+        )
+
+    def require_llm_key(self) -> str:
+        if not self.groq_api_key:
+            raise ValueError("GROQ_API_KEY is not set")
+        return self.groq_api_key

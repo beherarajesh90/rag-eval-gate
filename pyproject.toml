@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-eval-gate"
+version = "0.0.1"
+description = "Hybrid RAG over the FastAPI docs with a calibrated judge and CI eval gate"
+requires-python = ">=3.12"
+dependencies = [
+  "bm25s",
+  "fastapi",
+  "uvicorn[standard]",
+  "groq",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx"]
+
+[tool.setuptools]
+packages = ["rag", "backend"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

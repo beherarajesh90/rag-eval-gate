@@ -50,3 +50,17 @@ Known limit: the daily cap counter lives in memory and resets when the Space res
 ## Cold-start behavior
 
 HF Spaces sleep after inactivity. The frontend shows a wake-up state while polling `/health`. Preset answers are served from static JSON so first-contact recruiters see results immediately even if the Space is asleep.
+
+## Verified provider facts (2026-12-02)
+
+Sources: Groq docs (`console.groq.com/docs/rate-limits`, `/docs/models`, `/docs/deprecations`), Hugging Face Hub docs, Vercel docs. Re-verify before launch; free tiers change.
+
+**Generator model: `openai/gpt-oss-120b` on Groq.** Fallbacks listed in the same docs: `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`. The `llama-3.1-8b-instant` and `llama-3.3-70b-versatile` models show a shutdown date of 2026-08-16 on the deprecations page even though the models page still lists them; do not use them.
+
+**Groq limits for the gpt-oss and qwen3.8 models (rate-limits page, may be the base Developer-plan table; confirm the Free plan in the console):** 30 requests/minute, 1,000 requests/day, 8,000 tokens/minute, 200,000 tokens/day. One third-party article claims a free-tier cut on 2026-12-14 to 10 requests/minute and 100 requests/day; unconfirmed, no official source found.
+
+**Consequence for the design:** a RAG request is roughly 3,000 to 5,000 tokens (prompt plus answer), so the 8,000 tokens/minute limit allows about one request a minute and the 200,000 tokens/day limit allows about 40 to 60 requests a day across all visitors. Therefore: defaults are `TOP_K=4`, `DAILY_CAP=30`, `PER_IP_PER_MINUTE=2`, output capped at 600 tokens; preset questions must be served from cached answers (P4); add a second free provider (Gemini or OpenRouter) as a fallback before launch; the provider 429 must surface as a friendly error, never a hang.
+
+**Hugging Face Spaces:** free CPU Basic is 2 vCPU, 16 GB RAM, 50 GB disk; sleeps after 48 hours of inactivity and wakes on the next visit; custom sleep time needs paid hardware. Git pushes reject non-LFS files over 10 MB (keep `data/chunks.jsonl` under that or use LFS). Space secrets are runtime variables; the Docker build must not depend on them (our index build needs no key).
+
+**Vercel Hobby:** non-commercial personal use only (a portfolio demo qualifies); function duration cap 300 s on current docs.

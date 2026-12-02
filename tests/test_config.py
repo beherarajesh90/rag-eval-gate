@@ -1,0 +1,40 @@
+import pytest
+
+from rag.config import Settings
+
+
+def test_settings_from_env_reads_overrides_and_defaults():
+    s = Settings.from_env(
+        {
+            "GROQ_API_KEY": "k",
+            "GENERATOR_MODEL": "m",
+            "ALLOWED_ORIGIN": "https://x.app",
+        }
+    )
+    assert s.groq_api_key == "k"
+    assert s.generator_model == "m"
+    assert s.allowed_origin == "https://x.app"
+    assert s.top_k == 4
+    assert s.daily_cap == 30
+
+
+def test_settings_from_empty_env_does_not_raise():
+    s = Settings.from_env({})
+    assert s.groq_api_key == ""
+    assert s.chunks_path == "data/chunks.jsonl"
+    assert s.index_dir == "index/bm25"
+
+
+def test_settings_int_overrides_are_parsed():
+    s = Settings.from_env({"TOP_K": "7", "DAILY_CAP": "5"})
+    assert s.top_k == 7
+    assert s.daily_cap == 5
+
+
+def test_require_llm_key_returns_key_when_present():
+    assert Settings.from_env({"GROQ_API_KEY": "k"}).require_llm_key() == "k"
+
+
+def test_require_llm_key_raises_when_missing():
+    with pytest.raises(ValueError, match="GROQ_API_KEY"):
+        Settings.from_env({}).require_llm_key()
