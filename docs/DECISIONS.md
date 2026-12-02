@@ -45,6 +45,11 @@ Alternatives rejected: plain "upload and chat" (common, weak signal, quota cost 
 Unchanged: the FastAPI, Pydantic and Starlette docs stay the fixed, human-labeled benchmark for the golden set, judge calibration and CI gate. Lab sessions are in memory and temporary, so D4 (index baked into the image) still holds for the benchmark.
 Trade-offs accepted: more scope (two new phases, P1b and P3b); new attack surface (uploads, URL fetching), handled with limits, SSRF checks and Turnstile on lab endpoints; audit numbers on visitor documents come from synthetic questions and are labeled unverified.
 
+### D15. The live demo does not rerank; reranking is measured offline
+Decided 2026-12-02 by Claude after the P1 benchmark (`docs/DEPLOYMENT.md`): no cross-encoder fits Render free at usable latency (MiniLM-L6 about 5 s per query on one local thread, about a minute at 0.1 CPU; `bge-reranker-base` exceeds 512 MB). The live pipeline is BM25 plus dense (fastembed bge-small, ONNX) fused with RRF. The ablation still measures the reranker offline and reports its gain and its cost, and `/evals` marks which row is the deployed configuration.
+Alternative deferred: a hosted rerank API. It adds a third party to every chat request, per-query latency and a request cap, and its free tiers were not verifiable from official pages. Revisit if the ablation shows a large reranking gain.
+This deviates from the base spec's goal of a cross-encoder in the live pipeline.
+
 ### D11. Code lives in a nested repo inside a private parent folder
 Decided 2026-12-02. The code lives in its own repo with its own public GitHub remote, nested inside a private folder that is itself a separate git repository with unrelated content. That parent repo must never be made public. Required at setup: add this repo's path to the parent `.gitignore` so the parent does not track or accidentally commit the nested repo. These planning docs stay in the parent folder as notes and are copied into the nested repo's `docs/`.
 Trade-off accepted: everything is in one place, but nested repos are easy to confuse. Always check `git rev-parse --show-toplevel` before committing or pushing.
@@ -90,3 +95,16 @@ After the plan is approved, the first step is to write the design doc into the n
 - **Ruling: exclude `release-notes.md` in P0.** It is 753 KB, about 48% of the corpus, and would dominate BM25 for generic queries. Keep it for P1, where it feeds version-pinned questions.
 - **Ruling: exclude `reference/` in P0.** Its 22 pages are mkdocstrings stubs (`::: fastapi.APIRouter`, 19 KB total) whose real content lives in Python docstrings. Ingesting docstrings is a P1 option.
 - Admonitions use `/// tip`, `/// note`, `/// warning` blocks; kept as plain text.
+
+### P1 corpus inspection: Pydantic and Starlette (2026-12-02)
+
+Inspected at the default branches (Pydantic `fe726a9`, Starlette `f921737`). Pin release tags for ingestion: latest at inspection were Pydantic `v2.14.4` and Starlette `1.10.0`; confirm the tag still exists when fetching.
+- **Pydantic:** 91 markdown pages, about 740 KB of markdown.
+  - `docs/api/` holds 36 mkdocstrings stubs (`::: pydantic...`, 77 KB). Exclude them, as with FastAPI `reference/`.
+  - Content lives in `concepts/` (19 pages, 351 KB), `errors/` (102 KB, error-code catalogue), `examples/`, `integrations/`, `internals/`, and top-level pages.
+  - Code is inline (731 fenced `python` blocks); no include directives.
+  - Headings carry ids as `{#id}`, without the spaces FastAPI uses; the anchor parser must accept both forms.
+  - Admonitions: `!!! note`, collapsible `??? api` and `??? example`, and `/// version` blocks; content tabs `=== "Name"`.
+  - Jinja-style placeholders filled by a docs hook (`docs/plugins/main.py`): `{{ conversion_table_* }}`, `{{ schema_mappings_table }}`, `{{ version }}`, and `{{ pydantic_settings }}`, which pulls the whole pydantic-settings README from another repository. Ruling for P1: replace each placeholder with a visible `[generated content omitted: <name>]` marker; drop `concepts/pydantic_settings.md` if it is empty after that. Generating the conversion tables is a later option.
+  - Site: `https://docs.pydantic.dev/latest/<path>/#<anchor>`.
+- **Starlette:** 24 flat markdown pages, about 160 KB; inline code; no stubs, includes or placeholders. Site URL in `mkdocs.yml` is `https://starlette.dev`; verify the page URL form before building citations.
