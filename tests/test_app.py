@@ -1,0 +1,144 @@
+import json
+import os
+import subprocess
+import sys
+from collections.abc import Iterator
+from dataclasses import replace
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from backend.app import create_app
+from rag.config import Settings
+from rag.llm import LLMError
+from rag.types import Chunk, Hit
+
+ORIGIN = "https://demo.vercel.app"
+BASE = Settings(groq_api_key="k", allowed_origin=ORIGIN, per_ip_per_minute=100, daily_cap=100)
+
+
+class FakeIndex:
+    def __len__(self) -> int:
+        return 7
+
+    def search(self, query: str, k: int, project: str | None = None) -> list[Hit]:
+        c = Chunk("c0", "fastapi", "docs/en/docs/p.md", ("H",), "a", "https://x/p/#a", "body")
+        return [Hit(c, 1.0, 1)]
+
+
+class FakeLLM:
+    def __init__(self, deltas=("Use X ", "[1]."), fail: bool = False):
+        self.deltas = deltas
+        self.fail = fail
+
+    def stream(self, messages) -> Iterator[str]:
+        yield self.deltas[0]
+        if self.fail:
+            raise LLMError("The language model is unavailable right now.")
+        yield from self.deltas[1:]
+
+
+def _client(settings: Settings = BASE, llm=None) -> TestClient:
+    return TestClient(create_app(settings, FakeIndex(), llm or FakeLLM()))
+
+
+def _events(resp) -> list[dict]:
+    return [json.loads(line[len("data: ") :]) for line in resp.text.split("\n") if line.startswith("data: ")]
+
+
+def test_health_reports_chunk_count():
+    resp = _client().get("/health")
+    assert resp.status_code == 200
+    assert resp.json() == {"status": "ok", "chunks": 7}
+
+
+def test_query_streams_sse_events_in_order():
+    resp = _client().post("/query", json={"question": "How?"})
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/event-stream")
+    assert [e["type"] for e in _events(resp)] == ["citations", "token", "token", "cited", "done"]
+
+
+def test_stream_response_disables_buffering_headers():
+    resp = _client().post("/query", json={"question": "How?"})
+    assert resp.headers["cache-control"] == "no-cache"
+    assert resp.headers["x-accel-buffering"] == "no"
+
+
+def test_query_rejects_empty_whitespace_and_oversize_question_with_422():
+    client = _client()
+    assert client.post("/query", json={"question": ""}).status_code == 422
+    assert client.post("/query", json={"question": "   \n "}).status_code == 422
+    assert client.post("/query", json={"question": "x" * 501}).status_code == 422
+    assert client.post("/query", json={}).status_code == 422
+    assert client.post("/query", json={"question": "ok", "project": "django"}).status_code == 422
+
+
+def test_query_rate_limit_returns_429_quota_reached():
+    client = _client(replace(BASE, per_ip_per_minute=2))
+    assert client.post("/query", json={"question": "a"}).status_code == 200
+    assert client.post("/query", json={"question": "a"}).status_code == 200
+    resp = client.post("/query", json={"question": "a"})
+    assert resp.status_code == 429
+    assert resp.json() == {"error": "quota_reached"}
+
+
+def test_per_ip_key_uses_rightmost_forwarded_for_value():
+    client = _client(replace(BASE, per_ip_per_minute=1))
+    h1 = {"X-Forwarded-For": "1.1.1.1, 2.2.2.2"}
+    h2 = {"X-Forwarded-For": "9.9.9.9, 2.2.2.2"}  # spoofed left value, same proxy-added client
+    assert client.post("/query", json={"question": "a"}, headers=h1).status_code == 200
+    assert client.post("/query", json={"question": "a"}, headers=h2).status_code == 429
+
+
+def test_query_daily_cap_returns_429_quota_reached():
+    client = _client(replace(BASE, daily_cap=1))
+    assert client.post("/query", json={"question": "a"}, headers={"X-Forwarded-For": "1.1.1.1"}).status_code == 200
+    resp = client.post("/query", json={"question": "a"}, headers={"X-Forwarded-For": "3.3.3.3"})
+    assert resp.status_code == 429
+    assert resp.json() == {"error": "quota_reached"}
+
+
+def test_invalid_requests_do_not_consume_quota():
+    client = _client(replace(BASE, daily_cap=1))
+    assert client.post("/query", json={"question": ""}).status_code == 422
+    assert client.post("/query", json={"question": "a"}).status_code == 200
+
+
+def test_cors_only_allows_configured_origin():
+    client = _client()
+    pre = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"}
+    ok = client.options("/query", headers={"Origin": ORIGIN, **pre})
+    assert ok.headers.get("access-control-allow-origin") == ORIGIN
+    bad = client.options("/query", headers={"Origin": "https://evil.example", **pre})
+    assert "access-control-allow-origin" not in bad.headers
+
+
+def test_llm_error_arrives_as_error_event_with_200_stream():
+    resp = _client(llm=FakeLLM(fail=True)).post("/query", json={"question": "How?"})
+    assert resp.status_code == 200
+    events = _events(resp)
+    assert [e["type"] for e in events] == ["citations", "token", "error"]
+    assert "unavailable" in events[-1]["message"]
+
+
+def test_unexpected_exception_becomes_generic_error_event():
+    class BrokenLLM:
+        def stream(self, messages):
+            raise RuntimeError("secret internals")
+            yield  # pragma: no cover
+
+    resp = _client(llm=BrokenLLM()).post("/query", json={"question": "How?"})
+    events = _events(resp)
+    assert events[-1]["type"] == "error"
+    assert "secret internals" not in resp.text
+
+
+def test_importing_backend_app_needs_no_env_or_index(tmp_path: Path):
+    env = {k: os.environ[k] for k in ("SYSTEMROOT", "PATH") if k in os.environ}
+    root = Path(__file__).resolve().parents[1]
+    env["PYTHONPATH"] = str(root)
+    result = subprocess.run(
+        [sys.executable, "-c", "import backend.app"], cwd=tmp_path, env=env, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr

@@ -1,0 +1,106 @@
+"""FastAPI service: GET /health, POST /query (Server-Sent Events).
+
+Run: uvicorn backend.app:build_app --factory --host 0.0.0.0 --port 7860
+Importing this module has no side effects; `build_app` reads the environment.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any, Literal, Protocol
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel
+
+from backend.limits import DailyCap, SlidingWindowLimiter
+from rag.config import Settings
+from rag.llm import LLMClient
+from rag.pipeline import answer_stream
+from rag.types import Hit
+
+log = logging.getLogger(__name__)
+
+GENERIC_ERROR_MESSAGE = "Something went wrong while answering. Please try again."
+QUOTA_REACHED = {"error": "quota_reached"}
+
+
+class Index(Protocol):
+    def __len__(self) -> int: ...
+    def search(self, query: str, k: int, project: str | None = None) -> list[Hit]: ...
+
+
+class QueryRequest(BaseModel):
+    question: str
+    project: Literal["fastapi"] | None = None
+
+
+def client_key(request: Request) -> str:
+    """Rightmost X-Forwarded-For entry (added by the platform proxy; earlier entries are
+    client-controlled), else the socket peer."""
+    forwarded = request.headers.get("x-forwarded-for", "")
+    parts = [p.strip() for p in forwarded.split(",") if p.strip()]
+    if parts:
+        return parts[-1]
+    return request.client.host if request.client else "unknown"
+
+
+def _sse(event: dict[str, Any]) -> str:
+    return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+
+def create_app(settings: Settings, index: Index, llm: LLMClient) -> FastAPI:
+    app = FastAPI(title="rag-eval-gate", docs_url=None, redoc_url=None)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[settings.allowed_origin],
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
+    per_ip = SlidingWindowLimiter(settings.per_ip_per_minute, 60)
+    daily = DailyCap(settings.daily_cap)
+
+    @app.get("/health")
+    def health() -> dict[str, Any]:
+        return {"status": "ok", "chunks": len(index)}
+
+    @app.post("/query")
+    def query(body: QueryRequest, request: Request):
+        question = body.question.strip()
+        if not question or len(body.question) > settings.max_question_chars:
+            raise HTTPException(422, f"question must be 1 to {settings.max_question_chars} characters")
+        if not per_ip.allow(client_key(request)) or not daily.take():
+            return JSONResponse(QUOTA_REACHED, status_code=429)
+        log.info("query accepted (chars=%d, project=%s)", len(question), body.project)
+
+        def events() -> Iterator[str]:
+            try:
+                for event in answer_stream(question, body.project, index, llm, settings.top_k):
+                    yield _sse(event)
+            except Exception:
+                log.exception("unexpected error while streaming an answer")
+                yield _sse({"type": "error", "message": GENERIC_ERROR_MESSAGE})
+
+        return StreamingResponse(
+            events(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
+
+    return app
+
+
+def build_app() -> FastAPI:
+    """Production factory: reads env, loads the prebuilt index, requires the Groq key."""
+    from rag.bm25 import BM25Index
+    from rag.llm import GroqClient
+
+    logging.basicConfig(level=logging.INFO)
+    settings = Settings.from_env()
+    llm = GroqClient(api_key=settings.require_llm_key(), model=settings.generator_model)
+    index = BM25Index.load(Path(settings.index_dir))
+    return create_app(settings, index, llm)
