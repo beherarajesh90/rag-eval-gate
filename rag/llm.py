@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterator
 from typing import Any, Protocol
+
+log = logging.getLogger(__name__)
 
 RATE_LIMITED_MESSAGE = "The demo's free model quota is busy right now. Please try again in a minute."
 UNAVAILABLE_MESSAGE = "The language model is unavailable right now. Please try again shortly."
@@ -33,23 +36,28 @@ class GroqClient:
         client: Any | None = None,
         max_completion_tokens: int = 1024,
         reasoning_effort: str = "low",
+        temperature: float = 0,
     ) -> None:
         if client is None:
             import groq
 
-            client = groq.Groq(api_key=api_key)
+            # No SDK retries: on the free tier a hidden retry burns quota and delays the
+            # friendly error. Short timeout so a stuck call fails fast.
+            client = groq.Groq(api_key=api_key, max_retries=0, timeout=30.0)
         self._client = client
         self._model = model
         self._max_completion_tokens = max_completion_tokens
         self._reasoning_effort = reasoning_effort
+        self._temperature = temperature
 
     def stream(self, messages: list[dict[str, str]]) -> Iterator[str]:
+        response = None
         try:
             response = self._client.chat.completions.create(
                 model=self._model,
                 messages=messages,
                 stream=True,
-                temperature=0,
+                temperature=self._temperature,
                 reasoning_effort=self._reasoning_effort,
                 include_reasoning=False,
                 max_completion_tokens=self._max_completion_tokens,
@@ -63,7 +71,13 @@ class GroqClient:
         except LLMError:
             raise
         except Exception as exc:  # provider SDK errors, network errors
+            log.warning("LLM call failed: %s status=%s", type(exc).__name__, getattr(exc, "status_code", None))
             raise LLMError(_safe_message(exc)) from None
+        finally:
+            # Stop upstream generation (and quota use) if the client went away mid-answer.
+            close = getattr(response, "close", None)
+            if callable(close):
+                close()
 
 
 def _safe_message(exc: Exception) -> str:

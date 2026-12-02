@@ -82,3 +82,7 @@ Flake check before declaring P3 done: rerun the gate 10 times on a neutral chang
 ## Failure-to-eval loop
 
 The chat UI sends thumbs feedback to `/feedback`, which tags the Langfuse trace. `evals/promote_failure.py` exports flagged traces as candidate golden cases for human review. Reviewed cases join the next golden version.
+
+## Dev-only questions (eval integrity)
+
+Retrieval was tuned in P0 against the five questions in `tests/test_retrieval_smoke.py` (path parameters, query parameters, CORS, background tasks, response status code). Those questions and close paraphrases of them are dev-only: they must never enter the held-out test split, or test numbers will overstate real performance.

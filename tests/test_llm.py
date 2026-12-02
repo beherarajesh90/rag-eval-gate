@@ -69,6 +69,51 @@ def test_groq_client_wraps_provider_errors_in_llmerror():
     assert KEY not in str(exc.value)
 
 
+class ClosableStream:
+    def __init__(self, chunks):
+        self._chunks = chunks
+        self.closed = False
+
+    def __iter__(self):
+        return iter(self._chunks)
+
+    def close(self):
+        self.closed = True
+
+
+def test_groq_client_closes_upstream_stream_when_consumer_stops():
+    stream = ClosableStream([_chunk(content="a"), _chunk(content="b")])
+    comp = FakeCompletions()
+    comp.create = lambda **kw: stream  # type: ignore[method-assign]
+    gen = _client(comp).stream([{"role": "user", "content": "q"}])
+    assert next(gen) == "a"
+    gen.close()
+    assert stream.closed
+
+
+def test_groq_client_builds_sdk_with_no_retries_and_short_timeout(monkeypatch):
+    import groq
+
+    captured = {}
+
+    class FakeGroq:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+    monkeypatch.setattr(groq, "Groq", FakeGroq)
+    GroqClient(api_key=KEY, model="m")
+    assert captured["api_key"] == KEY
+    assert captured["max_retries"] == 0
+    assert captured["timeout"] == 30.0
+
+
+def test_groq_client_temperature_is_configurable():
+    comp = FakeCompletions([_chunk(content="x")])
+    fake_sdk = SimpleNamespace(chat=SimpleNamespace(completions=comp))
+    list(GroqClient(api_key=KEY, model="m", client=fake_sdk, temperature=0.6).stream([]))
+    assert comp.kwargs["temperature"] == 0.6
+
+
 def test_groq_client_wraps_midstream_errors_in_llmerror():
     comp = FakeCompletions([_chunk(content="a"), _chunk(content="b")], error=RuntimeError("boom"), error_after=1)
     gen = _client(comp).stream([{"role": "user", "content": "q"}])
