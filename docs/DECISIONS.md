@@ -37,6 +37,7 @@ Groq (generator), Gemini (judge), OpenRouter free models (fallback), small paid 
 ### D13. Backend runs on Render, not Hugging Face Spaces
 Decided 2026-12-02 by the owner. Creating the Docker Space failed with HTTP 402: Hugging Face now requires a PRO subscription for Gradio and Docker Spaces on free CPU Basic. Options were Render's free Docker web service, a Vercel Python function, or paying for HF PRO ($9/month). Render keeps the same Dockerfile (only the port now comes from `PORT`) and a single instance, so the in-memory per-IP limits stay meaningful.
 Trade-off accepted: about 1 minute to wake after 15 minutes idle, compared with 1 to 3 seconds on Vercel. The frontend already shows a waking message while it polls `/health`. `rag/space_bundle.py` is kept for a possible HF deployment but is no longer on the deploy path.
+Carried risk for P1: Render's free instance has 512 MB RAM, likely too little for the dense model plus the cross-encoder reranker. Benchmark memory at the start of P1 and revisit the host if needed.
 
 ### D11. Code lives in a nested repo inside a private parent folder
 Decided 2026-12-02. The code lives in its own repo with its own public GitHub remote, nested inside a private folder that is itself a separate git repository with unrelated content. That parent repo must never be made public. Required at setup: add this repo's path to the parent `.gitignore` so the parent does not track or accidentally commit the nested repo. These planning docs stay in the parent folder as notes and are copied into the nested repo's `docs/`.

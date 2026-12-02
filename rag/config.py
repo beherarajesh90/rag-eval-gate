@@ -9,17 +9,19 @@ from __future__ import annotations
 
 import os
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
 class Settings:
-    groq_api_key: str = ""
+    groq_api_key: str = field(default="", repr=False)  # never shown in logs or tracebacks
     generator_model: str = "openai/gpt-oss-120b"
     top_k: int = 4
     max_question_chars: int = 500
     daily_cap: int = 30
     per_ip_per_minute: int = 2
+    # Per-client share of the day, so one visitor cannot use up the global daily cap.
+    per_ip_per_day: int = 10
     # Proxies that append to X-Forwarded-For after the real client (Render: 2). 0 = rightmost entry.
     trusted_proxy_hops: int = 0
     allowed_origin: str = "http://localhost:3000"
@@ -43,6 +45,7 @@ class Settings:
             max_question_chars=int(get("MAX_QUESTION_CHARS", str(d.max_question_chars))),
             daily_cap=int(get("DAILY_CAP", str(d.daily_cap))),
             per_ip_per_minute=int(get("PER_IP_PER_MINUTE", str(d.per_ip_per_minute))),
+            per_ip_per_day=int(get("PER_IP_PER_DAY", str(d.per_ip_per_day))),
             trusted_proxy_hops=int(get("TRUSTED_PROXY_HOPS", str(d.trusted_proxy_hops))),
             allowed_origin=get("ALLOWED_ORIGIN", d.allowed_origin),
             index_dir=get("INDEX_DIR", d.index_dir),

@@ -111,4 +111,6 @@ def test_render_blueprint_uses_free_docker_plan_and_unsynced_key():
     assert "key: TRUSTED_PROXY_HOPS" in text
     per_ip = text[text.index("key: PER_IP_PER_MINUTE"):]
     assert per_ip.splitlines()[1].strip() == 'value: "5"'  # three example clicks fit in a minute
+    cap = text[text.index("key: DAILY_CAP"):]
+    assert cap.splitlines()[1].strip() == 'value: "100"'
     assert "buildFilter:" in text and "frontend" not in text.split("buildFilter:")[1]

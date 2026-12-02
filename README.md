@@ -24,11 +24,11 @@ Measured on the live service: first token in under 1 second; about 750 tokens pe
 Requirements: Python 3.12, Node 20 or later, a free Groq API key.
 
 ```bash
-python -m venv .venv && .venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
+python -m venv .venv && source .venv/Scripts/activate   # macOS/Linux: source .venv/bin/activate
 pip install -c constraints.txt -e ".[dev]"
 cp .env.example .env                                  # then put your GROQ_API_KEY in .env
 python -m rag.build_index                             # builds index/ from data/chunks.jsonl
-uvicorn backend.app:build_app --factory --port 7860   # needs the .env values in the environment
+uvicorn backend.app:build_app --factory --port 7860 --env-file .env
 pytest
 
 cd frontend

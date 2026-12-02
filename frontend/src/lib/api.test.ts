@@ -53,6 +53,7 @@ describe("streamQuery", () => {
   it("maps 429 rate_limited to a wait-a-moment message, not the quota message", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error: "rate_limited" }, { status: 429 })));
     expect(await collect()).toEqual([{ type: "error", message: RATE_LIMITED_MESSAGE }]);
+    expect(RATE_LIMITED_MESSAGE).toMatch(/minute/); // matches Retry-After: 60
   });
 
   it("maps network failure to an error event", async () => {
@@ -60,7 +61,7 @@ describe("streamQuery", () => {
     expect(await collect()).toEqual([{ type: "error", message: UNREACHABLE_MESSAGE }]);
   });
 
-  it("treats a 503 HTML page (sleeping Space) as unavailable, never parsing it", async () => {
+  it("treats a 503 HTML page (sleeping backend) as unavailable, never parsing it", async () => {
     const html = new Response("<html>Building...</html>", { status: 503, headers: { "content-type": "text/html" } });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(html));
     expect(await collect()).toEqual([{ type: "error", message: UNAVAILABLE_MESSAGE }]);

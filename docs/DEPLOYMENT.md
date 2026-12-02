@@ -16,18 +16,18 @@ Free-tier limits change often. Verify current limits at the start of P0 and agai
 | CI | GitHub Actions, public repo | Free minutes |
 | Bot protection | Cloudflare Turnstile | Free |
 
-Alternatives considered: Render free web service (512 MB RAM is too small for the reranker, slow cold start), Google Cloud Run (needs a card), Qdrant Cloud or Neon pgvector (adds infrastructure without helping the demo at this corpus size).
+Alternatives considered at planning time: Render free web service (512 MB RAM is too small for the P1 reranker, slow cold start; now the P0 host, see D13), Google Cloud Run (needs a card), Qdrant Cloud or Neon pgvector (adds infrastructure without helping the demo at this corpus size).
 
 ## Safety checklist for the public demo
 
-- [ ] Per-IP rate limit (slowapi).
-- [ ] Global daily request cap with a friendly "demo quota reached" message.
+- [x] Per-client limits (in-process sliding windows, keyed on the real client IP behind Render's proxies): 5 per minute (429 `rate_limited`, Retry-After 60) and 10 per day.
+- [x] Global daily request cap (100 on Render) with a friendly "demo quota reached" message.
 - [ ] Turnstile token verified server-side on `/query`.
 - [ ] Preset example questions with precomputed, cached answers (zero quota use).
-- [ ] Cold-start UI: poll `/health`, show "waking server, about 30s".
+- [x] Cold-start UI: poll `/health`; show a "waking server, about a minute" note when a question has had no reply for 3 seconds.
 - [ ] Optional bring-your-own-key header; never logged, never sent to Langfuse.
-- [ ] Maximum query length and output token cap.
-- [ ] CORS locked to the Vercel origin.
+- [x] Maximum query length (500 characters) and output token cap (`max_completion_tokens=1024`, reasoning included).
+- [x] CORS locked to the Vercel origin (`ALLOWED_ORIGIN`).
 - [ ] PII redaction on queries before logs and traces.
 - [ ] Prompt-injection test set passes (no system prompt leak, citations valid).
 - [ ] Model names pinned in config and printed in every eval report.
@@ -43,13 +43,13 @@ Known limit: the daily cap counter lives in memory and resets when the service r
 ## Deploy flow
 
 1. CI builds the index artifact, keyed by hash(chunks, embedding model, chunk config).
-2. `deploy-space.yml` pushes backend code plus artifact reference to the HF Space repo; the image build fetches or rebuilds the same hash.
-3. Vercel deploys `frontend/` on push to `main`.
+2. Render rebuilds the backend image from `render.yaml` when backend files change on `master` (P0 builds the index inside the image; P1 moves to the hash-keyed artifact).
+3. Vercel deploys `frontend/` (P0: `vercel deploy --prod` from the CLI; connect the Git repo for deploys on push).
 4. `/evals` reads `results/latest.json` and `history.jsonl` from the repo (revalidated), so it needs no backend or LLM calls.
 
 ## Cold-start behavior
 
-The Render free service sleeps after 15 minutes without traffic. The frontend shows a wake-up state while polling `/health`. Preset answers are served from static JSON so first-contact recruiters see results immediately even if the Space is asleep.
+The Render free service sleeps after 15 minutes without traffic. The frontend shows a wake-up state while polling `/health`. Planned for P4: preset answers served from static JSON, so first-time visitors see results immediately even while the backend is asleep.
 
 ## Verified provider facts (2026-12-02)
 
@@ -59,7 +59,7 @@ Sources: Groq docs (`console.groq.com/docs/rate-limits`, `/docs/models`, `/docs/
 
 **Groq limits for the gpt-oss and qwen3.8 models (rate-limits page, may be the base Developer-plan table; confirm the Free plan in the console):** 30 requests/minute, 1,000 requests/day, 8,000 tokens/minute, 200,000 tokens/day. One third-party article claims a free-tier cut on 2026-12-14 to 10 requests/minute and 100 requests/day; unconfirmed, no official source found.
 
-**Consequence for the design:** a RAG request is roughly 3,000 to 5,000 tokens (prompt plus answer), so the 8,000 tokens/minute limit allows about one request a minute and the 200,000 tokens/day limit allows about 40 to 60 requests a day across all visitors. Therefore: defaults are `TOP_K=4`, `DAILY_CAP=30`, `PER_IP_PER_MINUTE=2`, output capped at 600 tokens; preset questions must be served from cached answers (P4); add a second free provider (Gemini or OpenRouter) as a fallback before launch; the provider 429 must surface as a friendly error, never a hang.
+**Consequence for the design:** a RAG request is roughly 3,000 to 5,000 tokens (prompt plus answer), so the 8,000 tokens/minute limit allows about one request a minute and the 200,000 tokens/day limit allows about 40 to 60 requests a day across all visitors. Therefore (planning estimate; the live measurement below is about 750 tokens per request): code defaults are `TOP_K=4`, `DAILY_CAP=30`, `PER_IP_PER_MINUTE=2`, `PER_IP_PER_DAY=10`, output capped at 1024 tokens including reasoning, and Render sets `DAILY_CAP=100`, `PER_IP_PER_MINUTE=5`; preset questions must be served from cached answers (P4); add a second free provider (Gemini or OpenRouter) as a fallback before launch; the provider 429 must surface as a friendly error, never a hang.
 
 **Hugging Face Spaces (not used, see D13):** on 2026-12-02 `create_repo(space_sdk="docker")` returned 402: "hosting Gradio and Docker Spaces on free cpu-basic requires a PRO subscription". Earlier facts, kept for reference: free CPU Basic is 2 vCPU, 16 GB RAM, 50 GB disk; sleeps after 48 hours of inactivity and wakes on the next visit; custom sleep time needs paid hardware. Git pushes reject non-LFS files over 10 MB (keep `data/chunks.jsonl` under that or use LFS). Space secrets are runtime variables; the Docker build must not depend on them (our index build needs no key).
 

@@ -174,8 +174,28 @@ def test_client_key_skips_trusted_proxy_hops_and_ignores_spoofed_entries():
     assert client_key(spoofed, trusted_proxy_hops=2) == "198.51.100.7"
 
 
-def test_client_key_with_short_chain_uses_leftmost_entry():
-    assert client_key(_request({"x-forwarded-for": "10.0.0.5"}), trusted_proxy_hops=2) == "10.0.0.5"
+def test_client_key_with_short_chain_uses_rightmost_entry_not_client_controlled_left():
+    req = _request({"x-forwarded-for": "6.6.6.6, 10.0.0.5"})
+    assert client_key(req, trusted_proxy_hops=2) == "10.0.0.5"
+
+
+def test_client_key_joins_duplicate_forwarded_for_header_lines():
+    # A client-sent extra header line must not replace the chain the proxies appended to.
+    raw = [(b"x-forwarded-for", b"6.6.6.6"), (b"x-forwarded-for", b"1.2.3.4, 198.51.100.7, 104.16.0.1, 10.0.0.5")]
+    req = Request({"type": "http", "headers": raw, "client": ("127.0.0.1", 1)})
+    assert client_key(req, trusted_proxy_hops=2) == "198.51.100.7"
+
+
+def test_per_client_daily_limit_stops_one_client_draining_the_global_cap():
+    s = replace(BASE, per_ip_per_minute=100, per_ip_per_day=2, daily_cap=100)
+    c = _client(s)
+    a = {"X-Forwarded-For": "198.51.100.7"}
+    b = {"X-Forwarded-For": "198.51.100.8"}
+    assert c.post("/query", json={"question": "q"}, headers=a).status_code == 200
+    assert c.post("/query", json={"question": "q"}, headers=a).status_code == 200
+    third = c.post("/query", json={"question": "q"}, headers=a)
+    assert third.status_code == 429 and third.json() == {"error": "quota_reached"}
+    assert c.post("/query", json={"question": "q"}, headers=b).status_code == 200
 
 
 def test_per_ip_limit_separates_clients_behind_the_same_proxies():

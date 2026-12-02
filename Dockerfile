@@ -5,7 +5,7 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
-# Hugging Face Spaces run containers as uid 1000.
+# Run as a non-root user (uid 1000, which Hugging Face Spaces also require).
 # WORKDIR would create the app dir as root; create it owned by the user so the index can be written.
 RUN useradd -m -u 1000 user && mkdir -p /home/user/app && chown user:user /home/user/app
 WORKDIR /home/user/app

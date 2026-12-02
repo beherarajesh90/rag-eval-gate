@@ -47,7 +47,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] Bad-PR test blocks; neutral-PR test passes 10 reruns
 
 ## P4: Hardening and deploy
-- [ ] slowapi per-IP limit, daily cap, friendly quota message
+- [x] Per-client and daily limits with friendly messages (shipped in P0, without slowapi)
 - [ ] Turnstile verification
 - [ ] Cached preset answers
 - [ ] PII redaction; BYOK header stripping

@@ -59,3 +59,12 @@ def test_require_llm_key_raises_when_missing():
 def test_trusted_proxy_hops_defaults_to_zero_and_reads_env():
     assert Settings.from_env({}).trusted_proxy_hops == 0
     assert Settings.from_env({"TRUSTED_PROXY_HOPS": "2"}).trusted_proxy_hops == 2
+
+
+def test_settings_repr_never_shows_the_api_key():
+    assert "k-secret" not in repr(Settings(groq_api_key="k-secret"))
+
+
+def test_per_ip_per_day_defaults_to_ten_and_reads_env():
+    assert Settings.from_env({}).per_ip_per_day == 10
+    assert Settings.from_env({"PER_IP_PER_DAY": "3"}).per_ip_per_day == 3

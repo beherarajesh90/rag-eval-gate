@@ -43,11 +43,14 @@ class QueryRequest(BaseModel):
 def client_key(request: Request, trusted_proxy_hops: int = 0) -> str:
     """The X-Forwarded-For entry just left of the `trusted_proxy_hops` entries our own
     platform proxies append (entries further left are client-controlled), else the
-    socket peer. A chain shorter than expected falls back to its leftmost entry."""
-    forwarded = request.headers.get("x-forwarded-for", "")
+    socket peer. A chain shorter than expected falls back to its rightmost entry."""
+    # Join every header line: a client-sent extra line must not hide the appended chain.
+    forwarded = ",".join(request.headers.getlist("x-forwarded-for"))
     parts = [p.strip() for p in forwarded.split(",") if p.strip()]
+    if len(parts) > trusted_proxy_hops:
+        return parts[len(parts) - 1 - trusted_proxy_hops]
     if parts:
-        return parts[max(len(parts) - 1 - trusted_proxy_hops, 0)]
+        return parts[-1]  # shorter than expected: use the proxy-side end, never a left (client) value
     return request.client.host if request.client else "unknown"
 
 
@@ -64,6 +67,7 @@ def create_app(settings: Settings, index: Index, llm: LLMClient) -> FastAPI:
         allow_headers=["Content-Type"],
     )
     per_ip = SlidingWindowLimiter(settings.per_ip_per_minute, 60)
+    per_ip_day = SlidingWindowLimiter(settings.per_ip_per_day, 24 * 60 * 60)
     daily = DailyCap(settings.daily_cap)
 
     @app.get("/")
@@ -79,9 +83,10 @@ def create_app(settings: Settings, index: Index, llm: LLMClient) -> FastAPI:
         question = body.question.strip()
         if not question or len(body.question) > settings.max_question_chars:
             raise HTTPException(422, f"question must be 1 to {settings.max_question_chars} characters")
-        if not per_ip.allow(client_key(request, settings.trusted_proxy_hops)):
+        key = client_key(request, settings.trusted_proxy_hops)
+        if not per_ip.allow(key):
             return JSONResponse(RATE_LIMITED, status_code=429, headers={"Retry-After": "60"})
-        if not daily.take():
+        if not per_ip_day.allow(key) or not daily.take():
             return JSONResponse(QUOTA_REACHED, status_code=429)
         log.info("query accepted (chars=%d, project=%s)", len(question), body.project)
 

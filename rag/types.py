@@ -12,7 +12,7 @@ class Chunk:
     source: str  # repo-relative posix path
     heading_path: tuple[str, ...]
     anchor: str
-    url: str  # GitHub link to the page section at the pinned SHA
+    url: str  # fastapi.tiangolo.com page URL with the section anchor
     text: str
 
 

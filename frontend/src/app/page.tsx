@@ -10,9 +10,9 @@ import {
   streamQuery,
 } from "@/lib/api";
 import type { Citation } from "@/lib/sse";
+import { showWakeNote, type AskStatus } from "@/lib/wake";
 import styles from "./page.module.css";
 
-type Status = "idle" | "waiting" | "streaming" | "done" | "error";
 type Server = "checking" | "ready" | "waking" | "unconfigured";
 
 const EXAMPLES = [
@@ -29,12 +29,21 @@ export default function Home() {
   const [answer, setAnswer] = useState("");
   const [citations, setCitations] = useState<Citation[]>([]);
   const [cited, setCited] = useState<number[] | null>(null);
-  const [status, setStatus] = useState<Status>("idle");
+  const [status, setStatus] = useState<AskStatus>("idle");
   const [error, setError] = useState("");
   const [server, setServer] = useState<Server>("checking");
   const abortRef = useRef<AbortController | null>(null);
+  const [waitedMs, setWaitedMs] = useState(0);
 
-  // Cold start: the free Space sleeps when idle. Poll /health until it answers.
+  // Tick while waiting for the first event, so a slow (sleeping) backend shows the wake note.
+  useEffect(() => {
+    if (status !== "waiting") return;
+    const started = Date.now();
+    const timer = setInterval(() => setWaitedMs(Date.now() - started), 500);
+    return () => clearInterval(timer);
+  }, [status]);
+
+  // Cold start: the free backend sleeps when idle. Poll /health until it answers.
   useEffect(() => {
     let cancelled = false;
     let attempts = 0;
@@ -69,11 +78,14 @@ export default function Home() {
     setCitations([]);
     setCited(null);
     setError("");
+    setWaitedMs(0);
     setStatus("waiting");
 
     await streamQuery(
       q,
       (event) => {
+        if (abortRef.current !== controller) return; // a newer question owns the page
+        if (event.type !== "error") setServer("ready"); // a streamed event proves the backend is awake
         switch (event.type) {
           case "citations":
             setCitations(event.items);
@@ -164,7 +176,9 @@ export default function Home() {
       </form>
 
       <section className={styles.result} aria-live="polite">
-        {status === "waiting" && server !== "ready" && <p className={styles.note}>Waiting for the server. A cold start can take about a minute.</p>}
+        {showWakeNote(status, waitedMs) && (
+          <p className={styles.note}>Waiting for the server. A cold start can take about a minute.</p>
+        )}
         {answer && <pre className={styles.answer}>{answer}</pre>}
         {error && <p className={styles.error}>{error}</p>}
 
