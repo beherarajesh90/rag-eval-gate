@@ -116,5 +116,28 @@ def build_app() -> FastAPI:
     logging.basicConfig(level=logging.INFO)
     settings = Settings.from_env()
     llm = GroqClient(api_key=settings.require_llm_key(), model=settings.generator_model)
-    index = BM25Index.load(Path(settings.index_dir))
-    return create_app(settings, index, llm)
+    bm25 = BM25Index.load(Path(settings.index_dir))
+    if settings.retrieval != "hybrid":
+        return create_app(settings, bm25, llm)
+    return create_app(settings, _hybrid(settings, bm25), llm)
+
+
+def _hybrid(settings: Settings, bm25):
+    """BM25 plus dense; the model loads in the background and BM25 serves meanwhile."""
+    import rag.embed
+    from rag.dense import DenseIndex, DenseUnavailable
+    from rag.hybrid import HybridRetriever
+
+    try:
+        dense = DenseIndex.load(Path(settings.dense_dir), bm25.chunks)
+    except DenseUnavailable as e:
+        log.warning("dense retrieval off: %s", e)
+        dense = None
+    retriever = HybridRetriever(
+        bm25,
+        dense,
+        lambda: rag.embed.Embedder(cache_dir=settings.model_cache_dir),
+        min_dense_score=settings.min_dense_score,
+    )
+    retriever.start()
+    return retriever

@@ -20,6 +20,11 @@ RUN pip install -c constraints.txt .
 USER user
 RUN python -m rag.build_index
 
+# Bake the embedding model into the image (data/dense holds the corpus vectors, built
+# offline with the same model), then run offline with one ONNX thread (D15).
+RUN python -m rag.embed --download --cache-dir /home/user/app/models
+ENV HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 MODEL_CACHE_DIR=/home/user/app/models
+
 EXPOSE 7860
 # Render sets PORT at runtime; 7860 is the default elsewhere (local docker run, HF Spaces).
 CMD ["sh", "-c", "exec uvicorn backend.app:build_app --factory --host 0.0.0.0 --port ${PORT:-7860}"]

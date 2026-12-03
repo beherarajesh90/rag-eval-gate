@@ -52,6 +52,10 @@ class BM25Index:
     def __len__(self) -> int:
         return len(self._chunks)
 
+    @property
+    def chunks(self) -> list[Chunk]:
+        return self._chunks
+
     @classmethod
     def build(cls, chunks: list[Chunk]) -> BM25Index:
         retriever = bm25s.BM25()

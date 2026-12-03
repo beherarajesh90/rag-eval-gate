@@ -222,3 +222,66 @@ def test_health_reports_retrieval_status():
         "dense": "loading",
         "reason": "embedding model loading",
     }
+
+
+def _serving_env(tmp_path, monkeypatch, retrieval: str):
+    """Env for build_app with a tiny BM25 index and matching fake dense vectors."""
+    import numpy as np
+
+    from rag.bm25 import BM25Index
+    from rag.build_vectors import write_vectors
+    from rag.embed import DIM, MODEL_NAME
+
+    chunks = [Chunk(f"c{i}", "fastapi", f"s{i}.md", ("H",), "h", "u", f"text number {i}") for i in range(3)]
+    BM25Index.build(chunks).save(tmp_path / "bm25")
+    rows = np.eye(3, DIM, dtype=np.float32)
+    write_vectors(tmp_path / "dense", rows, chunks, MODEL_NAME, "0.9.1")
+    for name, value in {
+        "GROQ_API_KEY": "test-key",
+        "INDEX_DIR": str(tmp_path / "bm25"),
+        "DENSE_DIR": str(tmp_path / "dense"),
+        "RETRIEVAL": retrieval,
+        "ALLOWED_ORIGIN": ORIGIN,
+    }.items():
+        monkeypatch.setenv(name, value)
+    return rows
+
+
+def test_build_app_bm25_mode_serves_bm25(tmp_path, monkeypatch):
+    from backend.app import build_app
+
+    _serving_env(tmp_path, monkeypatch, "bm25")
+    health = TestClient(build_app()).get("/health").json()
+    assert health == {"status": "ok", "chunks": 3}
+
+
+def test_build_app_hybrid_mode_starts_background_load(tmp_path, monkeypatch):
+    import threading
+
+    import rag.embed
+    from backend.app import build_app
+
+    rows = _serving_env(tmp_path, monkeypatch, "hybrid")
+    gate = threading.Event()
+
+    class FakeEmbedder:
+        def __init__(self, cache_dir=None):
+            gate.wait(5)
+
+        def embed_documents(self, texts):
+            return rows[:1]
+
+        def embed_query(self, text):
+            return rows[0]
+
+    monkeypatch.setattr(rag.embed, "Embedder", FakeEmbedder)
+    try:
+        client = TestClient(build_app())  # returns while the fake load is still blocked
+        assert client.get("/health").json()["dense"] == "loading"
+    finally:
+        gate.set()
+    for _ in range(200):
+        if client.get("/health").json()["retrieval"] == "hybrid":
+            break
+        threading.Event().wait(0.01)
+    assert client.get("/health").json() == {"status": "ok", "chunks": 3, "retrieval": "hybrid"}

@@ -67,7 +67,7 @@ def test_chat_startup_does_not_import_loader_libraries():
     import subprocess
     import sys
 
-    code = "import sys, backend.app, rag.pipeline; print(sorted(m for m in ('pypdf', 'bs4') if m in sys.modules))"
+    code = "import sys, backend.app, rag.pipeline, rag.hybrid; print(sorted(m for m in ('pypdf', 'bs4', 'fastembed', 'onnxruntime') if m in sys.modules))"
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout
     assert out.strip() == "[]"
 
