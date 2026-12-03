@@ -17,6 +17,7 @@ dependencies = [
   "pypdf[crypto]",
   "beautifulsoup4",
   "fastembed",
+  "python-dotenv",
 ]
 
 [project.optional-dependencies]

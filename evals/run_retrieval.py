@@ -161,14 +161,16 @@ def served_systems(settings, names: Iterable[str]) -> dict[str, Any]:
     return systems
 
 
-def _qdrant_versions(systems: dict[str, Any]) -> dict[str, str]:
+def _qdrant_versions(systems: dict[str, Any], settings) -> dict[str, str]:
+    """Which Qdrant answered (local folder or host, never the key) and with what."""
     if not any(n.startswith("qdrant-") for n in systems):
         return {}
     from importlib.metadata import version
 
+    from rag.qdrant_store import describe_target
     from rag.sparse import SPARSE_MODEL
 
-    return {"qdrant_client": version("qdrant-client"), "sparse_model": SPARSE_MODEL}
+    return {"qdrant_target": describe_target(settings), "qdrant_client": version("qdrant-client"), "sparse_model": SPARSE_MODEL}
 
 
 def _sha256(path: Path) -> str:
@@ -193,7 +195,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--split", choices=("dev", "test", "all"), default="dev")
     parser.add_argument("--include-drafts", action="store_true")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--env-file", type=Path, help="read settings such as QDRANT_URL from this file (e.g. .env); the environment wins")
     args = parser.parse_args(argv)
+    from rag.qdrant_index import load_env_file
+
+    load_env_file(args.env_file)
     from rag.config import Settings
 
     from rag.build_chunks import chunk_digest
@@ -215,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
         "systems": results,
         "golden_digest": _sha256(args.items),
         "chunks_digest": chunk_digest(chunks),
-        "settings": {"top_k": settings.top_k, "min_dense_score": settings.min_dense_score, "include_drafts": args.include_drafts, **_qdrant_versions(systems)},
+        "settings": {"top_k": settings.top_k, "min_dense_score": settings.min_dense_score, "include_drafts": args.include_drafts, **_qdrant_versions(systems, settings)},
     }
     out.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{'system':8} {'n':>4}  {'recall@4':24} {'mrr@10':24} {'ndcg@10':24} multi-hop all_gold@10")

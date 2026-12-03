@@ -135,3 +135,18 @@ def test_qdrant_systems_name_the_build_command_when_missing():
 
     with pytest.raises(RuntimeError, match="python -m rag.qdrant_index"):
         served_systems(Settings(qdrant_path=":memory:"), ["qdrant-dense"])
+
+
+def test_results_record_the_qdrant_target(tmp_path, monkeypatch):
+    import evals.run_retrieval as rr
+
+    monkeypatch.setattr(rr, "_read_corpus", lambda settings: [A, B, C])
+    monkeypatch.setattr(rr, "served_systems", lambda settings, names: {"qdrant-dense": Fake()})
+    env = tmp_path / "x.env"
+    env.write_text("QDRANT_PATH=somewhere\n", encoding="utf-8")
+    monkeypatch.delenv("QDRANT_PATH", raising=False)
+    monkeypatch.delenv("QDRANT_URL", raising=False)
+    path = _write(tmp_path, [item("hit", "single-hop", "a")])
+    out = tmp_path / "r.json"
+    assert main(["--items", str(path), "--systems", "qdrant-dense", "--out", str(out), "--env-file", str(env)]) == 0
+    assert json.loads(out.read_text(encoding="utf-8"))["settings"]["qdrant_target"] == "local somewhere"

@@ -91,11 +91,12 @@ class HybridRetriever:
             return lexical[:k]
         try:
             vector = embedder.embed_query(query)
+            # A remote vector store (Qdrant Cloud) can fail per query too.
+            semantic = self._dense.search(vector, max(k, self._candidates), project)
         except Exception as e:
             self._query_failures += 1
-            log.warning("query embedding failed (%d so far), answering with BM25: %s", self._query_failures, e)
+            log.warning("dense retrieval failed (%d so far), answering with BM25: %s", self._query_failures, e)
             return lexical[:k]
-        semantic = self._dense.search(vector, max(k, self._candidates), project)
         if not lexical and (not semantic or semantic[0].score < self._min_dense_score):
             return []  # nothing matches: let the pipeline abstain without an LLM call
         return rrf([lexical, semantic], k, self._rrf_k)

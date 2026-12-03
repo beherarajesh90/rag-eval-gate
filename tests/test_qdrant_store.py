@@ -238,10 +238,23 @@ def test_fusion_inside_qdrant_equals_our_rrf(client):
     dense = index.search(V[2], 20)
     sparse_pts = client.query_points(index.name, query=FakeSparse().embed_query(query), using=qs.SPARSE, limit=20, with_payload=True).points
     sparse = [qs.Hit(chunk=qs._chunk(p.payload), score=p.score, rank=n) for n, p in enumerate(sparse_pts, start=1)]
-    want = rrf([dense, sparse], 5, 60)
+    want = rrf([sparse, dense], 5, 60)  # served order: lexical first
     assert [x.chunk.id for x in got] == [x.chunk.id for x in want]
     assert [x.score for x in got] == pytest.approx([x.score for x in want], abs=1e-9)
     assert h.status() == {"retrieval": "qdrant-hybrid"}
+
+
+def test_fusion_ties_follow_the_served_order(client):
+    # candidates=1: the dense winner and the sparse winner both sit at rank 1 and tie.
+    index = qs.QdrantIndex.build(client, CH2, V, sparse=FakeSparse().embed_documents([c.text for c in CH2]))
+    h = qs.QdrantHybrid(index, FakeDense(V[2]), FakeSparse(), candidates=1)
+    h.load()
+    got = [x.chunk.id for x in h.search("path", 1)]  # k=1 keeps both prefetches at depth 1
+    dense = index.search(V[2], 1)
+    sparse_pts = client.query_points(index.name, query=FakeSparse().embed_query("path"), using=qs.SPARSE, limit=1, with_payload=True).points
+    sparse = [qs.Hit(chunk=qs._chunk(p.payload), score=p.score, rank=1) for p in sparse_pts]
+    assert dense[0].chunk.id != sparse[0].chunk.id
+    assert got == [x.chunk.id for x in rrf([sparse, dense], 1, 60)] == [sparse[0].chunk.id]
 
 
 def test_fused_results_respect_project(client):

@@ -7583,13 +7583,13 @@
       "fastapi:docs/en/docs/tutorial/query-params.md#defaults:0",
       "fastapi:docs/en/docs/tutorial/query-param-models.md#forbid-extra-query-parameters:0",
       "fastapi:docs/en/docs/tutorial/path-params.md#predefined-values:0",
-      "fastapi:docs/en/docs/tutorial/path-params-numeric-validations.md#declare-metadata:0",
       "fastapi:docs/en/docs/tutorial/header-param-models.md#forbid-extra-headers:0",
+      "fastapi:docs/en/docs/tutorial/path-params-numeric-validations.md#declare-metadata:0",
       "fastapi:docs/en/docs/tutorial/path-params-numeric-validations.md#order-the-parameters-as-you-need-tricks:0",
-      "fastapi:docs/en/docs/tutorial/path-params.md#check-the-docs:0",
       "fastapi:docs/en/docs/advanced/advanced-dependencies.md#parameterized-dependencies:0",
-      "fastapi:docs/en/docs/tutorial/path-params.md#path-convertor:0",
-      "fastapi:docs/en/docs/tutorial/cookie-param-models.md#forbid-extra-cookies:0"
+      "fastapi:docs/en/docs/tutorial/path-params.md#check-the-docs:0",
+      "fastapi:docs/en/docs/tutorial/cookie-param-models.md#forbid-extra-cookies:0",
+      "fastapi:docs/en/docs/tutorial/path-params.md#path-convertor:0"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -7610,8 +7610,8 @@
      "category": "single-hop",
      "phrasing": "doc",
      "ranked": [
-      "fastapi:docs/en/docs/tutorial/query-param-models.md#query-parameters-with-a-pydantic-model:0",
       "fastapi:docs/en/docs/tutorial/query-param-models.md#summary:0",
+      "fastapi:docs/en/docs/tutorial/query-param-models.md#query-parameters-with-a-pydantic-model:0",
       "fastapi:docs/en/docs/tutorial/query-param-models.md#query-parameter-models:0",
       "fastapi:docs/en/docs/tutorial/query-param-models.md#optional-query-parameter-models:0",
       "fastapi:docs/en/docs/tutorial/cookie-param-models.md#cookie-parameter-models:0",
@@ -7621,17 +7621,17 @@
       "fastapi:docs/en/docs/tutorial/body.md#request-body-path-query-parameters:0",
       "fastapi:docs/en/docs/tutorial/header-param-models.md#header-parameter-models:0"
      ],
-     "recall@1": 1.0,
-     "mrr@1": 1.0,
-     "ndcg@1": 1.0,
-     "all_gold@1": 1.0,
+     "recall@1": 0.0,
+     "mrr@1": 0.0,
+     "ndcg@1": 0.0,
+     "all_gold@1": 0.0,
      "recall@4": 1.0,
-     "mrr@4": 1.0,
-     "ndcg@4": 1.0,
+     "mrr@4": 0.5,
+     "ndcg@4": 0.6309297535714575,
      "all_gold@4": 1.0,
      "recall@10": 1.0,
-     "mrr@10": 1.0,
-     "ndcg@10": 1.0,
+     "mrr@10": 0.5,
+     "ndcg@10": 0.6309297535714575,
      "all_gold@10": 1.0
     },
     {
@@ -7647,8 +7647,8 @@
       "fastapi:docs/en/docs/index.md#deploy-your-app-optional:0",
       "fastapi:docs/en/docs/ai-development.md#run-your-app:0",
       "fastapi:docs/en/docs/tutorial/frontend.md#check-directory:0",
-      "fastapi:docs/en/docs/fastapi-cli.md#fastapi-dev:0",
       "fastapi:docs/en/docs/deployment/manually.md#run-the-server-program:0",
+      "fastapi:docs/en/docs/fastapi-cli.md#fastapi-dev:0",
       "fastapi:docs/en/docs/tutorial/first-steps.md#fastapi-dev-with-path-or-with-entrypoint-cli-option:0"
      ],
      "recall@1": 0.0,
@@ -7673,12 +7673,12 @@
       "fastapi:docs/en/docs/advanced/templates.md#url-paths-in-templates:0",
       "fastapi:docs/en/docs/advanced/templates.md#template-url-for-arguments:0",
       "fastapi:docs/en/docs/advanced/templates.md#templates-and-static-files:0",
-      "fastapi:docs/en/docs/advanced/templates.md#template-context-values:0",
       "fastapi:docs/en/docs/advanced/templates.md#writing-templates:0",
+      "fastapi:docs/en/docs/advanced/templates.md#template-context-values:0",
       "fastapi:docs/en/docs/advanced/templates.md#using-jinja2templates:0",
       "fastapi:docs/en/docs/_llm-test.md#web-and-internal-links:0",
-      "fastapi:docs/en/docs/tutorial/frontend.md#client-side-routing:0",
       "fastapi:docs/en/docs/project-generation.md#full-stack-fastapi-template:0",
+      "fastapi:docs/en/docs/tutorial/frontend.md#client-side-routing:0",
       "fastapi:docs/en/docs/index.md#keystone-sponsor:0"
      ],
      "recall@1": 1.0,
@@ -7702,8 +7702,8 @@
      "ranked": [
       "fastapi:docs/en/docs/tutorial/bigger-applications.md#add-some-custom-tags-responses-and-dependencies:0",
       "fastapi:docs/en/docs/tutorial/bigger-applications.md#another-module-with-apirouter:1",
-      "fastapi:docs/en/docs/tutorial/bigger-applications.md#include-an-apirouter-with-a-custom-prefix-tags-responses-and-dependencies:0",
       "fastapi:docs/en/docs/tutorial/bigger-applications.md#another-module-with-apirouter:0",
+      "fastapi:docs/en/docs/tutorial/bigger-applications.md#include-an-apirouter-with-a-custom-prefix-tags-responses-and-dependencies:0",
       "fastapi:docs/en/docs/tutorial/metadata.md#metadata-for-tags:0",
       "fastapi:docs/en/docs/tutorial/bigger-applications.md#path-operations-with-apirouter:0",
       "fastapi:docs/en/docs/tutorial/bigger-applications.md#include-a-path-operation:0",
@@ -7795,11 +7795,11 @@
       "fastapi:docs/en/docs/advanced/security/oauth2-scopes.md#declare-scopes-in-path-operations-and-dependencies:0",
       "fastapi:docs/en/docs/tutorial/bigger-applications.md#another-module-with-apirouter:1",
       "fastapi:docs/en/docs/tutorial/dependencies/global-dependencies.md#global-dependencies:0",
-      "fastapi:docs/en/docs/advanced/advanced-dependencies.md#share-the-limit-between-routes:0",
       "fastapi:docs/en/docs/alternatives.md#molten:0",
-      "fastapi:docs/en/docs/advanced/advanced-dependencies.md#limit-dependency-concurrency:0",
+      "fastapi:docs/en/docs/advanced/advanced-dependencies.md#share-the-limit-between-routes:0",
       "fastapi:docs/en/docs/advanced/settings.md#creating-the-settings-only-once-with-lru-cache:0",
-      "fastapi:docs/en/docs/advanced/testing-dependencies.md#use-the-app-dependency-overrides-attribute:1"
+      "fastapi:docs/en/docs/advanced/advanced-dependencies.md#limit-dependency-concurrency:0",
+      "fastapi:docs/en/docs/tutorial/bigger-applications.md#another-module-with-apirouter:0"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -7882,14 +7882,14 @@
      "ranked": [
       "fastapi:docs/en/docs/advanced/async-tests.md#other-asynchronous-function-calls:0",
       "fastapi:docs/en/docs/async.md#asynchronous-code:1",
-      "fastapi:docs/en/docs/advanced/async-tests.md#example:0",
       "fastapi:docs/en/docs/advanced/stream-data.md#files-and-async:0",
-      "fastapi:docs/en/docs/advanced/async-tests.md#in-detail:0",
+      "fastapi:docs/en/docs/advanced/async-tests.md#example:0",
       "fastapi:docs/en/docs/advanced/custom-response.md#streamingresponse:0",
-      "fastapi:docs/en/docs/async.md#sub-dependencies:0",
+      "fastapi:docs/en/docs/advanced/async-tests.md#in-detail:0",
       "fastapi:docs/en/docs/history-design-future.md#alternatives:0",
+      "fastapi:docs/en/docs/async.md#sub-dependencies:0",
       "fastapi:docs/en/docs/async.md#very-technical-details:0",
-      "fastapi:docs/en/docs/advanced/async-tests.md#async-tests:0"
+      "fastapi:docs/en/docs/tutorial/background-tasks.md#technical-details:0"
      ],
      "recall@1": 1.0,
      "mrr@1": 1.0,
@@ -7913,13 +7913,13 @@
       "fastapi:docs/en/docs/advanced/settings.md#settings-and-testing:0",
       "fastapi:docs/en/docs/advanced/settings.md#create-the-settings-object:0",
       "fastapi:docs/en/docs/deployment/https.md#about-https:0",
-      "fastapi:docs/en/docs/advanced/settings.md#creating-the-settings-only-once-with-lru-cache:0",
       "fastapi:docs/en/docs/features.md#security-and-authentication:0",
-      "fastapi:docs/en/docs/advanced/settings.md#creating-the-settings-only-once-with-lru-cache:1",
+      "fastapi:docs/en/docs/advanced/settings.md#creating-the-settings-only-once-with-lru-cache:0",
       "fastapi:docs/en/docs/async.md#concurrent-burgers:1",
-      "fastapi:docs/en/docs/advanced/advanced-dependencies.md#use-the-instance-as-a-dependency:0",
+      "fastapi:docs/en/docs/advanced/settings.md#creating-the-settings-only-once-with-lru-cache:1",
       "fastapi:docs/en/docs/deployment/concepts.md#deployments-concepts:0",
-      "fastapi:docs/en/docs/tutorial/dependencies/sub-dependencies.md#using-the-same-dependency-multiple-times:0"
+      "fastapi:docs/en/docs/advanced/advanced-dependencies.md#use-the-instance-as-a-dependency:0",
+      "fastapi:docs/en/docs/how-to/separate-openapi-schemas.md#model-for-output-response-data:0"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -7974,10 +7974,10 @@
       "fastapi:docs/en/docs/deployment/manually.md#run-the-server-program:0",
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#custom-docs-ui-static-assets-self-hosting:0",
       "fastapi:docs/en/docs/tutorial/first-steps.md#deploy-your-app-optional:0",
-      "fastapi:docs/en/docs/advanced/opentelemetry.md#run-the-app:0",
       "fastapi:docs/en/docs/deployment/docker.md#dockerfile:1",
-      "fastapi:docs/en/docs/tutorial/frontend.md#frontend:0",
+      "fastapi:docs/en/docs/advanced/opentelemetry.md#run-the-app:0",
       "fastapi:docs/en/docs/help-fastapi.md#follow-fastapi-online:0",
+      "fastapi:docs/en/docs/tutorial/frontend.md#frontend:0",
       "fastapi:docs/en/docs/advanced/strict-content-type.md#open-internet:0",
       "fastapi:docs/en/docs/advanced/behind-a-proxy.md#testing-locally-with-traefik:0"
      ],
@@ -8003,25 +8003,25 @@
       "fastapi:docs/en/docs/tutorial/request-files.md#multiple-file-uploads:0",
       "fastapi:docs/en/docs/how-to/separate-openapi-schemas.md#model-for-input-and-output-in-docs:0",
       "fastapi:docs/en/docs/tutorial/request-files.md#request-files:0",
-      "fastapi:docs/en/docs/tutorial/request-forms-and-files.md#recap:0",
       "fastapi:docs/en/docs/advanced/websockets.md#in-production:1",
-      "fastapi:docs/en/docs/tutorial/request-forms-and-files.md#define-file-and-form-parameters:0",
+      "fastapi:docs/en/docs/tutorial/request-forms-and-files.md#recap:0",
       "fastapi:docs/en/docs/advanced/websockets.md#handling-disconnections-and-multiple-clients:1",
-      "fastapi:docs/en/docs/tutorial/request-forms-and-files.md#request-forms-and-files:0",
+      "fastapi:docs/en/docs/tutorial/request-forms-and-files.md#define-file-and-form-parameters:0",
       "fastapi:docs/en/docs/advanced/request-body-limits.md#set-limits-for-form-fields-and-files:0",
-      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#custom-docs-ui-static-assets-self-hosting:0"
+      "fastapi:docs/en/docs/tutorial/request-forms-and-files.md#request-forms-and-files:0",
+      "fastapi:docs/en/docs/advanced/websockets.md#using-depends-and-others:1"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
      "ndcg@1": 0.0,
      "all_gold@1": 0.0,
-     "recall@4": 1.0,
-     "mrr@4": 0.25,
-     "ndcg@4": 0.43067655807339306,
-     "all_gold@4": 1.0,
+     "recall@4": 0.0,
+     "mrr@4": 0.0,
+     "ndcg@4": 0.0,
+     "all_gold@4": 0.0,
      "recall@10": 1.0,
-     "mrr@10": 0.25,
-     "ndcg@10": 0.43067655807339306,
+     "mrr@10": 0.2,
+     "ndcg@10": 0.38685280723454163,
      "all_gold@10": 1.0
     },
     {
@@ -8036,8 +8036,8 @@
       "fastapi:docs/en/docs/index.md#interactive-api-docs:0",
       "fastapi:docs/en/docs/index.md#interactive-api-docs-upgrade:0",
       "fastapi:docs/en/docs/how-to/configure-swagger-ui.md#configure-swagger-ui:0",
-      "fastapi:docs/en/docs/tutorial/first-steps.md#interactive-api-docs:0",
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#custom-docs-ui-static-assets-self-hosting:0",
+      "fastapi:docs/en/docs/tutorial/first-steps.md#interactive-api-docs:0",
       "fastapi:docs/en/docs/tutorial/schema-extra-example.md#pydantic-and-fastapi-examples:0",
       "fastapi:docs/en/docs/how-to/configure-swagger-ui.md#other-swagger-ui-parameters:0"
      ],
@@ -8062,14 +8062,14 @@
      "ranked": [
       "fastapi:docs/en/docs/tutorial/cors.md#steps:0",
       "fastapi:docs/en/docs/tutorial/body.md#request-body:0",
-      "fastapi:docs/en/docs/index.md#check-it:0",
       "fastapi:docs/en/docs/tutorial/security/first-steps.md#the-password-flow:0",
-      "fastapi:docs/en/docs/tutorial/request-files.md#what-is-form-data:0",
+      "fastapi:docs/en/docs/index.md#check-it:0",
       "fastapi:docs/en/docs/deployment/https.md#https-response:0",
+      "fastapi:docs/en/docs/tutorial/request-files.md#what-is-form-data:0",
       "fastapi:docs/en/docs/advanced/using-request-directly.md#use-the-request-object-directly:0",
-      "fastapi:docs/en/docs/tutorial/body-updates.md#update-replacing-with-put:0",
       "fastapi:docs/en/docs/advanced/websockets.md#try-it:0",
-      "fastapi:docs/en/docs/advanced/using-request-directly.md#details-about-the-request-object:0"
+      "fastapi:docs/en/docs/tutorial/body-updates.md#update-replacing-with-put:0",
+      "fastapi:docs/en/docs/tutorial/response-model.md#return-the-same-input-data:0"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -8093,12 +8093,12 @@
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#test-it:0",
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#include-the-custom-docs:0",
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#disable-the-automatic-docs-for-static-files:0",
-      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#test-static-files-ui:0",
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#custom-docs-ui-static-assets-self-hosting:0",
+      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#test-static-files-ui:0",
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#custom-cdn-for-javascript-and-css:0",
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#include-the-custom-docs-for-static-files:0",
-      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#disable-the-automatic-docs:0",
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#download-the-files:0",
+      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#disable-the-automatic-docs:0",
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#create-a-path-operation-to-test-it:0"
      ],
      "recall@1": 0.0,
@@ -8153,13 +8153,13 @@
       "fastapi:docs/en/docs/features.md#validation:0",
       "fastapi:docs/en/docs/index.md#standard-dependencies:0",
       "fastapi:docs/en/docs/tutorial/response-model.md#return-the-same-input-data:0",
-      "fastapi:docs/en/docs/advanced/using-request-directly.md#details-about-the-request-object:0",
       "fastapi:docs/en/docs/tutorial/security/get-current-user.md#other-models:0",
-      "fastapi:docs/en/docs/tutorial/body.md#results:0",
+      "fastapi:docs/en/docs/advanced/using-request-directly.md#details-about-the-request-object:0",
       "fastapi:docs/en/docs/tutorial/request-form-models.md#optional-unions-of-form-models:0",
+      "fastapi:docs/en/docs/tutorial/body.md#results:0",
       "fastapi:docs/en/docs/tutorial/server-sent-events.md#stream-sse-with-fastapi:0",
       "fastapi:docs/en/docs/advanced/using-request-directly.md#using-the-request-directly:0",
-      "fastapi:docs/en/docs/alternatives.md#pydantic:0"
+      "fastapi:docs/en/docs/index.md#recap:0"
      ],
      "recall@1": 1.0,
      "mrr@1": 1.0,
@@ -8212,14 +8212,14 @@
      "ranked": [
       "fastapi:docs/en/docs/how-to/conditional-openapi.md#about-security-apis-and-docs:0",
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#test-static-files-ui:0",
-      "fastapi:docs/en/docs/advanced/strict-content-type.md#csrf-risk:0",
       "fastapi:docs/en/docs/_llm-test.md#llm-test-file:0",
-      "fastapi:docs/en/docs/advanced/strict-content-type.md#open-internet:0",
+      "fastapi:docs/en/docs/advanced/strict-content-type.md#csrf-risk:0",
       "fastapi:docs/en/docs/index.md#fastapi:1",
+      "fastapi:docs/en/docs/advanced/strict-content-type.md#open-internet:0",
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#disable-the-automatic-docs-for-static-files:0",
-      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#self-hosting-javascript-and-css-for-docs:0",
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#include-the-custom-docs:0",
-      "fastapi:docs/en/docs/tutorial/security/index.md#in-a-hurry:0"
+      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#self-hosting-javascript-and-css-for-docs:0",
+      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#include-the-custom-docs-for-static-files:0"
      ],
      "recall@1": 1.0,
      "mrr@1": 1.0,
@@ -8248,8 +8248,8 @@
       "fastapi:docs/en/docs/deployment/server-workers.md#deployment-concepts:0",
       "fastapi:docs/en/docs/deployment/server-workers.md#server-workers-uvicorn-with-workers:0",
       "fastapi:docs/en/docs/deployment/concepts.md#resource-utilization:0",
-      "fastapi:docs/en/docs/tutorial/background-tasks.md#caveat:0",
-      "fastapi:docs/en/docs/advanced/opentelemetry.md#opentelemetry:0"
+      "fastapi:docs/en/docs/advanced/opentelemetry.md#opentelemetry:0",
+      "fastapi:docs/en/docs/tutorial/background-tasks.md#caveat:0"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -8271,12 +8271,12 @@
      "phrasing": "doc",
      "ranked": [
       "fastapi:docs/en/docs/deployment/manually.md#asgi-servers:0",
-      "fastapi:docs/en/docs/alternatives.md#uvicorn:0",
       "fastapi:docs/en/docs/deployment/manually.md#run-the-server-program:0",
+      "fastapi:docs/en/docs/alternatives.md#uvicorn:0",
       "fastapi:docs/en/docs/deployment/manually.md#install-the-server-program:0",
       "fastapi:docs/en/docs/alternatives.md#starlette:0",
-      "fastapi:docs/en/docs/advanced/middleware.md#adding-asgi-middlewares:0",
       "fastapi:docs/en/docs/fastapi-cli.md#fastapi-cli:2",
+      "fastapi:docs/en/docs/advanced/middleware.md#adding-asgi-middlewares:0",
       "fastapi:docs/en/docs/deployment/concepts.md#run-automatically-on-startup:0",
       "fastapi:docs/en/docs/index.md#run-it:0",
       "fastapi:docs/en/docs/deployment/manually.md#use-the-fastapi-run-command:2"
@@ -8302,14 +8302,14 @@
      "ranked": [
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#download-the-files:0",
       "fastapi:docs/en/docs/deployment/docker.md#dockerfile:3",
-      "fastapi:docs/en/docs/tutorial/index.md#run-the-code:1",
       "fastapi:docs/en/docs/deployment/docker.md#dockerfile:0",
-      "fastapi:docs/en/docs/tutorial/first-steps.md#first-steps:1",
+      "fastapi:docs/en/docs/tutorial/index.md#run-the-code:1",
       "fastapi:docs/en/docs/deployment/docker.md#dockerfile:2",
-      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#project-file-structure:0",
+      "fastapi:docs/en/docs/tutorial/first-steps.md#first-steps:1",
       "fastapi:docs/en/docs/advanced/templates.md#url-paths-in-templates:0",
-      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#test-the-static-files:0",
-      "fastapi:docs/en/docs/advanced/stream-data.md#simulate-a-file:5"
+      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#project-file-structure:0",
+      "fastapi:docs/en/docs/advanced/stream-data.md#simulate-a-file:5",
+      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#test-the-static-files:0"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -8393,8 +8393,8 @@
       "fastapi:docs/en/docs/tutorial/testing.md#extended-testing-file:1",
       "fastapi:docs/en/docs/tutorial/testing.md#using-testclient:0",
       "fastapi:docs/en/docs/tutorial/testing.md#extended-testing-file:0",
-      "fastapi:docs/en/docs/advanced/testing-websockets.md#testing-websockets:0",
       "fastapi:docs/en/docs/advanced/async-tests.md#async-tests:0",
+      "fastapi:docs/en/docs/advanced/testing-websockets.md#testing-websockets:0",
       "fastapi:docs/en/docs/advanced/testing-events.md#testing-events-lifespan-and-startup-shutdown:1",
       "fastapi:docs/en/docs/advanced/testing-events.md#testing-events-lifespan-and-startup-shutdown:0",
       "fastapi:docs/en/docs/advanced/async-tests.md#in-detail:0",
@@ -8427,8 +8427,8 @@
       "fastapi:docs/en/docs/tutorial/body-nested-models.md#special-types-and-validation:0",
       "fastapi:docs/en/docs/tutorial/query-param-models.md#combine-parameter-models:0",
       "fastapi:docs/en/docs/tutorial/request-form-models.md#pydantic-models-for-forms:0",
-      "fastapi:docs/en/docs/tutorial/request-form-models.md#summary:0",
       "fastapi:docs/en/docs/tutorial/schema-extra-example.md#pydantic-and-fastapi-examples:0",
+      "fastapi:docs/en/docs/tutorial/request-form-models.md#summary:0",
       "fastapi:docs/en/docs/python-types.md#pydantic-models:0"
      ],
      "recall@1": 1.0,
@@ -8488,8 +8488,8 @@
       "fastapi:docs/en/docs/tutorial/frontend.md#custom-404-page:0",
       "fastapi:docs/en/docs/tutorial/first-steps.md#step-3-create-a-path-operation:0",
       "fastapi:docs/en/docs/advanced/custom-response.md#custom-response-html-stream-file-others:0",
-      "fastapi:docs/en/docs/tutorial/first-steps.md#step-4-define-the-path-operation-function:0",
-      "fastapi:docs/en/docs/advanced/custom-response.md#document-in-openapi-and-override-response:0"
+      "fastapi:docs/en/docs/advanced/custom-response.md#document-in-openapi-and-override-response:0",
+      "fastapi:docs/en/docs/tutorial/first-steps.md#step-4-define-the-path-operation-function:0"
      ],
      "recall@1": 1.0,
      "mrr@1": 1.0,
@@ -8518,8 +8518,8 @@
       "fastapi:docs/en/docs/advanced/response-directly.md#using-the-jsonable-encoder-in-a-response:0",
       "fastapi:docs/en/docs/tutorial/response-model.md#disable-response-model:0",
       "fastapi:docs/en/docs/advanced/using-request-directly.md#using-the-request-directly:0",
-      "fastapi:docs/en/docs/advanced/response-directly.md#return-a-response-directly:0",
-      "fastapi:docs/en/docs/advanced/settings.md#create-the-settings-object:0"
+      "fastapi:docs/en/docs/advanced/settings.md#create-the-settings-object:0",
+      "fastapi:docs/en/docs/advanced/response-directly.md#return-a-response-directly:0"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -8604,12 +8604,12 @@
       "fastapi:docs/en/docs/advanced/sub-applications.md#top-level-application:0",
       "fastapi:docs/en/docs/advanced/sub-applications.md#mounting-a-fastapi-application:0",
       "fastapi:docs/en/docs/advanced/sub-applications.md#mount-the-sub-application:0",
-      "fastapi:docs/en/docs/tutorial/bigger-applications.md#apirouter:0",
       "fastapi:docs/en/docs/tutorial/static-files.md#what-is-mounting:0",
+      "fastapi:docs/en/docs/tutorial/bigger-applications.md#apirouter:0",
       "fastapi:docs/en/docs/advanced/behind-a-proxy.md#mounting-a-sub-application:0",
       "fastapi:docs/en/docs/tutorial/bigger-applications.md#include-an-apirouter-with-a-custom-prefix-tags-responses-and-dependencies:0",
-      "fastapi:docs/en/docs/tutorial/bigger-applications.md#import-the-dependencies:1",
-      "fastapi:docs/en/docs/advanced/sub-applications.md#check-the-automatic-api-docs:0"
+      "fastapi:docs/en/docs/advanced/sub-applications.md#check-the-automatic-api-docs:0",
+      "fastapi:docs/en/docs/tutorial/bigger-applications.md#import-the-dependencies:1"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -8664,12 +8664,12 @@
       "fastapi:docs/en/docs/advanced/response-directly.md#using-the-jsonable-encoder-in-a-response:0",
       "fastapi:docs/en/docs/tutorial/encoder.md#json-compatible-encoder:0",
       "fastapi:docs/en/docs/tutorial/response-model.md#response-model-encoding-parameters:0",
-      "fastapi:docs/en/docs/tutorial/first-steps.md#step-5-return-the-content:0",
       "fastapi:docs/en/docs/tutorial/body-updates.md#partial-updates-recap:0",
+      "fastapi:docs/en/docs/tutorial/first-steps.md#step-5-return-the-content:0",
       "fastapi:docs/en/docs/async.md#async-and-await:0",
-      "fastapi:docs/en/docs/tutorial/body.md#create-your-data-model:0",
       "fastapi:docs/en/docs/index.md#recap:0",
-      "fastapi:docs/en/docs/advanced/json-base64-bytes.md#pydantic-bytes:0"
+      "fastapi:docs/en/docs/tutorial/body.md#create-your-data-model:0",
+      "fastapi:docs/en/docs/async.md#concurrent-burgers:0"
      ],
      "recall@1": 1.0,
      "mrr@1": 1.0,
@@ -8693,13 +8693,13 @@
       "fastapi:docs/en/docs/advanced/dataclasses.md#dataclasses-in-nested-data-structures:1",
       "fastapi:docs/en/docs/advanced/dataclasses.md#dataclasses-in-response-model:0",
       "fastapi:docs/en/docs/advanced/dataclasses.md#using-dataclasses:0",
-      "fastapi:docs/en/docs/advanced/custom-response.md#default-response-class:0",
       "fastapi:docs/en/docs/advanced/dataclasses.md#dataclasses-in-nested-data-structures:0",
-      "fastapi:docs/en/docs/tutorial/response-model.md#annotate-a-response-subclass:0",
+      "fastapi:docs/en/docs/advanced/custom-response.md#default-response-class:0",
       "fastapi:docs/en/docs/advanced/custom-response.md#json-responses:0",
-      "fastapi:docs/en/docs/tutorial/response-model.md#return-type-and-data-filtering:0",
+      "fastapi:docs/en/docs/tutorial/response-model.md#annotate-a-response-subclass:0",
       "fastapi:docs/en/docs/advanced/dataclasses.md#learn-more:0",
-      "fastapi:docs/en/docs/tutorial/response-model.md#response-model-priority:0"
+      "fastapi:docs/en/docs/tutorial/response-model.md#return-type-and-data-filtering:0",
+      "fastapi:docs/en/docs/tutorial/extra-models.md#union-or-anyof:0"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -8725,11 +8725,11 @@
       "fastapi:docs/en/docs/tutorial/security/simple-oauth2.md#update-the-dependencies:0",
       "fastapi:docs/en/docs/advanced/security/http-basic-auth.md#http-basic-auth:0",
       "fastapi:docs/en/docs/advanced/opentelemetry.md#opentelemetry:0",
-      "fastapi:docs/en/docs/tutorial/handling-errors.md#handling-errors:0",
       "fastapi:docs/en/docs/advanced/additional-responses.md#combine-predefined-responses-and-custom-ones:0",
+      "fastapi:docs/en/docs/tutorial/handling-errors.md#handling-errors:0",
       "fastapi:docs/en/docs/advanced/advanced-dependencies.md#dependencies-with-yield-and-streamingresponse-technical-details:0",
-      "fastapi:docs/en/docs/tutorial/security/oauth2-jwt.md#update-the-dependencies:0",
-      "fastapi:docs/en/docs/deployment/versions.md#about-starlette:0"
+      "fastapi:docs/en/docs/deployment/versions.md#about-starlette:0",
+      "fastapi:docs/en/docs/tutorial/security/oauth2-jwt.md#update-the-dependencies:0"
      ],
      "recall@1": 1.0,
      "mrr@1": 1.0,
@@ -8758,8 +8758,8 @@
       "fastapi:docs/en/docs/advanced/events.md#startup-and-shutdown-together:0",
       "fastapi:docs/en/docs/advanced/events.md#lifespan:0",
       "fastapi:docs/en/docs/advanced/testing-dependencies.md#use-the-app-dependency-overrides-attribute:0",
-      "fastapi:docs/en/docs/advanced/testing-dependencies.md#use-the-app-dependency-overrides-attribute:1",
-      "fastapi:docs/en/docs/features.md#starlette-features:0"
+      "fastapi:docs/en/docs/features.md#starlette-features:0",
+      "fastapi:docs/en/docs/advanced/testing-dependencies.md#use-the-app-dependency-overrides-attribute:1"
      ],
      "recall@1": 1.0,
      "mrr@1": 1.0,
@@ -8789,7 +8789,7 @@
       "fastapi:docs/en/docs/tutorial/security/oauth2-jwt.md#advanced-usage-with-scopes:0",
       "fastapi:docs/en/docs/tutorial/security/simple-oauth2.md#update-the-dependencies:0",
       "fastapi:docs/en/docs/tutorial/security/first-steps.md#fastapis-oauth2passwordbearer:1",
-      "fastapi:docs/en/docs/tutorial/security/get-current-user.md#get-current-user:0"
+      "fastapi:docs/en/docs/tutorial/dependencies/index.md#simple-and-powerful:0"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -8819,7 +8819,7 @@
       "fastapi:docs/en/docs/advanced/custom-response.md#jsonresponse:0",
       "fastapi:docs/en/docs/tutorial/handling-errors.md#override-the-httpexception-error-handler:0",
       "fastapi:docs/en/docs/advanced/additional-responses.md#additional-response-with-model:2",
-      "fastapi:docs/en/docs/advanced/additional-responses.md#additional-response-with-model:3"
+      "fastapi:docs/en/docs/advanced/websockets.md#in-production:1"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -8848,8 +8848,8 @@
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#include-the-custom-docs-for-static-files:0",
       "fastapi:docs/en/docs/tutorial/frontend.md#custom-404-page:0",
       "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#download-the-files:0",
-      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#create-a-path-operation-to-test-static-files:0",
-      "fastapi:docs/en/docs/_llm-test.md#web-and-internal-links:0"
+      "fastapi:docs/en/docs/_llm-test.md#web-and-internal-links:0",
+      "fastapi:docs/en/docs/how-to/custom-docs-ui-assets.md#create-a-path-operation-to-test-static-files:0"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -8874,12 +8874,12 @@
       "fastapi:docs/en/docs/tutorial/dependencies/classes-as-dependencies.md#classes-as-dependencies_1:0",
       "fastapi:docs/en/docs/advanced/advanced-dependencies.md#use-the-instance-as-a-dependency:0",
       "fastapi:docs/en/docs/tutorial/dependencies/index.md#declare-the-dependency-in-the-dependant:0",
-      "fastapi:docs/en/docs/tutorial/dependencies/classes-as-dependencies.md#classes-as-dependencies_1:1",
       "fastapi:docs/en/docs/advanced/settings.md#creating-the-settings-only-once-with-lru-cache:0",
+      "fastapi:docs/en/docs/tutorial/dependencies/classes-as-dependencies.md#classes-as-dependencies_1:1",
       "fastapi:docs/en/docs/tutorial/request-files.md#uploadfile:0",
       "fastapi:docs/en/docs/advanced/using-request-directly.md#details-about-the-request-object:0",
-      "fastapi:docs/en/docs/tutorial/dependencies/classes-as-dependencies.md#use-it:0",
-      "fastapi:docs/en/docs/advanced/stream-data.md#files-and-async:0"
+      "fastapi:docs/en/docs/advanced/stream-data.md#files-and-async:0",
+      "fastapi:docs/en/docs/tutorial/dependencies/classes-as-dependencies.md#use-it:0"
      ],
      "recall@1": 1.0,
      "mrr@1": 1.0,
@@ -8937,9 +8937,9 @@
       "fastapi:docs/en/docs/advanced/custom-response.md#custom-response-html-stream-file-others:0",
       "fastapi:docs/en/docs/advanced/custom-response.md#return-a-response:0",
       "fastapi:docs/en/docs/advanced/response-headers.md#return-a-response-directly:0",
-      "fastapi:docs/en/docs/advanced/custom-response.md#html-response:0",
       "fastapi:docs/en/docs/advanced/response-change-status-code.md#use-a-response-parameter:0",
-      "fastapi:docs/en/docs/advanced/custom-response.md#custom-response-class:0"
+      "fastapi:docs/en/docs/advanced/custom-response.md#html-response:0",
+      "fastapi:docs/en/docs/tutorial/body-updates.md#partial-updates-recap:0"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -8968,8 +8968,8 @@
       "fastapi:docs/en/docs/tutorial/request-form-models.md#forbid-extra-form-fields:0",
       "fastapi:docs/en/docs/tutorial/query-param-models.md#forbid-extra-query-parameters:0",
       "fastapi:docs/en/docs/tutorial/security/get-current-user.md#inject-the-current-user:0",
-      "fastapi:docs/en/docs/tutorial/header-param-models.md#combine-parameter-models:0",
-      "fastapi:docs/en/docs/tutorial/security/first-steps.md#fastapis-oauth2passwordbearer:0"
+      "fastapi:docs/en/docs/tutorial/security/first-steps.md#fastapis-oauth2passwordbearer:0",
+      "fastapi:docs/en/docs/tutorial/header-param-models.md#combine-parameter-models:0"
      ],
      "recall@1": 0.0,
      "mrr@1": 0.0,
@@ -8998,8 +8998,8 @@
       "fastapi:docs/en/docs/index.md#run-it:0",
       "fastapi:docs/en/docs/deployment/manually.md#asgi-servers:0",
       "fastapi:docs/en/docs/deployment/manually.md#use-the-fastapi-run-command:1",
-      "fastapi:docs/en/docs/project-generation.md#full-stack-fastapi-template-technology-stack-and-features:0",
-      "fastapi:docs/en/docs/deployment/server-workers.md#multiple-workers:1"
+      "fastapi:docs/en/docs/deployment/server-workers.md#multiple-workers:1",
+      "fastapi:docs/en/docs/project-generation.md#full-stack-fastapi-template-technology-stack-and-features:0"
      ],
      "top_score": 0.03252247488101534
     },
@@ -9009,16 +9009,16 @@
      "category": "unanswerable",
      "phrasing": "doc",
      "ranked": [
-      "fastapi:docs/en/docs/advanced/request-body-limits.md#request-body-limits:0",
       "fastapi:docs/en/docs/advanced/request-body-limits.md#set-a-default-for-a-router:0",
+      "fastapi:docs/en/docs/advanced/request-body-limits.md#request-body-limits:0",
       "fastapi:docs/en/docs/advanced/request-body-limits.md#set-limits-for-form-fields-and-files:0",
       "fastapi:docs/en/docs/advanced/opentelemetry.md#fastapi-cloud:0",
-      "fastapi:docs/en/docs/advanced/advanced-dependencies.md#dependencies-that-need-more-than-one-resource:0",
       "fastapi:docs/en/docs/tutorial/query-param-models.md#forbid-extra-query-parameters:0",
-      "fastapi:docs/en/docs/advanced/advanced-dependencies.md#choose-a-limit-for-your-application:0",
+      "fastapi:docs/en/docs/advanced/advanced-dependencies.md#dependencies-that-need-more-than-one-resource:0",
       "fastapi:docs/en/docs/deployment/docker.md#memory:0",
-      "fastapi:docs/en/docs/advanced/advanced-dependencies.md#limit-dependency-concurrency:0",
-      "fastapi:docs/en/docs/advanced/testing-dependencies.md#use-the-app-dependency-overrides-attribute:0"
+      "fastapi:docs/en/docs/advanced/advanced-dependencies.md#choose-a-limit-for-your-application:0",
+      "fastapi:docs/en/docs/advanced/testing-dependencies.md#use-the-app-dependency-overrides-attribute:0",
+      "fastapi:docs/en/docs/advanced/advanced-dependencies.md#limit-dependency-concurrency:0"
      ],
      "top_score": 0.03252247488101534
     },
@@ -9029,15 +9029,15 @@
      "phrasing": "doc",
      "ranked": [
       "fastapi:docs/en/docs/tutorial/request-forms.md#import-form:0",
-      "fastapi:docs/en/docs/tutorial/security/first-steps.md#fastapis-oauth2passwordbearer:0",
       "fastapi:docs/en/docs/tutorial/cors.md#use-corsmiddleware:1",
-      "fastapi:docs/en/docs/tutorial/security/first-steps.md#security-first-steps:0",
+      "fastapi:docs/en/docs/tutorial/security/first-steps.md#fastapis-oauth2passwordbearer:0",
       "fastapi:docs/en/docs/tutorial/security/index.md#openid-connect:0",
-      "fastapi:docs/en/docs/tutorial/bigger-applications.md#import-apirouter:0",
+      "fastapi:docs/en/docs/tutorial/security/first-steps.md#security-first-steps:0",
       "fastapi:docs/en/docs/tutorial/request-form-models.md#forbid-extra-form-fields:0",
-      "fastapi:docs/en/docs/help-fastapi.md#try-fastapi-cloud:0",
+      "fastapi:docs/en/docs/tutorial/bigger-applications.md#import-apirouter:0",
       "fastapi:docs/en/docs/advanced/generate-clients.md#open-source-sdk-generators:0",
-      "fastapi:docs/en/docs/tutorial/security/oauth2-jwt.md#recap:0"
+      "fastapi:docs/en/docs/help-fastapi.md#try-fastapi-cloud:0",
+      "fastapi:docs/en/docs/features.md#starlette-features:0"
      ],
      "top_score": 0.02649122807017544
     },
@@ -9054,8 +9054,8 @@
       "fastapi:docs/en/docs/deployment/docker.md#container-images:0",
       "fastapi:docs/en/docs/tutorial/background-tasks.md#caveat:0",
       "fastapi:docs/en/docs/advanced/settings.md#creating-the-settings-only-once-with-lru-cache:0",
-      "fastapi:docs/en/docs/tutorial/first-steps.md#recap:0",
       "fastapi:docs/en/docs/tutorial/path-operation-configuration.md#path-operation-configuration:0",
+      "fastapi:docs/en/docs/tutorial/first-steps.md#recap:0",
       "fastapi:docs/en/docs/tutorial/path-operation-configuration.md#recap:0"
      ],
      "top_score": 0.031544957774465976
@@ -9073,8 +9073,8 @@
       "fastapi:docs/en/docs/advanced/path-operation-advanced-configuration.md#using-the-path-operation-function-name-as-the-operationid:0",
       "fastapi:docs/en/docs/advanced/path-operation-advanced-configuration.md#custom-openapi-path-operation-schema:0",
       "fastapi:docs/en/docs/tutorial/first-steps.md#recap:0",
-      "fastapi:docs/en/docs/tutorial/first-steps.md#step-3-create-a-path-operation:1",
       "fastapi:docs/en/docs/advanced/generate-clients.md#custom-operation-ids-and-better-method-names:0",
+      "fastapi:docs/en/docs/tutorial/first-steps.md#step-3-create-a-path-operation:1",
       "fastapi:docs/en/docs/advanced/generate-clients.md#preprocess-the-openapi-specification-for-the-client-generator:0"
      ],
      "top_score": 0.031009615384615385
@@ -9085,14 +9085,14 @@
      "all": {
       "n": 47,
       "recall@1": [
-       0.5531914893617021,
-       0.425531914893617,
-       0.7021276595744681
+       0.5319148936170213,
+       0.40425531914893614,
+       0.6595744680851063
       ],
       "recall@4": [
-       0.8297872340425532,
-       0.723404255319149,
-       0.9361702127659575
+       0.8085106382978723,
+       0.7021276595744681,
+       0.9148936170212766
       ],
       "recall@10": [
        0.8936170212765957,
@@ -9100,44 +9100,44 @@
        0.9787234042553191
       ],
       "mrr@1": [
-       0.5531914893617021,
-       0.425531914893617,
-       0.7021276595744681
+       0.5319148936170213,
+       0.40425531914893614,
+       0.6595744680851063
       ],
       "mrr@4": [
-       0.6631205673758865,
-       0.551418439716312,
-       0.7730496453900709
+       0.6471631205673758,
+       0.5336879432624113,
+       0.7570921985815602
       ],
       "mrr@10": [
-       0.6746707193515705,
-       0.5665007598784194,
-       0.7785853596757851
+       0.662968591691996,
+       0.5571339918946302,
+       0.7652621580547112
       ],
       "ndcg@1": [
-       0.5531914893617021,
-       0.425531914893617,
-       0.7021276595744681
+       0.5319148936170213,
+       0.40425531914893614,
+       0.6595744680851063
       ],
       "ndcg@4": [
-       0.6798898619358931,
-       0.57421985951321,
-       0.783760222812799
+       0.6628739724784053,
+       0.5580902852327707,
+       0.7672344375127652
       ],
       "ndcg@10": [
-       0.7048157005672729,
-       0.6067231468524379,
-       0.7988190324783851
+       0.6960307219020091,
+       0.5985435150330685,
+       0.7874093411892193
       ],
       "all_gold@1": [
-       0.48936170212765956,
-       0.3404255319148936,
-       0.6175531914893588
+       0.46808510638297873,
+       0.3191489361702128,
+       0.5957446808510638
       ],
       "all_gold@4": [
-       0.7446808510638298,
-       0.6170212765957447,
-       0.8515957446808482
+       0.723404255319149,
+       0.5957446808510638,
+       0.851063829787234
       ],
       "all_gold@10": [
        0.8085106382978723,
@@ -9148,14 +9148,14 @@
      "single-hop": {
       "n": 39,
       "recall@1": [
-       0.5897435897435898,
-       0.4358974358974359,
-       0.7435897435897436
+       0.5641025641025641,
+       0.41025641025641024,
+       0.717948717948718
       ],
       "recall@4": [
-       0.8717948717948718,
-       0.7692307692307693,
-       0.9743589743589743
+       0.8461538461538461,
+       0.717948717948718,
+       0.9487179487179487
       ],
       "recall@10": [
        0.9230769230769231,
@@ -9163,44 +9163,44 @@
        1.0
       ],
       "mrr@1": [
-       0.5897435897435898,
-       0.4358974358974359,
-       0.7435897435897436
+       0.5641025641025641,
+       0.41025641025641024,
+       0.717948717948718
       ],
       "mrr@4": [
-       0.702991452991453,
-       0.5811431623931623,
-       0.8226495726495725
+       0.6837606837606837,
+       0.5619658119658119,
+       0.8034188034188033
       ],
       "mrr@10": [
-       0.7132478632478634,
-       0.5974252136752135,
-       0.8277777777777777
+       0.6991452991452991,
+       0.5833226495726495,
+       0.8132585470085469
       ],
       "ndcg@1": [
-       0.5897435897435898,
-       0.4358974358974359,
-       0.7435897435897436
+       0.5641025641025641,
+       0.41025641025641024,
+       0.717948717948718
       ],
       "ndcg@4": [
-       0.7455796973243315,
-       0.6353198855034078,
-       0.8524823359767562
+       0.7250733690037691,
+       0.6087172844561018,
+       0.8373138908516521
       ],
       "ndcg@10": [
-       0.7654183028235386,
-       0.6637007881690072,
-       0.8630695399962276
+       0.7548312772525799,
+       0.6558307967091969,
+       0.8521548112899523
       ],
       "all_gold@1": [
-       0.5897435897435898,
-       0.4358974358974359,
-       0.7435897435897436
+       0.5641025641025641,
+       0.41025641025641024,
+       0.717948717948718
       ],
       "all_gold@4": [
-       0.8717948717948718,
-       0.7692307692307693,
-       0.9743589743589743
+       0.8461538461538461,
+       0.717948717948718,
+       0.9487179487179487
       ],
       "all_gold@10": [
        0.9230769230769231,
@@ -9276,14 +9276,14 @@
      "all": {
       "n": 47,
       "recall@1": [
-       0.5531914893617021,
-       0.425531914893617,
-       0.7021276595744681
+       0.5319148936170213,
+       0.40425531914893614,
+       0.6595744680851063
       ],
       "recall@4": [
-       0.8297872340425532,
-       0.723404255319149,
-       0.9361702127659575
+       0.8085106382978723,
+       0.7021276595744681,
+       0.9148936170212766
       ],
       "recall@10": [
        0.8936170212765957,
@@ -9291,44 +9291,44 @@
        0.9787234042553191
       ],
       "mrr@1": [
-       0.5531914893617021,
-       0.425531914893617,
-       0.7021276595744681
+       0.5319148936170213,
+       0.40425531914893614,
+       0.6595744680851063
       ],
       "mrr@4": [
-       0.6631205673758865,
-       0.551418439716312,
-       0.7730496453900709
+       0.6471631205673758,
+       0.5336879432624113,
+       0.7570921985815602
       ],
       "mrr@10": [
-       0.6746707193515705,
-       0.5665007598784194,
-       0.7785853596757851
+       0.662968591691996,
+       0.5571339918946302,
+       0.7652621580547112
       ],
       "ndcg@1": [
-       0.5531914893617021,
-       0.425531914893617,
-       0.7021276595744681
+       0.5319148936170213,
+       0.40425531914893614,
+       0.6595744680851063
       ],
       "ndcg@4": [
-       0.6798898619358931,
-       0.57421985951321,
-       0.783760222812799
+       0.6628739724784053,
+       0.5580902852327707,
+       0.7672344375127652
       ],
       "ndcg@10": [
-       0.7048157005672729,
-       0.6067231468524379,
-       0.7988190324783851
+       0.6960307219020091,
+       0.5985435150330685,
+       0.7874093411892193
       ],
       "all_gold@1": [
-       0.48936170212765956,
-       0.3404255319148936,
-       0.6175531914893588
+       0.46808510638297873,
+       0.3191489361702128,
+       0.5957446808510638
       ],
       "all_gold@4": [
-       0.7446808510638298,
-       0.6170212765957447,
-       0.8515957446808482
+       0.723404255319149,
+       0.5957446808510638,
+       0.851063829787234
       ],
       "all_gold@10": [
        0.8085106382978723,
@@ -9339,14 +9339,14 @@
      "single-hop": {
       "n": 39,
       "recall@1": [
-       0.5897435897435898,
-       0.4358974358974359,
-       0.7435897435897436
+       0.5641025641025641,
+       0.41025641025641024,
+       0.717948717948718
       ],
       "recall@4": [
-       0.8717948717948718,
-       0.7692307692307693,
-       0.9743589743589743
+       0.8461538461538461,
+       0.717948717948718,
+       0.9487179487179487
       ],
       "recall@10": [
        0.9230769230769231,
@@ -9354,44 +9354,44 @@
        1.0
       ],
       "mrr@1": [
-       0.5897435897435898,
-       0.4358974358974359,
-       0.7435897435897436
+       0.5641025641025641,
+       0.41025641025641024,
+       0.717948717948718
       ],
       "mrr@4": [
-       0.702991452991453,
-       0.5811431623931623,
-       0.8226495726495725
+       0.6837606837606837,
+       0.5619658119658119,
+       0.8034188034188033
       ],
       "mrr@10": [
-       0.7132478632478634,
-       0.5974252136752135,
-       0.8277777777777777
+       0.6991452991452991,
+       0.5833226495726495,
+       0.8132585470085469
       ],
       "ndcg@1": [
-       0.5897435897435898,
-       0.4358974358974359,
-       0.7435897435897436
+       0.5641025641025641,
+       0.41025641025641024,
+       0.717948717948718
       ],
       "ndcg@4": [
-       0.7455796973243315,
-       0.6353198855034078,
-       0.8524823359767562
+       0.7250733690037691,
+       0.6087172844561018,
+       0.8373138908516521
       ],
       "ndcg@10": [
-       0.7654183028235386,
-       0.6637007881690072,
-       0.8630695399962276
+       0.7548312772525799,
+       0.6558307967091969,
+       0.8521548112899523
       ],
       "all_gold@1": [
-       0.5897435897435898,
-       0.4358974358974359,
-       0.7435897435897436
+       0.5641025641025641,
+       0.41025641025641024,
+       0.717948717948718
       ],
       "all_gold@4": [
-       0.8717948717948718,
-       0.7692307692307693,
-       0.9743589743589743
+       0.8461538461538461,
+       0.717948717948718,
+       0.9487179487179487
       ],
       "all_gold@10": [
        0.9230769230769231,
@@ -9472,6 +9472,7 @@
   "top_k": 4,
   "min_dense_score": 0.64,
   "include_drafts": false,
+  "qdrant_target": "local .qdrant",
   "qdrant_client": "1.20.0",
   "sparse_model": "Qdrant/bm25"
  }

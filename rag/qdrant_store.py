@@ -204,7 +204,8 @@ class QdrantHybrid:
     """Dense prefetch plus `Qdrant/bm25` sparse prefetch, fused with RRF inside Qdrant.
 
     Qdrant ranks from 0 inside RRF, so `Rrf(k=rrf_k + 1)` scores exactly like
-    `rag.fusion.rrf(..., rrf_k)`. The nonsense gate matches `HybridRetriever`: no
+    `rag.fusion.rrf(..., rrf_k)`, and ties go to the earlier prefetch, so sparse comes
+    first as lexical does in `HybridRetriever` (verified in local mode). The nonsense gate matches `HybridRetriever`: no
     searchable words gives no results; no lexical match gives results only when the
     dense top cosine reaches `min_dense_score`."""
 
@@ -247,7 +248,9 @@ class QdrantHybrid:
             self._index.name,
             [
                 m.QueryRequest(
-                    prefetch=[m.Prefetch(query=dense, using=DENSE, limit=depth, filter=where), m.Prefetch(query=sparse, using=SPARSE, limit=depth, filter=where)],
+                    # Sparse first: Qdrant breaks RRF ties by prefetch order, and the served
+                    # HybridRetriever fuses rrf([lexical, semantic]).
+                    prefetch=[m.Prefetch(query=sparse, using=SPARSE, limit=depth, filter=where), m.Prefetch(query=dense, using=DENSE, limit=depth, filter=where)],
                     query=m.RrfQuery(rrf=m.Rrf(k=self._rrf_k + 1)),
                     filter=where,
                     limit=k,

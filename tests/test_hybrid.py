@@ -179,3 +179,16 @@ def test_default_min_dense_score_matches_settings():
 
     default = inspect.signature(HybridRetriever).parameters["min_dense_score"].default
     assert default == Settings().min_dense_score
+
+
+def test_dense_search_failure_falls_back_to_bm25():
+    class Broken(DenseIndex):
+        def search(self, query_vector, k, project=None):
+            raise ConnectionError("vector store down")
+
+    vecs = np.stack([_axis(TOPIC_AXIS[c.id]) for c in CHUNKS])
+    bm25 = BM25Index.build(CHUNKS)
+    r = HybridRetriever(bm25, Broken(vecs, CHUNKS), lambda: FakeEmbedder())
+    r.load()
+    assert [h.chunk.id for h in r.search("CORSMiddleware origins", 2)] == [h.chunk.id for h in bm25.search("CORSMiddleware origins", 2)]
+    assert r.status()["query_embed_failures"] == "1"
