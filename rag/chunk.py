@@ -10,7 +10,10 @@ import math
 import re
 from pathlib import Path
 
+from rag.loaders._syntax import slugify
 from rag.types import Chunk
+
+__all__ = ["approx_tokens", "chunk_markdown", "resolve_code_includes", "slugify"]
 
 # Include directives seen in the FastAPI docs (paths are relative to docs/en/):
 #   {* ../../docs_src/first_steps/tutorial001.py hl[1] *}
@@ -29,12 +32,6 @@ _FENCE = re.compile(r"^\s*(```|~~~)")
 
 def approx_tokens(text: str) -> int:
     return math.ceil(len(text) / 4)
-
-
-def slugify(heading: str) -> str:
-    """Python-Markdown toc style: drop punctuation, lowercase, spaces/hyphen runs to one hyphen."""
-    value = re.sub(r"[^\w\s-]", "", heading).strip().lower()
-    return re.sub(r"[-\s]+", "-", value)
 
 
 def _select_lines(code: str, spec: str) -> str:
