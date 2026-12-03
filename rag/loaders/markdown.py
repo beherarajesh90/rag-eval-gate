@@ -27,6 +27,16 @@ def load_markdown(
         from rag.chunk import resolve_code_includes
 
         text = resolve_code_includes(text, repo_root)
+    dropped: list[str] = []
+    warnings: list[str] = []
+    if strip_front_matter and text.startswith("---\n"):
+        lines_fm = text.split("\n")
+        close = next((i for i in range(1, len(lines_fm)) if lines_fm[i] == "---"), None)
+        if close is None:
+            warnings.append("front matter not closed; kept as text")
+        else:
+            text = "\n".join(lines_fm[close + 1 :]).lstrip("\n")
+            dropped.append("front-matter")
 
     out: list[str] = []
     # (heading_path, anchor, level, start_offset, heading_line_length or None)
@@ -74,5 +84,5 @@ def load_markdown(
         title=title or PurePosixPath(source).stem,
         text=doc_text,
         sections=tuple(sections),
-        report=LoadReport(loader="markdown"),
+        report=LoadReport(loader="markdown", dropped=tuple(dropped), warnings=tuple(warnings)),
     )
