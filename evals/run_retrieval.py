@@ -1,0 +1,184 @@
+"""Score retrievers against the golden set.
+
+Usage: python -m evals.run_retrieval [--systems bm25,dense,hybrid] [--split dev|test|all]
+       [--include-drafts] [--out evals/results/retrieval-<split>.json]
+
+Any retriever with `search(query, k, project=None) -> list[Hit]` can be scored. Single-hop
+items count any of their gold sections; multi-hop items need all of them. Unanswerable
+items are listed with their top score but kept out of the metrics.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import time
+from collections.abc import Callable, Iterable
+from pathlib import Path
+from typing import Any
+
+from evals.golden.schema import GoldenItem, GoldRef, read_items
+from evals.metrics.retrieval import GoldTarget, all_gold_at_k, matches, mrr_at_k, ndcg_at_k, recall_at_k
+from evals.metrics.stats import bootstrap_ci
+
+DEFAULT_ITEMS = Path("evals/golden/v0/items.jsonl")
+METRICS = ("recall", "mrr", "ndcg", "all_gold")
+
+
+def _question_metrics(m: list[int | None], n_needed: int, k_values: Iterable[int]) -> dict[str, float]:
+    out: dict[str, float] = {}
+    for k in k_values:
+        out[f"recall@{k}"] = recall_at_k(m, k)
+        out[f"mrr@{k}"] = mrr_at_k(m, k)
+        out[f"ndcg@{k}"] = ndcg_at_k(m, n_needed, k)
+        out[f"all_gold@{k}"] = all_gold_at_k(m, n_needed, k)
+    return out
+
+
+def evaluate(
+    retriever,
+    items: list[GoldenItem],
+    targets: Callable[[GoldRef], GoldTarget],
+    *,
+    k_values: tuple[int, ...] = (1, 4, 10),
+    include_drafts: bool = False,
+) -> dict[str, Any]:
+    depth = max(k_values)
+    per_question: list[dict[str, Any]] = []
+    for it in items:
+        if it.status == "rejected" or (it.status == "draft" and not include_drafts):
+            continue
+        hits = retriever.search(it.question, depth)
+        row: dict[str, Any] = {
+            "id": it.id,
+            "split": it.split,
+            "category": it.category,
+            "phrasing": it.phrasing,
+            "ranked": [h.chunk.id for h in hits],
+        }
+        if it.category == "unanswerable":
+            row["top_score"] = hits[0].score if hits else None
+        else:
+            mode, n_needed = ("all", len(it.gold)) if it.category == "multi-hop" else ("any", 1)
+            m = matches([h.chunk for h in hits], [targets(g) for g in it.gold], mode=mode)
+            row.update(_question_metrics(m, n_needed, k_values))
+        per_question.append(row)
+    return {"per_question": per_question, "aggregate": _aggregate(per_question, k_values)}
+
+
+def _aggregate(rows: list[dict[str, Any]], k_values: tuple[int, ...]) -> dict[str, Any]:
+    scored = [r for r in rows if r["category"] != "unanswerable"]
+    out: dict[str, Any] = {}
+    for split in ("all", "dev", "test"):
+        in_split = [r for r in scored if split == "all" or r["split"] == split]
+        if not in_split:
+            continue
+        groups = {"all": in_split}
+        for cat in ("single-hop", "multi-hop"):
+            if any(r["category"] == cat for r in in_split):
+                groups[cat] = [r for r in in_split if r["category"] == cat]
+        out[split] = {
+            name: {"n": len(rs), **{f"{m}@{k}": list(bootstrap_ci([r[f"{m}@{k}"] for r in rs])) for m in METRICS for k in k_values}}
+            for name, rs in groups.items()
+        }
+    return out
+
+
+class DenseRetriever:
+    def __init__(self, dense, embedder) -> None:
+        self._dense, self._embedder = dense, embedder
+
+    def search(self, query: str, k: int, project: str | None = None):
+        return self._dense.search(self._embedder.embed_query(query), k, project)
+
+
+def served_systems(settings, names: Iterable[str]) -> dict[str, Any]:
+    """The configuration the live service runs: committed heading chunks, BM25, the
+    committed dense vectors and bge-small. Gold targets for these chunks carry no span,
+    so the anchor rule applies, which is exact because heading chunks never cross sections."""
+    from rag.bm25 import BM25Index
+    from rag.build_chunks import read_chunks
+    from rag.dense import DenseIndex
+    from rag.embed import Embedder
+    from rag.hybrid import HybridRetriever
+
+    names = list(names)
+    chunks = read_chunks(Path(settings.chunks_path))
+    bm25 = BM25Index.build(chunks)
+    systems: dict[str, Any] = {}
+    if "bm25" in names:
+        systems["bm25"] = bm25
+    if {"dense", "hybrid"} & set(names):
+        dense = DenseIndex.load(Path(settings.dense_dir), chunks)
+        embedder = Embedder(cache_dir=settings.model_cache_dir)
+        if "dense" in names:
+            systems["dense"] = DenseRetriever(dense, embedder)
+        if "hybrid" in names:
+            hybrid = HybridRetriever(bm25, dense, lambda: embedder, min_dense_score=settings.min_dense_score)
+            hybrid.start()
+            deadline = time.time() + 120
+            while hybrid.status()["retrieval"] != "hybrid":
+                if hybrid.status().get("dense") == "off" or time.time() > deadline:
+                    raise RuntimeError(f"hybrid retrieval did not start: {hybrid.status()}")
+                time.sleep(0.05)
+            systems["hybrid"] = hybrid
+    unknown = set(names) - set(systems)
+    if unknown:
+        raise ValueError(f"unknown systems: {sorted(unknown)}")
+    return systems
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _chunks_digest(settings) -> str:
+    from rag.build_chunks import chunk_digest, read_chunks
+
+    return chunk_digest(read_chunks(Path(settings.chunks_path)))
+
+
+def _fmt(ci: list[float]) -> str:
+    mean, low, high = ci
+    return f"{mean:.3f} [{low:.3f}, {high:.3f}]"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m evals.run_retrieval", description="Score retrievers on the golden set.")
+    parser.add_argument("--items", type=Path, default=DEFAULT_ITEMS)
+    parser.add_argument("--systems", default="bm25,dense,hybrid")
+    parser.add_argument("--split", choices=("dev", "test", "all"), default="dev")
+    parser.add_argument("--include-drafts", action="store_true")
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args(argv)
+    from rag.config import Settings
+
+    settings = Settings()
+    items = [i for i in read_items(args.items) if args.split == "all" or i.split == args.split]
+    systems = served_systems(settings, args.systems.split(","))
+    target = lambda ref: GoldTarget(ref.source, ref.anchor)  # noqa: E731
+    results = {name: evaluate(r, items, target, include_drafts=args.include_drafts) for name, r in systems.items()}
+    out = args.out or Path(f"evals/results/retrieval-{args.split}.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "systems": results,
+        "golden_digest": _sha256(args.items),
+        "chunks_digest": _chunks_digest(settings),
+        "settings": {"top_k": settings.top_k, "min_dense_score": settings.min_dense_score, "include_drafts": args.include_drafts},
+    }
+    out.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"{'system':8} {'n':>4}  {'recall@4':24} {'mrr@10':24} {'ndcg@10':24} multi-hop all_gold@10")
+    for name, res in results.items():
+        agg = res["aggregate"].get(args.split) or res["aggregate"].get("all")
+        if not agg:
+            continue
+        a, mh = agg["all"], agg.get("multi-hop")
+        print(f"{name:8} {a['n']:>4}  {_fmt(a['recall@4']):24} {_fmt(a['mrr@10']):24} {_fmt(a['ndcg@10']):24} {_fmt(mh['all_gold@10']) if mh else '-'}")
+    print(f"wrote {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
