@@ -106,7 +106,7 @@ Exact model tags (Ollama, OpenRouter) and dimensions are confirmed when the plan
 
 1. **P1d: golden set v0 and retrieval metrics** (recall@k, MRR, nDCG, paired bootstrap), built against the retriever interface, not the store. The measuring stick comes first.
 2. **P1e: Qdrant backend and the bake-off.** Qdrant behind the interface, in-process for tests and CI; the candidates above embedded into named vectors; the ablation table; the winner chosen by the rule above and recorded as a decision. The Qdrant integration can start while golden labels are still under the owner's review (D12); the bake-off results wait for reviewed labels. P1e does not change the live service.
-3. Hosting (where Qdrant and the query embedder run) is decided after P1e, from the winner's serving cost.
+3. Hosting, locked in by the owner on 2026-12-03 (option 1, $0): the backend stays on Render free and embeds questions with the winning CPU model; the vectors move to a Qdrant Cloud free cluster (1 GB RAM, 4 GB disk); a daily GitHub Actions ping keeps the cluster from being suspended after a week idle. Qdrant Cloud's free hosted models (BM25, `all-MiniLM-L6-v2`) are used only if they win the bake-off. A model that cannot serve on Render's CPU (laptop GPU or hosted) wins only if its margin justifies a paid host, which would be a new decision. Creating the Qdrant Cloud account and cluster is an owner action.
 
 ## Left to the builder
 
