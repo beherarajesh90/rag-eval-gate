@@ -70,3 +70,45 @@ def test_chat_startup_does_not_import_loader_libraries():
     code = "import sys, backend.app, rag.pipeline; print(sorted(m for m in ('pypdf', 'bs4') if m in sys.modules))"
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout
     assert out.strip() == "[]"
+
+
+GUIDE = "# Guide\nintro\n\n## Install\n" + " ".join(f"Step {i} installs a package." for i in range(60)) + "\n"
+
+
+def test_cli_strategy_and_size(tmp_path: Path, capsys):
+    from rag.chunkers import chunk
+
+    f = tmp_path / "guide.md"
+    f.write_text(GUIDE, encoding="utf-8")
+    assert main([str(f), "--strategy", "fixed", "--size", "64", "--overlap", "8"]) == 0
+    out = capsys.readouterr().out
+    expected = len(chunk(load_bytes(GUIDE.encode(), "guide.md"), "fixed", size=64, overlap=8))
+    assert "strategy: fixed" in out
+    assert f"chunks: {expected}" in out
+    assert "coverage:" in out and "cross-section chunks:" in out
+    assert "split code blocks:" in out and "split tables:" in out
+
+
+def test_cli_compare_lists_every_live_strategy(tmp_path: Path, capsys):
+    from rag.chunkers import LIVE_STRATEGIES
+
+    f = tmp_path / "guide.md"
+    f.write_text(GUIDE, encoding="utf-8")
+    assert main([str(f), "--compare", "--size", "64"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    for name in LIVE_STRATEGIES:
+        assert any(line.startswith(name) for line in lines), name
+
+
+def test_cli_compare_shows_na_for_pdf_code_blocks(tmp_path: Path, capsys):
+    f = tmp_path / "a.pdf"
+    f.write_bytes(make_pdf([["page text here"]]))
+    assert main([str(f), "--compare"]) == 0
+    assert "n/a" in capsys.readouterr().out
+
+
+def test_cli_invalid_parameters_exit_2(tmp_path: Path, capsys):
+    f = tmp_path / "guide.md"
+    f.write_text(GUIDE, encoding="utf-8")
+    assert main([str(f), "--size", "8"]) == 2
+    assert "error:" in capsys.readouterr().err
