@@ -1,12 +1,14 @@
 from pathlib import Path
 
-from rag.chunk import approx_tokens, chunk_markdown, resolve_code_includes, slugify
+from rag.chunk import approx_tokens, chunk_document, resolve_code_includes, slugify
+from rag.loaders.markdown import load_markdown
 
 PAGE = "https://x/p.md"
 
 
 def _chunks(text: str, max_tokens: int = 500):
-    return chunk_markdown(text, source="docs/en/docs/p.md", project="fastapi", page_url=PAGE, max_tokens=max_tokens)
+    doc = load_markdown(text, project="fastapi", source="docs/en/docs/p.md", url=PAGE)
+    return chunk_document(doc, max_tokens=max_tokens)
 
 
 def test_slugify_matches_mkdocs_style():
@@ -36,6 +38,11 @@ def test_chunk_ids_unique_when_page_repeats_a_heading():
     chunks = _chunks(text)
     assert [c.anchor for c in chunks] == ["notes", "fixes", "fixes_1", "fixes_2"]
     assert len({c.id for c in chunks}) == len(chunks)
+
+
+def test_section_with_heading_only_yields_no_chunk():
+    chunks = _chunks("# A\n# B\nbody\n")
+    assert [c.anchor for c in chunks] == ["b"]
 
 
 def test_chunk_markdown_keeps_fenced_code_intact():

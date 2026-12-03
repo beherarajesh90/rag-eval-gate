@@ -1,4 +1,4 @@
-"""Heading-aware markdown chunking for the FastAPI docs.
+"""Heading-aware chunking of a loaded `Document` (any format).
 
 Chunk size is measured with `approx_tokens` (characters / 4), not words: resolved code
 is far denser in tokens than prose. Size is tuned by ablation in P1.
@@ -10,10 +10,11 @@ import math
 import re
 from pathlib import Path
 
-from rag.loaders._syntax import slugify
+from rag.document import Document
+from rag.loaders._syntax import FenceTracker, slugify
 from rag.types import Chunk
 
-__all__ = ["approx_tokens", "chunk_markdown", "resolve_code_includes", "slugify"]
+__all__ = ["approx_tokens", "chunk_document", "resolve_code_includes", "slugify"]
 
 # Include directives seen in the FastAPI docs (paths are relative to docs/en/):
 #   {* ../../docs_src/first_steps/tutorial001.py hl[1] *}
@@ -25,9 +26,6 @@ _BANG_INCLUDE = re.compile(r"\{!>?\s*([^!]+?)\s*!\}")
 _LN_SPEC = re.compile(r"ln\[([^\]]*)\]")
 _LANG_BY_SUFFIX = {".py": "python", ".js": "javascript", ".ts": "typescript", ".html": "html", ".json": "json"}
 
-_HEADING = re.compile(r"^(#{1,3})\s+(.*?)\s*$")
-_EXPLICIT_ID = re.compile(r"\s*\{\s*#([\w-]+)\s*\}\s*$")
-_FENCE = re.compile(r"^\s*(```|~~~)")
 
 
 def approx_tokens(text: str) -> int:
@@ -92,10 +90,9 @@ def _blocks(lines: list[str]) -> list[str]:
     """Split body lines into blank-line separated blocks; a fenced code block is never split here."""
     blocks: list[str] = []
     current: list[str] = []
-    in_fence = False
+    fences = FenceTracker()
     for line in lines:
-        if _FENCE.match(line):
-            in_fence = not in_fence
+        in_fence = fences.feed(line)
         if not in_fence and not line.strip():
             if current:
                 blocks.append("\n".join(current))
@@ -156,61 +153,29 @@ def _pack(units: list[str], budget: int, sep: str) -> list[str]:
     return parts
 
 
-def chunk_markdown(text: str, source: str, project: str, page_url: str, max_tokens: int = 500) -> list[Chunk]:
-    """Split a page at #, ##, ### headings (never inside fenced code), then pack each
-    section into parts of at most `max_tokens` approx tokens, each prefixed with its heading.
+def chunk_document(doc: Document, max_tokens: int = 500) -> list[Chunk]:
+    """Pack each section body into parts of at most `max_tokens` approx tokens, each
+    prefixed with its heading. Works for any loader's `Document`.
 
-    Anchors use the explicit `{ #id }` when present, else `slugify`; repeats within a page
-    get `_1`, `_2` suffixes (Python-Markdown toc style, matching the rendered docs site).
+    Ids are `{project}:{source}#{anchor}:{n}`; URLs are `{doc.url}#{anchor}`, or
+    `doc.url` for content before the first heading.
     """
-    sections: list[tuple[tuple[str, ...], str, list[str]]] = []
-    stack: list[tuple[int, str]] = []
-    seen: dict[str, int] = {}
-    anchor = ""
-    body: list[str] = []
-    in_fence = False
-
-    def close() -> None:
-        sections.append((tuple(t for _, t in stack), anchor, body))
-
-    for line in text.splitlines():
-        if _FENCE.match(line):
-            in_fence = not in_fence
-        m = None if in_fence else _HEADING.match(line)
-        if not m:
-            body.append(line)
-            continue
-        close()
-        level = len(m.group(1))
-        raw = m.group(2)
-        id_match = _EXPLICIT_ID.search(raw)
-        title = _EXPLICIT_ID.sub("", raw).strip()
-        base_anchor = id_match.group(1) if id_match else slugify(title)
-        dup = seen.get(base_anchor, 0)
-        seen[base_anchor] = dup + 1
-        anchor = base_anchor if dup == 0 else f"{base_anchor}_{dup}"
-        while stack and stack[-1][0] >= level:
-            stack.pop()
-        stack.append((level, title))
-        body = []
-    close()
-
     chunks: list[Chunk] = []
-    for heading_path, sec_anchor, lines in sections:
-        blocks = _blocks(lines)
+    for section in doc.sections:
+        blocks = _blocks(doc.text[section.body_start : section.end].splitlines())
         if not blocks:
             continue
-        header = heading_path[-1] if heading_path else ""
+        header = section.heading_path[-1] if section.heading_path else ""
         budget = max(1, max_tokens - approx_tokens(f"{header}\n\n") if header else max_tokens)
-        url = f"{page_url}#{sec_anchor}" if sec_anchor else page_url
+        url = f"{doc.url}#{section.anchor}" if section.anchor else doc.url
         for n, part in enumerate(_pack(blocks, budget, "\n\n")):
             chunks.append(
                 Chunk(
-                    id=f"{project}:{source}#{sec_anchor}:{n}",
-                    project=project,
-                    source=source,
-                    heading_path=heading_path,
-                    anchor=sec_anchor,
+                    id=f"{doc.project}:{doc.source}#{section.anchor}:{n}",
+                    project=doc.project,
+                    source=doc.source,
+                    heading_path=section.heading_path,
+                    anchor=section.anchor,
                     url=url,
                     text=f"{header}\n\n{part}" if header else part,
                 )

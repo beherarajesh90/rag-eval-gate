@@ -9,8 +9,9 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from rag.chunk import chunk_markdown, resolve_code_includes
+from rag.chunk import chunk_document
 from rag.fetch_docs import DEFAULT_EXCLUDES, ENGLISH_DOCS, select_markdown_files
+from rag.loaders.markdown import load_markdown
 from rag.types import Chunk
 
 # Citation links point at the rendered docs site: GitHub does not render the mkdocs
@@ -34,8 +35,14 @@ def build_chunks(repo_root: Path, project: str, exclude: tuple[str, ...] = DEFAU
     chunks: list[Chunk] = []
     for md in select_markdown_files(repo_root, exclude):
         source = md.relative_to(repo_root).as_posix()
-        text = resolve_code_includes(md.read_text(encoding="utf-8"), repo_root)
-        chunks.extend(chunk_markdown(text, source=source, project=project, page_url=page_url_for(source)))
+        doc = load_markdown(
+            md.read_text(encoding="utf-8"),
+            project=project,
+            source=source,
+            url=page_url_for(source),
+            repo_root=repo_root,
+        )
+        chunks.extend(chunk_document(doc))
     return chunks
 
 
