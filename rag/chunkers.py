@@ -244,6 +244,8 @@ def chunk_semantic(doc: Document, *, embed: Embed, size: int = 500, percentile: 
         segments = [units[0]]
     else:
         vectors = np.asarray(embed([text[a:b] for a, b in units]), dtype=float)
+        if vectors.ndim != 2 or vectors.shape[0] != len(units):
+            raise ValueError(f"embedder returned {vectors.shape[0] if vectors.ndim else 0} rows for {len(units)} sentences")
         distances = _neighbor_distances(vectors)
         threshold = np.percentile(distances, percentile)
         seg_start = units[0][0]

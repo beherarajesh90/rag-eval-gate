@@ -112,3 +112,33 @@ def test_cli_invalid_parameters_exit_2(tmp_path: Path, capsys):
     f.write_text(GUIDE, encoding="utf-8")
     assert main([str(f), "--size", "8"]) == 2
     assert "error:" in capsys.readouterr().err
+
+
+class _FakeEmbedder:
+    def __init__(self, *args, **kwargs):
+        pass
+
+    def embed_documents(self, texts):
+        import numpy as np
+
+        return np.array([[1.0, float("Install" in t)] for t in texts])
+
+
+def test_cli_semantic_strategy_uses_embedder(tmp_path: Path, capsys, monkeypatch):
+    import rag.embed
+
+    monkeypatch.setattr(rag.embed, "Embedder", _FakeEmbedder)
+    f = tmp_path / "guide.md"
+    f.write_text(GUIDE, encoding="utf-8")
+    assert main([str(f), "--strategy", "semantic", "--size", "64"]) == 0
+    assert "strategy: semantic" in capsys.readouterr().out
+
+
+def test_cli_compare_semantic_adds_row(tmp_path: Path, capsys, monkeypatch):
+    import rag.embed
+
+    monkeypatch.setattr(rag.embed, "Embedder", _FakeEmbedder)
+    f = tmp_path / "guide.md"
+    f.write_text(GUIDE, encoding="utf-8")
+    assert main([str(f), "--compare", "--semantic", "--size", "64"]) == 0
+    assert any(line.startswith("semantic") for line in capsys.readouterr().out.splitlines())
