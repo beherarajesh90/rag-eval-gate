@@ -15,6 +15,7 @@ dependencies = [
   "uvicorn[standard]",
   "groq",
   "pypdf[crypto]",
+  "beautifulsoup4",
 ]
 
 [project.optional-dependencies]
