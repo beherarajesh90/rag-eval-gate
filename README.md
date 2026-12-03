@@ -13,10 +13,18 @@ P0, the walking skeleton, is deployed end to end on free tiers: FastAPI docs onl
 
 1. **Ingestion** (`rag/fetch_docs.py`, `rag/chunk.py`): FastAPI docs pinned to one commit, English pages only. A heading-aware markdown chunker resolves the docs' code-include directives and keeps each chunk's page anchor, so every citation links to the exact section on fastapi.tiangolo.com.
 2. **Loaders** (`rag/document.py`, `rag/loaders/`): markdown, PDF and HTML each load into one `Document` model (text plus sections with headings, anchors and character spans), so chunking and retrieval work the same for any input. Try it on any file: `python -m rag.ingest path/to/file.pdf` prints the sections, chunk sizes and what was dropped.
-3. **Retrieval** (`rag/bm25.py`): BM25 over chunk text plus its heading path, with question words like "how" and "what" dropped from queries.
-4. **Generation** (`rag/generate.py`, `rag/llm.py`): Groq `openai/gpt-oss-120b`. The prompt allows only facts from the numbered passages, requires `[n]` citations, and defines one exact abstention sentence.
-5. **API** (`backend/app.py`): FastAPI streams Server-Sent Events (`citations`, `token`, `cited`, `done`, `error`). Per-client rate limit, global daily cap, input length limit, and CORS locked to the frontend origin.
-6. **Frontend** (`frontend/`): Next.js chat page that streams the answer, highlights the passages it cites, and shows a wake-up message while the free backend starts.
+3. **Chunking** (`rag/chunk.py`, `rag/chunkers.py`, `rag/chunk_stats.py`): four strategies behind one interface: heading-aware (what the live demo serves), fixed size with overlap, recursive (paragraph, then sentence, then word), and semantic (splits where the meaning of neighboring sentences changes; needs an embedding model, wired in with dense retrieval). Every chunk records its character span in the document, so chunk quality can be measured. Compare them on any file with `python -m rag.ingest path/to/file --compare`. On the FastAPI "Bigger Applications" page (code included, size 256, overlap 32):
+
+   | strategy | chunks | chunks crossing a section | code blocks cut |
+   |---|---|---|---|
+   | heading | 31 | 0 | 1 |
+   | fixed | 24 | 16 | 3 |
+   | recursive | 25 | 17 | 1 |
+
+4. **Retrieval** (`rag/bm25.py`): BM25 over chunk text plus its heading path, with question words like "how" and "what" dropped from queries.
+5. **Generation** (`rag/generate.py`, `rag/llm.py`): Groq `openai/gpt-oss-120b`. The prompt allows only facts from the numbered passages, requires `[n]` citations, and defines one exact abstention sentence.
+6. **API** (`backend/app.py`): FastAPI streams Server-Sent Events (`citations`, `token`, `cited`, `done`, `error`). Per-client rate limit, global daily cap, input length limit, and CORS locked to the frontend origin.
+7. **Frontend** (`frontend/`): Next.js chat page that streams the answer, highlights the passages it cites, and shows a wake-up message while the free backend starts.
 
 Measured on the live service: first token in under 1 second; about 750 tokens per request.
 

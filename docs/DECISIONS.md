@@ -126,3 +126,11 @@ Known limits, not fixed:
 - Wikipedia citation markers (`[1][2]`) stay in the text.
 - Two-column PDFs were not tested; reading order depends on pypdf.
 
+### P1b chunking findings on real documents (2026-12-03)
+
+Ran `python -m rag.ingest --compare` (size 256, overlap 32) on the FastAPI CORS and "Bigger Applications" pages, the arXiv "Attention" PDF and the Wikipedia RAG article, and compared the FastAPI pages again with code includes resolved (as the benchmark builds them).
+- Heading-aware chunks never cross a section boundary. Fixed and recursive chunks cross one in most chunks (16 of 24 and 17 of 25 on "Bigger Applications"), so a chunk's anchor often names only part of what it holds. Hence the ablation rule: score span-based chunks by span overlap with the gold section, never by anchor.
+- With code included, fixed chunks cut 3 code blocks on "Bigger Applications" where heading cuts 1 (a block longer than the size); at size 512 neither cuts any. Code splitting is a small-size problem, which the 256, 512 and 1024 ablation will measure.
+- A FastAPI markdown file uploaded as-is keeps its `{* ... *}` include lines instead of code, because uploads have no repository to resolve them from. The benchmark build resolves them.
+- Heading coverage is below 100% on markdown and HTML (about 96 to 99%) because heading lines sit outside chunk spans; the heading text is still in every chunk as a prefix.
+- Defaults: size 500 tokens and no overlap for the CLI and the live demo (unchanged from P0); the ablation picks the final values.

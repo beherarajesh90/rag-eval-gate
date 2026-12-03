@@ -17,9 +17,9 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Exit check: public URL answers with citations: https://rag-eval-gate-ivory.vercel.app (verified 2026-12-02)
 
 ## P1: Retrieval and ablations
-- [ ] Benchmark memory and latency of dense model and reranker against Render's 512 MB (D13, D14)
+- [x] Benchmark memory and latency of dense model and reranker against Render's 512 MB (D13, D14); results in `docs/DEPLOYMENT.md`
 - [x] Loader interface with markdown, PDF and HTML adapters (D14); `python -m rag.ingest`
-- [ ] Chunking strategies: fixed with overlap, recursive, heading-aware, semantic (D14)
+- [x] Chunking strategies: fixed with overlap, recursive, heading-aware, semantic (D14); chunk spans and statistics, `python -m rag.ingest --compare`. Semantic runs once the embedder lands (P1c).
 - [ ] Dense retrieval (fastembed bge-small, vectors built offline), RRF fusion (D15)
 - [ ] Cross-encoder rerank; benchmark CPU p50/p95
 - [ ] Fast review tool (CLI or sheet) for accept/fix/reject, needed by golden v0 (moved from P2)
