@@ -112,5 +112,57 @@ def chunk_fixed(doc: Document, *, size: int, overlap: int) -> list[Chunk]:
     return maker.chunks
 
 
+RECURSIVE_SEPARATORS: tuple[str, ...] = ("\n\n", "\n", ". ", " ")
+
+
+def _split_spans(text: str, start: int, end: int, limit: int, seps: tuple[str, ...]) -> list[tuple[int, int]]:
+    """Contiguous pieces of `text[start:end]`, each at most `limit` characters. Splits at
+    the first separator present (kept with the piece before it), recursing into pieces
+    still too long with the remaining separators, then cuts by characters."""
+    if end - start <= limit:
+        return [(start, end)]
+    for k, sep in enumerate(seps):
+        idx = text.find(sep, start, end)
+        if idx < 0:
+            continue
+        pieces: list[tuple[int, int]] = []
+        s = start
+        while idx >= 0:
+            cut = idx + len(sep)
+            pieces.append((s, cut))
+            s = cut
+            idx = text.find(sep, s, end)
+        if s < end:
+            pieces.append((s, end))
+        out: list[tuple[int, int]] = []
+        for a, b in pieces:
+            if b - a <= limit:
+                out.append((a, b))
+            else:
+                out.extend(_split_spans(text, a, b, limit, seps[k + 1 :]))
+        return out
+    return [(i, min(i + limit, end)) for i in range(start, end, limit)]
+
+
 def chunk_recursive(doc: Document, *, size: int, overlap: int) -> list[Chunk]:
-    raise NotImplementedError("recursive chunker: Task 3")
+    """Split on paragraphs, then lines, then sentences, then words, then characters, and
+    merge neighboring pieces up to the size. With overlap, a chunk starts with trailing
+    pieces of the previous chunk that total at most `4 * overlap` characters."""
+    text = doc.text
+    limit, back = 4 * size, 4 * overlap
+    maker = _ChunkMaker(doc, "recursive")
+    pieces = _split_spans(text, 0, len(text), limit, RECURSIVE_SEPARATORS)
+    if not pieces:
+        return []
+    first = 0
+    for i in range(1, len(pieces)):
+        if pieces[i][1] - pieces[first][0] <= limit:
+            continue
+        prev_end = pieces[i - 1][1]
+        maker.add(pieces[first][0], prev_end)
+        j = i
+        while j - 1 > first and prev_end - pieces[j - 1][0] <= back and pieces[i][1] - pieces[j - 1][0] <= limit:
+            j -= 1
+        first = j
+    maker.add(pieces[first][0], pieces[-1][1])
+    return maker.chunks

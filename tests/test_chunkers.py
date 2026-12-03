@@ -107,3 +107,63 @@ def test_heading_strategy_matches_chunk_document():
 
     doc = _doc()
     assert chunk(doc, "heading", size=100) == chunk_document(doc, max_tokens=100)
+
+
+# --- recursive ---------------------------------------------------------------
+
+def _paragraph(i: int, words: int) -> str:
+    return f"P{i} " + " ".join(f"w{i}x{j}" for j in range(words))
+
+
+def test_recursive_prefers_paragraph_boundaries():
+    paragraphs = [_paragraph(i, 40) for i in range(3)]  # about 60 tokens each
+    doc = _doc("\n\n".join(paragraphs))
+    chunks = chunk(doc, "recursive", size=100)
+    for p in paragraphs:
+        assert any(p in c.text for c in chunks), p[:20]
+
+
+def test_recursive_falls_back_to_sentences_then_words():
+    sentences = " ".join(f"This is sentence {i} about routing and validation." for i in range(30))
+    doc = _doc(sentences)
+    for c in chunk(doc, "recursive", size=64)[:-1]:
+        assert c.text.endswith(".")
+    words = " ".join(f"word{j}" for j in range(300))
+    doc = _doc(words)
+    for c in chunk(doc, "recursive", size=64):
+        assert c.start == 0 or doc.text[c.start - 1] == " "
+        assert c.end == len(doc.text) or doc.text[c.end] == " "
+
+
+def test_recursive_chunks_are_exact_slices_within_size():
+    doc = _doc()
+    chunks = chunk(doc, "recursive", size=48)
+    assert len(chunks) > 3
+    for c in chunks:
+        assert c.text == doc.text[c.start : c.end]
+        assert approx_tokens(c.text) <= 48
+    _assert_covers(doc, chunks)
+
+
+def test_recursive_overlap_carries_trailing_pieces():
+    doc = _doc(" ".join(f"Short sentence {i} here." for i in range(200)))
+    chunks = chunk(doc, "recursive", size=64, overlap=16)
+    for a, b in zip(chunks, chunks[1:]):
+        assert b.start < a.end
+        assert a.end - b.start <= 64
+    _assert_covers(doc, chunks)
+
+
+def test_recursive_hard_cuts_text_without_separators():
+    doc = _doc("x" * 100_000)
+    chunks = chunk(doc, "recursive", size=64)
+    assert all(len(c.text) <= 256 for c in chunks)
+    _assert_covers(doc, chunks)
+
+
+def test_recursive_is_fast_on_one_megabyte():
+    doc = _doc(PROSE * (1_000_000 // len(PROSE)))
+    start = time.perf_counter()
+    chunks = chunk(doc, "recursive", size=128, overlap=16)
+    assert time.perf_counter() - start < 2.0
+    assert all(approx_tokens(c.text) <= 128 for c in chunks)
