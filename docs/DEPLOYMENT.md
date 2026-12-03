@@ -114,7 +114,7 @@ Conclusions:
 - **Query embedding can run locally** with fastembed's ONNX bge-small, measured on the query path alone: 214 MB after 25 queries, 237 MB peak, 8 ms p50 and 133 ms p95 on one local thread (the slow tail is maximum-length questions). At 0.1 CPU expect roughly 0.1 to 1.5 s per query and about 15 s to load the model. Torch-based sentence-transformers does not fit (536 MB after load). Load times in the other rows include the first model download.
 - **Constraints for the dense design:** corpus vectors come from the same fastembed model and version that embeds queries (not torch, even though it was faster for batches); the model is downloaded into the image at build time; ONNX threads are set to 1 explicitly; the embedder loads in the background with BM25 as fallback, so a slow load or out-of-memory error never takes the chat down.
 - **No document embedding at runtime.** Batch embedding is slow and pushes the ONNX memory arena past 1 GB. Corpus vectors are computed offline and shipped with the image. For lab uploads, dense retrieval and the semantic chunker use a hosted embedding API or are shown on the preset documents only (D14 "Models in the lab").
-- **Still to verify on Render:** the deployed service's real memory with the fastembed query model loaded, and query latency at 0.1 CPU.
+- **Measured with the query model loaded (P1c, local, run as the image runs):** the server uses 240 MB with the model loaded (262 MB peak), reports hybrid about 1 s after start, and answers in 0.21 s to the first byte. Render's numbers are in the P1c deploy check below.
 
 ### P1a check (2026-12-03, commit 6cb99ab)
 

@@ -8,9 +8,9 @@
              /evals  ◄── results JSON (GitHub)         │          (rate limit,   │        (Groq)
                                                        │           Turnstile,    │
                                                        │           caps, PII)    ├─ BM25 (bm25s)
-                                                       ▼                         ├─ dense (bge-small + FAISS)
+                                                       ▼                         ├─ dense (bge-small, numpy)
                                                    Langfuse (traces)             ├─ RRF fusion
-                                                                                 └─ cross-encoder rerank
+                                                                                 └─ (rerank: offline only, D15)
 
   GitHub Actions: ci-smoke (PR) · nightly-eval (main) · deploy-space
        └── evals/ → results/latest.json, history.jsonl  ──►  /evals page
@@ -22,7 +22,8 @@
 rag-eval-gate/
   data/            fetch_docs.py (pinned SHAs), chunks.jsonl (generated), raw/ (gitignored)
   rag/             document.py, loaders/ (markdown, pdf, html, registry), ingest.py,
-                   chunk.py, chunkers.py, chunk_stats.py, bm25.py, dense.py, fusion.py, generate.py,
+                   chunk.py, chunkers.py, chunk_stats.py, bm25.py, embed.py, build_vectors.py,
+                   dense.py, fusion.py, hybrid.py, generate.py,
                    pipeline.py, build_index.py, config.py
   backend/         app.py, safety.py, tracing.py, Dockerfile
   evals/
@@ -39,9 +40,9 @@ rag-eval-gate/
 ## Retrieval pipeline
 
 1. Query arrives. (A `project` metadata filter was planned for three doc sets; the benchmark is FastAPI only since D16, so there is no filter.)
-2. BM25 (`bm25s` or `rank_bm25`) and dense search (`bge-small-en-v1.5`, FAISS flat inner product) each return top N.
-3. Reciprocal Rank Fusion with k=60 merges the two lists.
-4. Cross-encoder rerank (`bge-reranker-base`, top 20 to 30 in, top 6 to 8 out). Benchmark latency on CPU; fall back to a MiniLM cross-encoder if p95 is too high.
+2. BM25 (`bm25s`, `rag/bm25.py`) and dense search (`rag/dense.py`) each return their top 20 candidates. Dense search embeds the question with fastembed's ONNX `BAAI/bge-small-en-v1.5` (`rag/embed.py`, one thread, BGE's retrieval instruction prepended) and takes a numpy dot product against the committed corpus vectors in `data/dense/` (1193 x 384; an ANN library such as FAISS buys nothing at this size).
+3. Reciprocal Rank Fusion with k=60 merges the two lists (`rag/fusion.py`, `rag/hybrid.py`). If BM25 finds nothing, dense results are used only when the top cosine reaches `MIN_DENSE_SCORE` (0.64), so nonsense still abstains without an LLM call.
+4. No live reranker (D15): no cross-encoder fits Render free at usable latency. The ablation measures reranking offline.
 5. Generator receives numbered chunks, must cite as `[n]`, and must abstain when context does not support an answer.
 6. Response streams over SSE with a final message listing citations (source file, heading anchor, snippet).
 
@@ -76,6 +77,12 @@ Every chunk carries `start` and `end`, a span into `Document.text` in Python str
 `rag.chunk_stats.chunk_stats(doc, chunks)` reports sizes, coverage of non-whitespace section-body text (heading lines excluded, since heading chunks repeat them as a prefix), overlap ratio, chunks that cross a section boundary, and fenced code blocks and tables cut across chunks (`None` where the loader keeps no such markup: no code fences in PDF or HTML text, no tables in PDF text). `python -m rag.ingest <file> --compare` prints these for every strategy.
 
 Scoring rule for the ablation (P1d): a span-based chunk is a hit when its span overlaps the gold section's span, never by its `anchor`, which only names the section where the chunk starts.
+
+### Serving dense retrieval
+
+- Corpus vectors are built offline (`python -m rag.build_vectors`: 714 s and a 1252 MB peak for 1193 chunks locally) and committed with `meta.json` (model, fastembed version, count, chunk digest). The server loads them only if every field matches the served chunks.
+- The Docker build downloads the model into the image; the runtime sets `HF_HUB_OFFLINE=1` and `OMP_NUM_THREADS=1`.
+- The model loads in a background thread. Until it is ready, if it fails, if its embedding of chunk 0 differs from the committed row (cosine below 0.99, a guard against a changed model download), or if a query embedding fails, BM25 answers alone. `/health` reports `"retrieval": "hybrid"`, or `"bm25"` with `dense` (`loading` or `off`) and a reason. `RETRIEVAL=bm25` turns dense off.
 
 ## Data and index
 

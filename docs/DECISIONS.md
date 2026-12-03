@@ -135,3 +135,12 @@ Ran `python -m rag.ingest --compare` (size 256, overlap 32) on the FastAPI CORS 
 - Coverage counts section-body text only. Heading lines sit outside heading-chunk spans, but every heading chunk repeats its heading as a prefix, so counting them would wrongly show the heading strategy losing 1 to 4% of the text.
 - The final review found the statistics quadratic on pathological 1 MB inputs (93 s on many tiny tables); they now use sorted spans and binary search. Chunk sizes are capped at 4096 tokens, pipes inside code or prose no longer count as tables, and overlap never produces a chunk contained in the previous one.
 - Defaults: size 500 tokens and no overlap for the CLI and the live demo (unchanged from P0); the ablation picks the final values.
+
+### P1c dense retrieval findings (2026-12-03)
+
+- Spot check, anecdotal (16 questions, judged by reading the pages; P1d replaces it): for 8 questions phrased without the docs' words, BM25 found a right page in its top 4 for 5, hybrid for 8. The 5 smoke questions still pass with hybrid (model test).
+- Nonsense gate: with bge-small and the query instruction, nonsense reached a top cosine of 0.617 ("asdf qwer zxcv") while real questions started at 0.663, so `MIN_DENSE_SCORE` is 0.64, not the planned 0.5. The margin is thin and was tuned on the same questions.
+- Corpus vectors take 714 s and peak at 1252 MB locally on one thread, which confirms they must be built offline. The parity check compares the deployed model's embedding of chunk 0 with the committed row, because the image downloads the model at build time without a pinned revision.
+- The corpus contains internal pages (`_llm-test`, translation guides) that surface for vague queries. Candidates for exclusion when the golden set shows they hurt.
+- Semantic chunking at size 256 makes many tiny chunks (as small as 1 to 2 tokens; 80 chunks on the arXiv PDF against 39 to 48 for the others) because it has no minimum size. Left as is so the ablation shows it; a minimum-size merge is the obvious fix if semantic is kept.
+- Chosen: numpy dot product instead of FAISS (1193 vectors), BGE's query instruction on, passages embedded as heading path plus text (the same text BM25 indexes).
