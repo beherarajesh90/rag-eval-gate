@@ -7,7 +7,7 @@ import pytest
 
 from evals.golden.schema import GoldenItem, GoldRef
 from evals.metrics.retrieval import GoldTarget
-from evals.run_retrieval import evaluate, main
+from evals.run_retrieval import evaluate, main, served_systems
 from rag.types import Chunk, Hit
 
 A, B, C = (Chunk(f"c{n}", "fastapi", f"{n}.md", ("H",), "x", "u", "t") for n in "abc")
@@ -128,3 +128,10 @@ def test_main_reads_settings_from_env(tmp_path, monkeypatch):
     path = _write(tmp_path, [item("hit", "single-hop", "a")])
     assert main(["--items", str(path), "--systems", "fake", "--out", str(tmp_path / "r.json")]) == 0
     assert seen["s"].min_dense_score == 0.5
+
+
+def test_qdrant_systems_name_the_build_command_when_missing():
+    from rag.config import Settings
+
+    with pytest.raises(RuntimeError, match="python -m rag.qdrant_index"):
+        served_systems(Settings(qdrant_path=":memory:"), ["qdrant-dense"])

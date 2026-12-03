@@ -84,6 +84,8 @@ npm test
 
 To rebuild the corpus from source: `python -m rag.fetch_docs` then `python -m rag.build_chunks`.
 
+Qdrant (P1e, installed by the `dev` extra): `python -m rag.qdrant_index` loads the committed chunks and vectors into a local Qdrant folder (`.qdrant/`, in-process, no server), then `python -m evals.run_retrieval --systems hybrid,qdrant-ours,qdrant-hybrid` scores the Qdrant systems. Set `QDRANT_URL` and `QDRANT_API_KEY` to use Qdrant Cloud or a Qdrant server instead.
+
 ## Deployment
 
 - Backend: Docker on a Render free web service, described by `render.yaml`. `GROQ_API_KEY` and `ALLOWED_ORIGIN` are set in the Render dashboard, never committed.

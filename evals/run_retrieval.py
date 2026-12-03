@@ -18,12 +18,15 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from evals.golden.schema import DEV_ONLY_QUESTIONS, GoldenItem, GoldRef, corpus_sections, read_items, split_problems, validate
 from evals.metrics.retrieval import GoldTarget, all_gold_at_k, matches, mrr_at_k, ndcg_at_k, recall_at_k
 from evals.metrics.stats import bootstrap_ci
 
 DEFAULT_ITEMS = Path("evals/golden/v0/items.jsonl")
 METRICS = ("recall", "mrr", "ndcg", "all_gold")
+SYSTEMS = ("bm25", "dense", "hybrid", "qdrant-dense", "qdrant-ours", "qdrant-hybrid")
 
 
 def _question_metrics(m: list[int | None], n_needed: int, k_values: Iterable[int]) -> dict[str, float]:
@@ -96,34 +99,76 @@ class DenseRetriever:
 def served_systems(settings, names: Iterable[str]) -> dict[str, Any]:
     """The configuration the live service runs: committed heading chunks, BM25, the
     committed dense vectors and bge-small. Gold targets for these chunks carry no span,
-    so the anchor rule applies, which is exact because heading chunks never cross sections."""
+    so the anchor rule applies, which is exact because heading chunks never cross sections.
+
+    Qdrant systems (P1e) read the collection built by `python -m rag.qdrant_index` from the
+    target the settings name: `qdrant-dense` (Qdrant search), `qdrant-ours` (BM25 plus
+    Qdrant dense, fused by our RRF: must equal `hybrid`), `qdrant-hybrid` (Qdrant/bm25 plus
+    dense, fused inside Qdrant)."""
     from rag.bm25 import BM25Index
     from rag.build_chunks import read_chunks
-    from rag.dense import DenseIndex
+    from rag.dense import DenseIndex, DenseUnavailable
     from rag.embed import Embedder
     from rag.hybrid import HybridRetriever
 
     names = list(names)
+    unknown = set(names) - set(SYSTEMS)
+    if unknown:
+        raise ValueError(f"unknown systems: {sorted(unknown)}")
     chunks = read_chunks(Path(settings.chunks_path))
     bm25 = BM25Index.build(chunks)
     systems: dict[str, Any] = {}
-    if "bm25" in names:
-        systems["bm25"] = bm25
-    if {"dense", "hybrid"} & set(names):
-        dense = DenseIndex.load(Path(settings.dense_dir), chunks)
-        embedder = Embedder(cache_dir=settings.model_cache_dir)
-        if "dense" in names:
-            systems["dense"] = DenseRetriever(dense, embedder)
-        if "hybrid" in names:
-            hybrid = HybridRetriever(bm25, dense, lambda: embedder, min_dense_score=settings.min_dense_score)
-            hybrid.load()
-            if hybrid.status()["retrieval"] != "hybrid":
-                raise RuntimeError(f"hybrid retrieval did not start: {hybrid.status()}")
-            systems["hybrid"] = hybrid
-    unknown = set(names) - set(systems)
-    if unknown:
-        raise ValueError(f"unknown systems: {sorted(unknown)}")
+    dense = DenseIndex.load(Path(settings.dense_dir), chunks) if set(names) - {"bm25"} else None
+    qindex = None
+    if any(n.startswith("qdrant-") for n in names):
+        from rag.qdrant_store import QdrantIndex, describe_target, open_client
+
+        assert dense is not None
+        vectors = np.stack([dense.vector(i) for i in range(len(dense))])
+        try:
+            qindex = QdrantIndex.open(open_client(settings), chunks, vectors)
+        except (DenseUnavailable, RuntimeError) as e:
+            raise RuntimeError(f"Qdrant unavailable in {describe_target(settings)}: {e}. Build it with: python -m rag.qdrant_index") from e
+    embedder = Embedder(cache_dir=settings.model_cache_dir) if dense is not None else None
+
+    def _hybrid(store, name):
+        retriever = HybridRetriever(bm25, store, lambda: embedder, min_dense_score=settings.min_dense_score)
+        retriever.load()
+        if retriever.status()["retrieval"] != "hybrid":
+            raise RuntimeError(f"{name} retrieval did not start: {retriever.status()}")
+        return retriever
+
+    for name in names:
+        if name == "bm25":
+            systems[name] = bm25
+        elif name == "dense":
+            systems[name] = DenseRetriever(dense, embedder)
+        elif name == "hybrid":
+            systems[name] = _hybrid(dense, name)
+        elif name == "qdrant-dense":
+            systems[name] = DenseRetriever(qindex, embedder)
+        elif name == "qdrant-ours":
+            systems[name] = _hybrid(qindex, name)
+        elif name == "qdrant-hybrid":
+            from rag.qdrant_store import QdrantHybrid
+            from rag.sparse import SparseEmbedder
+
+            fused = QdrantHybrid(qindex, embedder, SparseEmbedder(cache_dir=settings.model_cache_dir), min_dense_score=settings.min_dense_score)
+            fused.load()
+            if fused.status()["retrieval"] != "qdrant-hybrid":
+                raise RuntimeError(f"qdrant-hybrid did not start: {fused.status()}")
+            systems[name] = fused
     return systems
+
+
+def _qdrant_versions(systems: dict[str, Any]) -> dict[str, str]:
+    if not any(n.startswith("qdrant-") for n in systems):
+        return {}
+    from importlib.metadata import version
+
+    from rag.sparse import SPARSE_MODEL
+
+    return {"qdrant_client": version("qdrant-client"), "sparse_model": SPARSE_MODEL}
 
 
 def _sha256(path: Path) -> str:
@@ -170,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
         "systems": results,
         "golden_digest": _sha256(args.items),
         "chunks_digest": chunk_digest(chunks),
-        "settings": {"top_k": settings.top_k, "min_dense_score": settings.min_dense_score, "include_drafts": args.include_drafts},
+        "settings": {"top_k": settings.top_k, "min_dense_score": settings.min_dense_score, "include_drafts": args.include_drafts, **_qdrant_versions(systems)},
     }
     out.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{'system':8} {'n':>4}  {'recall@4':24} {'mrr@10':24} {'ndcg@10':24} multi-hop all_gold@10")
