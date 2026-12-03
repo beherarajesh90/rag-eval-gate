@@ -135,3 +135,13 @@ Conclusions:
 - Backend (Render free): https://rag-eval-gate-h3ln.onrender.com
 - Render `ALLOWED_ORIGIN`: `https://rag-eval-gate-ivory.vercel.app,http://localhost:3000`. Vercel preview URLs are not allowed by design.
 - Browser check: the page reached "Server ready"; the three example questions, clicked back to back, each streamed an answer with highlighted cited sources linking to fastapi.tiangolo.com anchors; no 429 and no console errors.
+
+## Switching to Qdrant Cloud (hosting phase, after P1e)
+
+The Qdrant code is the same for the local folder and for Qdrant Cloud; the environment picks the target (`rag/qdrant_store.py`, `open_client`).
+
+1. Owner: create a Qdrant Cloud account and a free cluster (1 GB RAM, 0.5 vCPU, 4 GB disk; suspended after a week without use, deleted after four weeks). Copy the cluster URL and create an API key.
+2. On the laptop, set `QDRANT_URL` and `QDRANT_API_KEY` in `.env` (git-ignored; never on the command line), then run `python -m rag.qdrant_index`. It uploads the committed chunks, the committed dense vectors and the `Qdrant/bm25` sparse vectors, then checks the point count and the parity of point 0. Rerunning is a no-op; `--recreate` replaces the collection.
+3. Check retrieval against the cluster: `python -m evals.run_retrieval --systems hybrid,qdrant-ours,qdrant-hybrid --split dev`. The Qdrant rows must equal the local ones.
+4. Render: add `QDRANT_URL` and `QDRANT_API_KEY` as secrets, install the `qdrant` extra in the Dockerfile, and switch the backend's dense store from `DenseIndex` to `QdrantIndex` (removing the numpy search from serving). If Qdrant is unreachable at startup, `QdrantIndex.open` raises `DenseUnavailable` and the service answers with BM25 alone, as it does today when vectors are missing. Measure memory on Render before and after: qdrant-client adds grpcio.
+5. Add a daily GitHub Actions job that queries the cluster, so it is never idle for a week. The key goes into GitHub Actions secrets; fork pull requests do not get it, so the job runs on a schedule on `master` only.

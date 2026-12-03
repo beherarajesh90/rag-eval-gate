@@ -28,11 +28,13 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Retrieval check workflow on every PR (`retrieval-check.yml`, threshold plus paired-bootstrap gate)
 
 ## P1e: Vector store and model bake-off (D17)
-- [ ] Qdrant backend behind the retriever interface, in-process for tests and CI
+- [x] Qdrant backend behind the retriever interface, in-process for tests and CI (`rag/qdrant_store.py`, `python -m rag.qdrant_index`); parity with numpy exact on dev
 - [ ] Dense, sparse and fused bake-off on dev; winner by the D17 rule
 - [ ] Second-stage rerank rows (ColBERT, cross-encoder); benchmark CPU p50/p95
 - [ ] Hash-keyed index artifact shared by CI and the Docker image
 - [ ] Qdrant Cloud cluster (owner creates the account) and daily keep-alive
+- [ ] Hosting: serve from Qdrant Cloud (install the `qdrant` extra in the image, `QDRANT_URL` and `QDRANT_API_KEY` as Render secrets) and remove the numpy `DenseIndex` from the serving path (owner's request, 2026-12-03)
+- [ ] Optional: a Qdrant server in Docker on the laptop (once Docker Desktop is installed) for the HNSW row
 
 ## P1b: Ingestion Lab (D14)
 - [ ] Lab API: ingest upload or URL into an in-memory session; chunk per strategy; search per method
