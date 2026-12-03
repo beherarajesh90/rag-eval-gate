@@ -117,3 +117,10 @@ def test_markdown_with_bom_keeps_heading():
 def test_html_without_body_tag_keeps_title_out_of_text():
     doc = load_html(b"<title>Tab Title</title><p>content</p>", project="upload", source="p.html", url="")
     assert "Tab Title" not in doc.text and "content" in doc.text
+
+
+def test_heading_full_of_brace_hash_pairs_is_fast():
+    start = time.perf_counter()
+    doc = _md("# x " + "{#" * 20000 + "\nbody\n")
+    assert time.perf_counter() - start < 1.0
+    assert doc.sections[0].level == 1

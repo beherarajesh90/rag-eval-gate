@@ -12,9 +12,15 @@ from rag.loaders._syntax import AnchorRegistry, FenceTracker, slugify
 # quadratically on long runs of spaces; trailing whitespace is stripped in Python.
 _HEADING = re.compile(r"^(#{1,3})\s+(.*)$")
 # Heading ids: `{ #id }` (FastAPI) or `{#id}` (attr_list); any id characters except whitespace and `}`.
-_EXPLICIT_ID = re.compile(r"\{\s*#([^\s}]+)\s*\}$")
+_EXPLICIT_ID = re.compile(r"\{\s*#([^\s{}]+)\s*\}")
 # Front matter lines: blank, `key:`, list items, indented continuations. A `# heading` is not YAML.
 _YAML_LINE = re.compile(r"^(\s*|[A-Za-z0-9_\"'][\w \"'.-]*:(\s.*)?|\s*-(\s.*)?|\s+\S.*)$")
+
+
+def _trailing_id(text: str) -> re.Match[str] | None:
+    """The `{#id}` at the very end of `text`, matched only from the last `{` (linear time)."""
+    brace = text.rfind("{")
+    return _EXPLICIT_ID.fullmatch(text, brace) if brace >= 0 else None
 
 
 def load_markdown(
@@ -59,7 +65,7 @@ def load_markdown(
         if m:
             level = len(m.group(1))
             raw_title = m.group(2).rstrip()
-            id_match = _EXPLICIT_ID.search(raw_title)
+            id_match = _trailing_id(raw_title)
             heading = (raw_title[: id_match.start()] if id_match else raw_title).strip()
             anchor = anchors.make(id_match.group(1) if id_match else slugify(heading))
             while stack and stack[-1][0] >= level:
@@ -67,7 +73,7 @@ def load_markdown(
             stack.append((level, heading))
             if id_match:
                 stripped = line.rstrip()
-                line = stripped[: _EXPLICIT_ID.search(stripped).start()].rstrip()
+                line = stripped[: stripped.rfind("{")].rstrip()
             marks.append((tuple(t for _, t in stack), anchor, level, offset, len(line)))
             title = title or heading
         out.append(line)
