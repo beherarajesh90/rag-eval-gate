@@ -1,6 +1,6 @@
 # PLAN: rag-eval-gate
 
-Hybrid RAG over the FastAPI + Pydantic + Starlette docs, with a human-calibrated LLM judge and a CI gate that blocks quality regressions. Deployed for free, with a public chat demo and a public `/evals` dashboard.
+Hybrid RAG over the FastAPI docs (D16), with generic loaders for any document, with a human-calibrated LLM judge and a CI gate that blocks quality regressions. Deployed for free, with a public chat demo and a public `/evals` dashboard.
 
 Status: P0 deployed; P1 next. Ingestion Lab added to the roadmap (D14). Last updated 2026-12-02.
 
@@ -37,7 +37,7 @@ Anti-goals (failure even if it technically works)
 
 | Area | Decision |
 |---|---|
-| Corpus | FastAPI + Pydantic + Starlette docs, pinned commit SHAs, `docs/en` only |
+| Corpus | FastAPI docs, pinned commit SHA, `docs/en` only (D16); visitor uploads in the Ingestion Lab are not part of the benchmark (D14) |
 | Code style | Plain Python with thin libraries |
 | Frontend | Next.js on Vercel Hobby: chat with citations, plus `/evals` dashboard |
 | Backend | FastAPI in Docker on a Render free web service (`render.yaml`); Hugging Face Docker Spaces now need PRO (D13) |
@@ -58,7 +58,7 @@ Also in P0: inspect the raw markdown before designing the chunker (include direc
 Exit: a public URL answers a question with citations.
 
 ### P1: Retrieval and ablations
-Start with a memory and latency benchmark of the dense model and reranker on Render's 512 MB instance. Add a loader interface (markdown, PDF, HTML adapters) and pluggable chunking strategies (fixed with overlap, recursive, heading-aware, semantic). Ingest all three projects. Add dense retrieval, RRF fusion, reranker, metadata filter. Build golden v0 (retrieval labels, about 80 questions). Produce the ablation table with confidence intervals, including closed-book (no retrieval) and the chunking strategies.
+Start with a memory and latency benchmark of the dense model and reranker on Render's 512 MB instance. Add a loader interface (markdown, PDF, HTML adapters) and pluggable chunking strategies (fixed with overlap, recursive, heading-aware, semantic). Add dense retrieval and RRF fusion; measure the reranker offline (D15). Build golden v0 (retrieval labels, about 80 questions). Produce the ablation table with confidence intervals, including closed-book (no retrieval) and the chunking strategies.
 Exit: `evals/ablate.py` reproduces the table; the retrieval check runs on every PR.
 
 ### P1b: Ingestion Lab (D14)

@@ -24,7 +24,7 @@ A plain "upload a PDF and chat with it" feature is the most common RAG portfolio
 - Permanent storage of uploads, user accounts, or a shared knowledge base.
 - Chatting with an uploaded document as the main feature (the retrieve step shows passages, not generated answers, until the audit phase).
 - Images in the first version (later adapter).
-- Replacing the fixed benchmark. FastAPI, Pydantic and Starlette stay the measured, human-labeled corpus; the golden set, judge calibration and CI gate keep using it.
+- Replacing the fixed benchmark. The FastAPI docs stay the measured, human-labeled corpus (D16); the golden set, judge calibration and CI gate keep using it.
 
 ## Anti-goals
 
@@ -107,7 +107,7 @@ Cloudflare Turnstile protects the lab's ingest endpoints from P1b, ahead of the 
 
 ## Roadmap change
 
-- **P1:** loader interface plus markdown, PDF and HTML adapters; chunking strategies; Pydantic and Starlette docs; dense retrieval, RRF, reranker, project filter; golden v0; ablation table including chunking strategies; memory and latency benchmark on Render.
+- **P1:** loader interface plus markdown, PDF and HTML adapters; chunking strategies; dense retrieval and RRF (reranker measured offline, D15); golden v0; ablation table including chunking strategies; memory and latency benchmark on Render.
 - **P1b (new):** Ingestion Lab steps 1 to 3 (load, chunk, retrieve), no LLM calls.
 - **P2, P3:** unchanged (judge calibration, CI gate).
 - **P3b (new):** audit step and preset reports.

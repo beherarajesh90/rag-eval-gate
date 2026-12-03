@@ -8,7 +8,7 @@ The owner wants a portfolio project that stands out for AI Engineer roles. Tutor
 
 ## Goals
 
-- Hybrid retrieval (BM25 plus dense, RRF, cross-encoder rerank) over the FastAPI, Pydantic, and Starlette docs, with measured component gains.
+- Hybrid retrieval (BM25 plus dense, RRF, cross-encoder rerank) over the FastAPI docs (narrowed from three doc sets by D16), with measured component gains. The live demo does not rerank (D15).
 - A golden dataset with single-hop, multi-hop, version-pinned, unanswerable, and injection categories, human-verified, with a held-out test split.
 - A calibrated LLM judge: kappa on held-out data, bias tests, stated error rate.
 - A non-flaky CI gate: deterministic retrieval check on every PR, cached smoke generation eval per PR, full eval nightly.
@@ -54,7 +54,7 @@ Flaky gate, circular calibration, quota-draining demo, publishing unrelated repo
 
 ## Decisions the owner made
 
-Corpus (FastAPI, Pydantic, Starlette docs), Next.js chat plus `/evals` dashboard, plain Python pipeline, synthetic-draft plus human-verified golden set, public monorepo with default subdomains, multiple free LLM providers plus a small paid budget for offline runs, no fixed deadline.
+Corpus (FastAPI docs; Pydantic and Starlette dropped by D16), Next.js chat plus `/evals` dashboard, plain Python pipeline, synthetic-draft plus human-verified golden set, public monorepo with default subdomains, multiple free LLM providers plus a small paid budget for offline runs, no fixed deadline.
 
 ## Left to the builder
 

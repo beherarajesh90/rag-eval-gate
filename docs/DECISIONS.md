@@ -50,6 +50,10 @@ Decided 2026-12-02 by Claude after the P1 benchmark (`docs/DEPLOYMENT.md`): no c
 Alternative deferred: a hosted rerank API. It adds a third party to every chat request, per-query latency and a request cap, and its free tiers were not verifiable from official pages. Revisit if the ablation shows a large reranking gain.
 This deviates from the base spec's goal of a cross-encoder in the live pipeline.
 
+### D16. Benchmark corpus is FastAPI only; P1 builds generic loaders instead
+Decided 2026-12-03 by the owner, amending D1. The fixed, human-labeled benchmark stays on the FastAPI docs (pinned commit, 1,193 chunks). Pydantic and Starlette are not ingested. The effort goes into the generic pipeline instead: one `Document` model with loaders per format (markdown, PDF, HTML now; images later), which the Ingestion Lab (D14) uses for any upload.
+Trade-offs accepted: no cross-project questions and no project filter demo. Multi-hop questions still come from FastAPI pages that must be combined. Less labeling time. The Pydantic and Starlette inspection notes stay below in case the corpus is widened later.
+
 ### D11. Code lives in a nested repo inside a private parent folder
 Decided 2026-12-02. The code lives in its own repo with its own public GitHub remote, nested inside a private folder that is itself a separate git repository with unrelated content. That parent repo must never be made public. Required at setup: add this repo's path to the parent `.gitignore` so the parent does not track or accidentally commit the nested repo. These planning docs stay in the parent folder as notes and are copied into the nested repo's `docs/`.
 Trade-off accepted: everything is in one place, but nested repos are easy to confuse. Always check `git rev-parse --show-toplevel` before committing or pushing.

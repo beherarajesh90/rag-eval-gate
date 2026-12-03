@@ -47,7 +47,7 @@ To rebuild the corpus from source: `python -m rag.fetch_docs` then `python -m ra
 
 ## Roadmap
 
-- **P1:** loaders for markdown, PDF and web pages; several chunking strategies; Pydantic and Starlette docs; dense retrieval with rank fusion and reranking; a golden question set; an ablation table with confidence intervals.
+- **P1:** loaders for markdown, PDF and web pages; several chunking strategies; dense retrieval with rank fusion; reranking measured offline; a golden question set; an ablation table with confidence intervals.
 - **P1b:** an Ingestion Lab page: upload a document or paste a URL and see how it is loaded, chunked and retrieved, step by step.
 - **P2:** generation metrics, an LLM judge calibrated against human labels on a held-out split, bias tests.
 - **P3:** a CI gate that fails a pull request only on statistically significant regressions.

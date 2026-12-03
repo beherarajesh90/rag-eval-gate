@@ -37,7 +37,7 @@ rag-eval-gate/
 
 ## Retrieval pipeline
 
-1. Query arrives with optional `project` filter (fastapi, pydantic, starlette). The filter is the ACL-style metadata filter demo.
+1. Query arrives. (A `project` metadata filter was planned for three doc sets; the benchmark is FastAPI only since D16, so there is no filter.)
 2. BM25 (`bm25s` or `rank_bm25`) and dense search (`bge-small-en-v1.5`, FAISS flat inner product) each return top N.
 3. Reciprocal Rank Fusion with k=60 merges the two lists.
 4. Cross-encoder rerank (`bge-reranker-base`, top 20 to 30 in, top 6 to 8 out). Benchmark latency on CPU; fall back to a MiniLM cross-encoder if p95 is too high.

@@ -20,8 +20,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] Benchmark memory and latency of dense model and reranker against Render's 512 MB (D13, D14)
 - [ ] Loader interface with markdown, PDF and HTML adapters (D14)
 - [ ] Chunking strategies: fixed with overlap, recursive, heading-aware, semantic (D14)
-- [ ] Add Pydantic and Starlette docs
-- [ ] Dense retrieval (bge-small, FAISS), RRF fusion, metadata filter
+- [ ] Dense retrieval (fastembed bge-small, vectors built offline), RRF fusion (D15)
 - [ ] Cross-encoder rerank; benchmark CPU p50/p95
 - [ ] Fast review tool (CLI or sheet) for accept/fix/reject, needed by golden v0 (moved from P2)
 - [ ] Golden v0 (about 80 retrieval-labeled questions, section-level gold); owner reviews every item (D12)
@@ -72,7 +71,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] Walk the safety checklist in `docs/DEPLOYMENT.md`
 
 ## P5: Frontend polish
-- [ ] Streaming chat with citation panel and project filter
+- [ ] Streaming chat with citation panel
 - [ ] Cold-start wake-up UI
 - [ ] `/evals`: ablation table, calibration, CI history, latency and cost
 - [ ] Thumbs feedback to `/feedback`
