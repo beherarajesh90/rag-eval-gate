@@ -84,7 +84,7 @@ npm test
 
 To rebuild the corpus from source: `python -m rag.fetch_docs` then `python -m rag.build_chunks`.
 
-Qdrant (P1e, installed by the `dev` extra): `python -m rag.qdrant_index` loads the committed chunks and vectors into a local Qdrant folder (`.qdrant/`, in-process, no server), then `python -m evals.run_retrieval --systems hybrid,qdrant-ours,qdrant-hybrid` scores the Qdrant systems. Set `QDRANT_URL` and `QDRANT_API_KEY` to use Qdrant Cloud or a Qdrant server instead.
+Qdrant (P1e, installed by the `dev` extra): `python -m rag.qdrant_index` loads the committed chunks and vectors into a local Qdrant folder (`.qdrant/`, in-process, no server), then `python -m evals.run_retrieval --systems hybrid,qdrant-ours,qdrant-hybrid` scores the Qdrant systems. To use Qdrant Cloud or a Qdrant server instead, put `QDRANT_URL` and `QDRANT_API_KEY` in `.env` and add `--env-file .env` to both commands (scripts never read `.env` on their own); the results record which Qdrant answered under `settings.qdrant_target`. Steps: `docs/DEPLOYMENT.md`, "Switching to Qdrant Cloud".
 
 ## Deployment
 
