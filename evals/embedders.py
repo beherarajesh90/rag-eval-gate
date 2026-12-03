@@ -67,10 +67,12 @@ class FastembedSparse:
 
 
 class OllamaDense:
-    def __init__(self, model: str, *, query_prefix: str = "", doc_prefix: str = "", base_url: str = "http://localhost:11434", transport: Any = None) -> None:
+    def __init__(self, model: str, *, query_prefix: str = "", doc_prefix: str = "", base_url: str = "http://localhost:11434", num_ctx: int = 2048, transport: Any = None) -> None:
+        """`num_ctx` 2048: chunks are at most about 600 tokens, and Ollama's default context
+        (32k for Qwen3) spills the model onto the CPU of a 6 GB GPU."""
         import httpx
 
-        self._model, self._q, self._d, self._base = model, query_prefix, doc_prefix, base_url.rstrip("/")
+        self._model, self._q, self._d, self._base, self._num_ctx = model, query_prefix, doc_prefix, base_url.rstrip("/"), num_ctx
         self._http = httpx.Client(base_url=self._base, timeout=300, transport=transport)
 
     def __repr__(self) -> str:
@@ -93,7 +95,7 @@ class OllamaDense:
     def _embed(self, texts: list[str]) -> np.ndarray:
         rows = []
         for i in range(0, len(texts), HTTP_BATCH):
-            r = self._http.post("/api/embed", json={"model": self._model, "input": texts[i : i + HTTP_BATCH]})
+            r = self._http.post("/api/embed", json={"model": self._model, "input": texts[i : i + HTTP_BATCH], "options": {"num_ctx": self._num_ctx}})
             if r.status_code != 200:
                 raise RuntimeError(f"ollama {self._model}: HTTP {r.status_code}")
             rows.extend(r.json()["embeddings"])
@@ -104,6 +106,10 @@ class OllamaDense:
 
     def embed_query(self, text: str) -> np.ndarray:
         return self._embed([self._q + text])[0]
+
+    def unload(self) -> None:
+        """Free the GPU for the next candidate (`keep_alive: 0`)."""
+        self._http.post("/api/embed", json={"model": self._model, "input": [], "keep_alive": 0})
 
 
 class OpenAICompatDense:

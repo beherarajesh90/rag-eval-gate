@@ -99,6 +99,15 @@ def _latency(fn: Callable[[str], Any], questions: list[str], runtime: str) -> di
     return {"p50": float(np.percentile(times, 50)), "p95": float(np.percentile(times, 95)), "n": len(times), "runtime": runtime}
 
 
+def _unload(embedder: Any) -> None:
+    """Ollama models leave the GPU between candidates, so the next one is not pushed onto the CPU."""
+    try:
+        if embedder is not None and hasattr(embedder, "unload"):
+            embedder.unload()
+    except Exception:
+        pass
+
+
 def _runtime_label(candidate: Any) -> str:
     runtime = getattr(candidate, "runtime", "fastembed")
     return {"fastembed": "cpu-1-thread", "ollama": "ollama-gpu"}.get(runtime, "hosted")
@@ -133,6 +142,8 @@ def run_dense(cands: list[DenseCandidate], chunks: list[Chunk], items: list[Gold
         except Exception as e:  # a model that fails in its runtime is dropped, not moved (spec)
             rows[c.name] = _not_run(e)
             continue
+        finally:
+            _unload(locals().get("emb"))
         vectors[c.name], queries[c.name] = docs, dict(zip(questions, qv))
         rows[c.name] = {"status": "ok", "meta": meta}
     store = BakeoffStore.build(chunks, dense=vectors) if vectors else None
@@ -150,6 +161,7 @@ def run_dense(cands: list[DenseCandidate], chunks: list[Chunk], items: list[Gold
         try:
             timed = factory(c, 1) if c.runtime == "fastembed" else factory(c, None)
             row["latency_ms"] = _latency(lambda q, e=timed, n=name: store.dense(n, e.embed_query(q), DEPTH), questions, _runtime_label(c))
+            _unload(timed)
         except Exception as e:
             row["latency_ms"] = {"error": _not_run(e)["reason"], "runtime": _runtime_label(c)}
     by_name = {c.name: c for c in cands}

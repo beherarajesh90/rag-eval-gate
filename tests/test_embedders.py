@@ -70,7 +70,7 @@ def _ollama(handler):
 def test_ollama_posts_embed_and_normalizes():
     def handler(request):
         assert request.method == "POST" and request.url.path == "/api/embed"
-        assert json.loads(request.content) == {"model": "m", "input": ["d: a"]}
+        assert json.loads(request.content) == {"model": "m", "input": ["d: a"], "options": {"num_ctx": 2048}}
         return httpx.Response(200, json={"embeddings": [[3, 4]]})
 
     assert np.allclose(_ollama(handler).embed_documents(["a"]), [[0.6, 0.8]])
@@ -179,3 +179,14 @@ def test_cross_encoder_adapter_scores_in_input_order():
             return iter([float(len(d)) for d in documents])
 
     assert FastembedCrossEncoder("m", model=Fake()).score("q", ["a", "abc"]) == [1.0, 3.0]
+
+
+def test_ollama_unload_frees_the_gpu():
+    sent = []
+
+    def handler(request):
+        sent.append(json.loads(request.content))
+        return httpx.Response(200, json={"embeddings": []})
+
+    _ollama(handler).unload()
+    assert sent == [{"model": "m", "input": [], "keep_alive": 0}]
