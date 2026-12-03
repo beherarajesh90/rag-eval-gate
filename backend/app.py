@@ -76,7 +76,8 @@ def create_app(settings: Settings, index: Index, llm: LLMClient) -> FastAPI:
 
     @app.get("/health")
     def health() -> dict[str, Any]:
-        return {"status": "ok", "chunks": len(index)}
+        status = getattr(index, "status", None)
+        return {"status": "ok", "chunks": len(index), **(status() if callable(status) else {})}
 
     @app.post("/query")
     def query(body: QueryRequest, request: Request):

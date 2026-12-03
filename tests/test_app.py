@@ -206,3 +206,19 @@ def test_per_ip_limit_separates_clients_behind_the_same_proxies():
     assert c.post("/query", json={"question": "q"}, headers=a).status_code == 200
     assert c.post("/query", json={"question": "q"}, headers=b).status_code == 200
     assert c.post("/query", json={"question": "q"}, headers=a).status_code == 429
+
+
+class StatusIndex(FakeIndex):
+    def status(self) -> dict:
+        return {"retrieval": "bm25", "dense": "loading", "reason": "embedding model loading"}
+
+
+def test_health_reports_retrieval_status():
+    client = TestClient(create_app(BASE, StatusIndex(), FakeLLM()))
+    assert client.get("/health").json() == {
+        "status": "ok",
+        "chunks": 7,
+        "retrieval": "bm25",
+        "dense": "loading",
+        "reason": "embedding model loading",
+    }

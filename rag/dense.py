@@ -46,6 +46,9 @@ class DenseIndex:
     def vector(self, i: int) -> np.ndarray:
         return self._vectors[i]
 
+    def chunk(self, i: int) -> Chunk:
+        return self._chunks[i]
+
     def search(self, query_vector: np.ndarray, k: int, project: str | None = None) -> list[Hit]:
         """Top-k chunks by cosine (vectors are normalized). The project filter applies
         before truncation; ties keep chunk order."""

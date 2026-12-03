@@ -1,0 +1,155 @@
+"""Hybrid retriever: BM25 plus dense with RRF, a background model load and BM25 fallback."""
+
+import threading
+import time
+
+import numpy as np
+
+from rag.bm25 import BM25Index
+from rag.dense import DenseIndex
+from rag.embed import DIM
+from rag.hybrid import HybridRetriever
+from rag.types import Chunk
+
+TEXTS = {
+    "cors": "CORSMiddleware lets browsers call the API from allowed origins",
+    "path": "Path parameters are declared in the route string",
+    "bg": "BackgroundTasks run work after the response is sent",
+}
+PROJECTS = {"cors": "fastapi", "path": "fastapi", "bg": "other"}
+TOPIC_AXIS = {"cors": 0, "path": 1, "bg": 2}
+CHUNKS = [Chunk(name, PROJECTS[name], f"{name}.md", ("H",), name, "u", text) for name, text in TEXTS.items()]
+
+
+def _axis(i, weight=1.0):
+    v = np.zeros(DIM, dtype=np.float32)
+    v[i] = weight
+    v[10] = np.sqrt(max(0.0, 1 - weight**2))
+    return v
+
+
+class FakeEmbedder:
+    """Queries mentioning 'website' mean CORS; 'later' means background tasks; else weak."""
+
+    def __init__(self, fail_queries=0):
+        self.fail_queries = fail_queries
+
+    def embed_query(self, text):
+        if self.fail_queries:
+            self.fail_queries -= 1
+            raise RuntimeError("onnx failed")
+        if "website" in text:
+            return _axis(0)
+        if "later" in text:
+            return _axis(2)
+        return _axis(5)  # unlike every chunk: cosine 0
+
+    def embed_documents(self, texts):
+        # parity probe: index_text of chunk 0 must map to row 0
+        return np.stack([_axis(0) for _ in texts])
+
+
+def _dense():
+    return DenseIndex(np.stack([_axis(TOPIC_AXIS[c.id]) for c in CHUNKS]), CHUNKS)
+
+
+def _ready(retriever, timeout=5.0):
+    deadline = time.time() + timeout
+    while retriever.status()["retrieval"] != "hybrid" and retriever.status().get("dense") == "loading":
+        assert time.time() < deadline
+        time.sleep(0.01)
+
+
+def _hybrid(embedder=None, loader=None, **kw):
+    r = HybridRetriever(BM25Index.build(CHUNKS), _dense(), loader or (lambda: embedder or FakeEmbedder()), **kw)
+    r.start()
+    _ready(r)
+    return r
+
+
+def test_falls_back_to_bm25_while_loading():
+    gate = threading.Event()
+
+    def slow():
+        gate.wait(5)
+        return FakeEmbedder()
+
+    bm25 = BM25Index.build(CHUNKS)
+    r = HybridRetriever(bm25, _dense(), slow)
+    r.start()
+    try:
+        started = time.perf_counter()
+        hits = r.search("CORSMiddleware origins", 2)
+        assert time.perf_counter() - started < 1.0
+        assert [h.chunk.id for h in hits] == [h.chunk.id for h in bm25.search("CORSMiddleware origins", 2)]
+        assert r.status() == {"retrieval": "bm25", "dense": "loading", "reason": "embedding model loading"}
+    finally:
+        gate.set()
+
+
+def test_uses_fusion_when_ready():
+    r = _hybrid()
+    assert r.status() == {"retrieval": "hybrid"}
+    # "website" shares no word with the CORS chunk; only dense finds it.
+    hits = r.search("my website calls the route string", 3)
+    assert "cors" in [h.chunk.id for h in hits]
+
+
+def test_load_failure_keeps_bm25_and_reports_reason():
+    def broken():
+        raise RuntimeError("no model")
+
+    r = _hybrid(loader=broken)
+    status = r.status()
+    assert status["retrieval"] == "bm25" and status["dense"] == "off"
+    assert "no model" in status["reason"]
+    assert [h.chunk.id for h in r.search("Path parameters", 1)] == ["path"]
+
+
+def test_model_parity_mismatch_turns_dense_off():
+    class Drifted(FakeEmbedder):
+        def embed_documents(self, texts):
+            return np.stack([_axis(7) for _ in texts])
+
+    r = _hybrid(embedder=Drifted())
+    status = r.status()
+    assert status["dense"] == "off"
+    assert "differs from committed vectors" in status["reason"]
+
+
+def test_nonsense_query_returns_nothing():
+    r = _hybrid(min_dense_score=0.5)
+    assert r.search("asdf qwer zxcv", 3) == []
+
+
+def test_dense_alone_used_when_confident():
+    r = _hybrid(min_dense_score=0.5)
+    assert [h.chunk.id for h in r.search("my website", 1)] == ["cors"]
+
+
+def test_low_cosine_dense_hits_still_fuse_when_bm25_matches():
+    r = _hybrid(min_dense_score=0.99)
+    hits = r.search("route string later", 3)
+    assert "bg" in [h.chunk.id for h in hits]  # dense-only hit (cosine 1.0 here) fused with BM25's
+    weak = r.search("Path parameters", 3)  # dense query vector is unlike every chunk (cosine 0)
+    assert [h.chunk.id for h in weak][0] == "path"
+    assert len(weak) == 3  # zero-cosine dense candidates still fused, not filtered
+
+
+def test_query_embedding_error_falls_back_to_bm25():
+    r = _hybrid(embedder=FakeEmbedder(fail_queries=1))
+    assert [h.chunk.id for h in r.search("Path parameters", 1)] == ["path"]
+    assert r.status() == {"retrieval": "hybrid"}
+
+
+def test_project_filter_passes_through():
+    r = _hybrid()
+    hits = r.search("my website runs work later via the route string", 3, project="fastapi")
+    assert hits and all(h.chunk.project == "fastapi" for h in hits)
+
+
+def test_without_dense_vectors_status_is_off():
+    r = HybridRetriever(BM25Index.build(CHUNKS), None, FakeEmbedder)
+    r.start()
+    assert r.status()["dense"] == "off"
+    assert len(r) == 3

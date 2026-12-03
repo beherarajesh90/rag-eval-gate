@@ -1,0 +1,96 @@
+"""Hybrid retrieval: BM25 plus dense (bge-small) fused with RRF (D15).
+
+The embedding model loads in a background thread so the server starts at once. Until it
+is ready, if it fails, or if it does not reproduce the committed vectors, every query is
+answered by BM25 alone and `status()` says why. A query-time embedding error also falls
+back to BM25 for that query.
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+from collections.abc import Callable
+from typing import Any
+
+import numpy as np
+
+from rag.bm25 import BM25Index, index_text
+from rag.dense import DenseIndex
+from rag.fusion import rrf
+from rag.types import Hit
+
+log = logging.getLogger(__name__)
+
+# Minimum cosine between the deployed model's embedding of chunk 0 and its committed row.
+PARITY_MIN = 0.99
+
+
+class HybridRetriever:
+    def __init__(
+        self,
+        bm25: BM25Index,
+        dense: DenseIndex | None,
+        load_embedder: Callable[[], Any],
+        *,
+        candidates: int = 20,
+        rrf_k: int = 60,
+        min_dense_score: float = 0.5,
+    ) -> None:
+        self._bm25 = bm25
+        self._dense = dense
+        self._load_embedder = load_embedder
+        self._candidates = candidates
+        self._rrf_k = rrf_k
+        self._min_dense_score = min_dense_score
+        self._embedder: Any = None
+        self._state = "loading" if dense is not None else "off"
+        self._reason = "embedding model loading" if dense is not None else "dense vectors unavailable"
+        self._query_error_logged = False
+
+    def start(self) -> None:
+        if self._dense is None:
+            return
+        threading.Thread(target=self._load, name="embedder-load", daemon=True).start()
+
+    def _load(self) -> None:
+        assert self._dense is not None
+        try:
+            embedder = self._load_embedder()
+            probe = np.asarray(embedder.embed_documents([index_text(self._dense.chunk(0))]))[0]
+            cosine = float(np.dot(probe, self._dense.vector(0)))
+            if cosine < PARITY_MIN:
+                raise RuntimeError(f"model output differs from committed vectors (cosine {cosine:.3f})")
+        except Exception as e:  # any failure leaves BM25 serving
+            self._reason = f"{type(e).__name__}: {e}"
+            self._state = "off"
+            log.warning("dense retrieval off: %s", self._reason)
+            return
+        self._embedder = embedder
+        self._state = "ready"
+        log.info("dense retrieval ready")
+
+    def __len__(self) -> int:
+        return len(self._bm25)
+
+    def status(self) -> dict[str, str]:
+        if self._state == "ready":
+            return {"retrieval": "hybrid"}
+        return {"retrieval": "bm25", "dense": self._state, "reason": self._reason}
+
+    def search(self, query: str, k: int, project: str | None = None) -> list[Hit]:
+        lexical = self._bm25.search(query, max(k, self._candidates), project)
+        embedder = self._embedder
+        if embedder is None or self._dense is None:
+            return lexical[:k]
+        try:
+            vector = embedder.embed_query(query)
+        except Exception as e:
+            if not self._query_error_logged:
+                self._query_error_logged = True
+                log.warning("query embedding failed, answering with BM25: %s", e)
+            return lexical[:k]
+        semantic = self._dense.search(vector, max(k, self._candidates), project)
+        if not lexical and (not semantic or semantic[0].score < self._min_dense_score):
+            return []  # nothing matches: let the pipeline abstain without an LLM call
+        return rrf([lexical, semantic], k, self._rrf_k)

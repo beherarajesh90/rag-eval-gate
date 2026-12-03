@@ -27,6 +27,12 @@ class Settings:
     allowed_origin: str = "http://localhost:3000"
     index_dir: str = "index/bm25"
     chunks_path: str = "data/chunks.jsonl"
+    # "hybrid" (BM25 + dense with RRF) or "bm25" (dense off).
+    retrieval: str = "hybrid"
+    dense_dir: str = "data/dense"
+    model_cache_dir: str = "models"
+    # When BM25 finds nothing, dense results are used only if the top cosine reaches this.
+    min_dense_score: float = 0.5
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
@@ -50,6 +56,10 @@ class Settings:
             allowed_origin=get("ALLOWED_ORIGIN", d.allowed_origin),
             index_dir=get("INDEX_DIR", d.index_dir),
             chunks_path=get("CHUNKS_PATH", d.chunks_path),
+            retrieval=get("RETRIEVAL", d.retrieval).lower(),
+            dense_dir=get("DENSE_DIR", d.dense_dir),
+            model_cache_dir=get("MODEL_CACHE_DIR", d.model_cache_dir),
+            min_dense_score=float(get("MIN_DENSE_SCORE", str(d.min_dense_score))),
         )
 
     @property
