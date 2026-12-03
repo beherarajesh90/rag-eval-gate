@@ -285,3 +285,12 @@ def test_build_app_hybrid_mode_starts_background_load(tmp_path, monkeypatch):
             break
         threading.Event().wait(0.01)
     assert client.get("/health").json() == {"status": "ok", "chunks": 3, "retrieval": "hybrid"}
+
+
+def test_build_app_survives_damaged_dense_meta(tmp_path, monkeypatch):
+    from backend.app import build_app
+
+    _serving_env(tmp_path, monkeypatch, "hybrid")
+    (tmp_path / "dense" / "meta.json").write_text("[]", encoding="utf-8")
+    health = TestClient(build_app()).get("/health").json()
+    assert health["retrieval"] == "bm25" and health["dense"] == "off"

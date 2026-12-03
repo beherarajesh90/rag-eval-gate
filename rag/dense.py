@@ -30,7 +30,9 @@ class DenseIndex:
         try:
             meta = read_meta(directory)
             vectors = np.load(directory / "vectors.npy")
-        except (OSError, ValueError) as e:
+            if not isinstance(meta, dict):
+                raise ValueError("meta.json is not an object")
+        except Exception as e:  # a damaged artifact must never stop the server
             raise DenseUnavailable(f"vectors missing or unreadable in {directory}: {e}") from e
         expected = {"model": MODEL_NAME, "dim": DIM, "count": len(chunks), "chunks_digest": chunk_digest(chunks)}
         for field, value in expected.items():

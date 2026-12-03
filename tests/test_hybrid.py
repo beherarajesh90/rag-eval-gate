@@ -139,7 +139,7 @@ def test_low_cosine_dense_hits_still_fuse_when_bm25_matches():
 def test_query_embedding_error_falls_back_to_bm25():
     r = _hybrid(embedder=FakeEmbedder(fail_queries=1))
     assert [h.chunk.id for h in r.search("Path parameters", 1)] == ["path"]
-    assert r.status() == {"retrieval": "hybrid"}
+    assert r.status()["retrieval"] == "hybrid"
 
 
 def test_project_filter_passes_through():
@@ -153,3 +153,29 @@ def test_without_dense_vectors_status_is_off():
     r.start()
     assert r.status()["dense"] == "off"
     assert len(r) == 3
+
+
+def test_query_with_no_searchable_words_returns_nothing():
+    class Eager(FakeEmbedder):
+        def embed_query(self, text):
+            return _axis(0)  # every query looks confident
+
+    r = _hybrid(embedder=Eager(), min_dense_score=0.5)
+    assert r.search("how?", 3) == []
+    assert r.search("q", 3) == []
+
+
+def test_repeated_query_embedding_failures_show_in_status():
+    r = _hybrid(embedder=FakeEmbedder(fail_queries=2))
+    r.search("Path parameters", 1)
+    r.search("Path parameters", 1)
+    assert r.status() == {"retrieval": "hybrid", "query_embed_failures": "2"}
+
+
+def test_default_min_dense_score_matches_settings():
+    import inspect
+
+    from rag.config import Settings
+
+    default = inspect.signature(HybridRetriever).parameters["min_dense_score"].default
+    assert default == Settings().min_dense_score

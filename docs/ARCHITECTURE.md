@@ -41,7 +41,7 @@ rag-eval-gate/
 
 1. Query arrives. (A `project` metadata filter was planned for three doc sets; the benchmark is FastAPI only since D16, so there is no filter.)
 2. BM25 (`bm25s`, `rag/bm25.py`) and dense search (`rag/dense.py`) each return their top 20 candidates. Dense search embeds the question with fastembed's ONNX `BAAI/bge-small-en-v1.5` (`rag/embed.py`, one thread, BGE's retrieval instruction prepended) and takes a numpy dot product against the committed corpus vectors in `data/dense/` (1193 x 384; an ANN library such as FAISS buys nothing at this size).
-3. Reciprocal Rank Fusion with k=60 merges the two lists (`rag/fusion.py`, `rag/hybrid.py`). If BM25 finds nothing, dense results are used only when the top cosine reaches `MIN_DENSE_SCORE` (0.64), so nonsense still abstains without an LLM call.
+3. Reciprocal Rank Fusion with k=60 merges the two lists (`rag/fusion.py`, `rag/hybrid.py`). If BM25 finds nothing, dense results are used only when the top cosine reaches `MIN_DENSE_SCORE` (0.64), so nonsense still abstains without an LLM call; a question with no searchable words left ("how?") returns nothing at once.
 4. No live reranker (D15): no cross-encoder fits Render free at usable latency. The ablation measures reranking offline.
 5. Generator receives numbered chunks, must cite as `[n]`, and must abstain when context does not support an answer.
 6. Response streams over SSE with a final message listing citations (source file, heading anchor, snippet).
@@ -82,7 +82,7 @@ Scoring rule for the ablation (P1d): a span-based chunk is a hit when its span o
 
 - Corpus vectors are built offline (`python -m rag.build_vectors`: 714 s and a 1252 MB peak for 1193 chunks locally) and committed with `meta.json` (model, fastembed version, count, chunk digest). The server loads them only if every field matches the served chunks.
 - The Docker build downloads the model into the image; the runtime sets `HF_HUB_OFFLINE=1` and `OMP_NUM_THREADS=1`.
-- The model loads in a background thread. Until it is ready, if it fails, if its embedding of chunk 0 differs from the committed row (cosine below 0.99, a guard against a changed model download), or if a query embedding fails, BM25 answers alone. `/health` reports `"retrieval": "hybrid"`, or `"bm25"` with `dense` (`loading` or `off`) and a reason. `RETRIEVAL=bm25` turns dense off.
+- The model loads in a background thread. Until it is ready, if it fails, if its embedding of chunk 0 differs from the committed row (cosine below 0.99, a guard against a changed model download), or if a query embedding fails, BM25 answers alone. `/health` reports `"retrieval": "hybrid"`, or `"bm25"` with `dense` (`loading` or `off`) and a reason. Query-time embedding failures are counted in `/health` as `query_embed_failures`. A damaged or mismatched `data/dense` turns dense off; it never stops the server. `RETRIEVAL=bm25` turns dense off.
 
 ## Data and index
 

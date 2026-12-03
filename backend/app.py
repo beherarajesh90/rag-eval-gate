@@ -125,12 +125,12 @@ def build_app() -> FastAPI:
 def _hybrid(settings: Settings, bm25):
     """BM25 plus dense; the model loads in the background and BM25 serves meanwhile."""
     import rag.embed
-    from rag.dense import DenseIndex, DenseUnavailable
+    from rag.dense import DenseIndex
     from rag.hybrid import HybridRetriever
 
     try:
         dense = DenseIndex.load(Path(settings.dense_dir), bm25.chunks)
-    except DenseUnavailable as e:
+    except Exception as e:  # DenseUnavailable, or anything unforeseen: BM25 still serves
         log.warning("dense retrieval off: %s", e)
         dense = None
     retriever = HybridRetriever(

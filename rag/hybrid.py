@@ -15,7 +15,8 @@ from typing import Any
 
 import numpy as np
 
-from rag.bm25 import BM25Index, index_text
+from rag.bm25 import BM25Index, index_text, tokenize_query
+from rag.config import MIN_DENSE_SCORE
 from rag.dense import DenseIndex
 from rag.fusion import rrf
 from rag.types import Hit
@@ -35,7 +36,7 @@ class HybridRetriever:
         *,
         candidates: int = 20,
         rrf_k: int = 60,
-        min_dense_score: float = 0.5,
+        min_dense_score: float = MIN_DENSE_SCORE,
     ) -> None:
         self._bm25 = bm25
         self._dense = dense
@@ -46,7 +47,7 @@ class HybridRetriever:
         self._embedder: Any = None
         self._state = "loading" if dense is not None else "off"
         self._reason = "embedding model loading" if dense is not None else "dense vectors unavailable"
-        self._query_error_logged = False
+        self._query_failures = 0
 
     def start(self) -> None:
         if self._dense is None:
@@ -75,20 +76,23 @@ class HybridRetriever:
 
     def status(self) -> dict[str, str]:
         if self._state == "ready":
+            if self._query_failures:
+                return {"retrieval": "hybrid", "query_embed_failures": str(self._query_failures)}
             return {"retrieval": "hybrid"}
         return {"retrieval": "bm25", "dense": self._state, "reason": self._reason}
 
     def search(self, query: str, k: int, project: str | None = None) -> list[Hit]:
         lexical = self._bm25.search(query, max(k, self._candidates), project)
+        if not lexical and not tokenize_query(query):
+            return []  # nothing searchable ("how?", "q"): dense alone would match noise
         embedder = self._embedder
         if embedder is None or self._dense is None:
             return lexical[:k]
         try:
             vector = embedder.embed_query(query)
         except Exception as e:
-            if not self._query_error_logged:
-                self._query_error_logged = True
-                log.warning("query embedding failed, answering with BM25: %s", e)
+            self._query_failures += 1
+            log.warning("query embedding failed (%d so far), answering with BM25: %s", self._query_failures, e)
             return lexical[:k]
         semantic = self._dense.search(vector, max(k, self._candidates), project)
         if not lexical and (not semantic or semantic[0].score < self._min_dense_score):

@@ -63,3 +63,15 @@ def test_load_rejects_mismatched_artifact(tmp_path, field):
         meta_path.write_text(json.dumps(meta))
     with pytest.raises(DenseUnavailable, match="missing" if field == "missing" else field):
         DenseIndex.load(tmp_path, chunks)
+
+
+def test_damaged_artifacts_raise_dense_unavailable(tmp_path):
+    chunks = [Chunk(f"c{i}", "p", "s.md", ("H",), "a", "u", f"t{i}") for i in range(2)]
+    write_vectors(tmp_path, np.eye(2, DIM, dtype=np.float32), chunks, MODEL_NAME, "0.9.1")
+    (tmp_path / "vectors.npy").write_bytes(b"")
+    with pytest.raises(DenseUnavailable):
+        DenseIndex.load(tmp_path, chunks)
+    write_vectors(tmp_path, np.eye(2, DIM, dtype=np.float32), chunks, MODEL_NAME, "0.9.1")
+    (tmp_path / "meta.json").write_text(json.dumps([]), encoding="utf-8")
+    with pytest.raises(DenseUnavailable):
+        DenseIndex.load(tmp_path, chunks)

@@ -12,6 +12,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 
+# When BM25 finds nothing, dense results count only if the top cosine reaches this (see Settings).
+MIN_DENSE_SCORE = 0.64
+
 @dataclass(frozen=True)
 class Settings:
     groq_api_key: str = field(default="", repr=False)  # never shown in logs or tracebacks
@@ -34,7 +37,7 @@ class Settings:
     # When BM25 finds nothing, dense results are used only if the top cosine reaches this.
     # Spot check 2026-12-03 (bge-small, with the query instruction): nonsense tops out at
     # 0.617, real questions start at 0.663. Anecdotal; P1d measures it on the golden set.
-    min_dense_score: float = 0.64
+    min_dense_score: float = MIN_DENSE_SCORE
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
