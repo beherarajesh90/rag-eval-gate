@@ -32,7 +32,9 @@ class Settings:
     dense_dir: str = "data/dense"
     model_cache_dir: str = "models"
     # When BM25 finds nothing, dense results are used only if the top cosine reaches this.
-    min_dense_score: float = 0.5
+    # Spot check 2026-12-03 (bge-small, with the query instruction): nonsense tops out at
+    # 0.617, real questions start at 0.663. Anecdotal; P1d measures it on the golden set.
+    min_dense_score: float = 0.64
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:

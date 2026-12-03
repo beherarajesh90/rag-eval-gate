@@ -48,3 +48,37 @@ def test_obvious_question_retrieves_a_relevant_page_in_top_4(
 ):
     sources = [h.chunk.source for h in index.search(question, k=4)]
     assert relevant_sources & set(sources), sources
+
+
+@pytest.fixture(scope="module")
+def hybrid():
+    import time
+
+    from rag.dense import DenseIndex
+    from rag.embed import Embedder
+    from rag.hybrid import HybridRetriever
+    from rag.config import Settings
+
+    bm25 = BM25Index.build(read_chunks(CHUNKS))
+    dense = DenseIndex.load(CHUNKS.parent / "dense", bm25.chunks)
+    retriever = HybridRetriever(bm25, dense, Embedder, min_dense_score=Settings().min_dense_score)
+    retriever.start()
+    deadline = time.time() + 60
+    while retriever.status()["retrieval"] != "hybrid":
+        assert retriever.status().get("dense") != "off", retriever.status()
+        assert time.time() < deadline
+        time.sleep(0.05)
+    return retriever
+
+
+@pytest.mark.model
+@pytest.mark.parametrize(("question", "relevant_sources"), CASES)
+def test_hybrid_keeps_obvious_questions_in_top_4(hybrid, question: str, relevant_sources: set[str]):
+    sources = [h.chunk.source for h in hybrid.search(question, k=4)]
+    assert relevant_sources & set(sources), sources
+
+
+@pytest.mark.model
+@pytest.mark.parametrize("question", ["asdf qwer zxcv", "the weather in Paris tomorrow"])
+def test_hybrid_returns_nothing_for_nonsense(hybrid, question: str):
+    assert hybrid.search(question, k=4) == []
