@@ -153,6 +153,11 @@ def _pack(units: list[str], budget: int, sep: str) -> list[str]:
     return parts
 
 
+# Each chunk repeats its heading; a capped prefix keeps a pathological heading from
+# shrinking the body budget to nothing (FastAPI's longest heading is 89 characters).
+MAX_HEADER_CHARS = 200
+
+
 def chunk_document(doc: Document, max_tokens: int = 500) -> list[Chunk]:
     """Pack each section body into parts of at most `max_tokens` approx tokens, each
     prefixed with its heading. Works for any loader's `Document`.
@@ -165,7 +170,7 @@ def chunk_document(doc: Document, max_tokens: int = 500) -> list[Chunk]:
         blocks = _blocks(doc.text[section.body_start : section.end].splitlines())
         if not blocks:
             continue
-        header = section.heading_path[-1] if section.heading_path else ""
+        header = section.heading_path[-1][:MAX_HEADER_CHARS] if section.heading_path else ""
         budget = max(1, max_tokens - approx_tokens(f"{header}\n\n") if header else max_tokens)
         url = f"{doc.url}#{section.anchor}" if section.anchor else doc.url
         for n, part in enumerate(_pack(blocks, budget, "\n\n")):

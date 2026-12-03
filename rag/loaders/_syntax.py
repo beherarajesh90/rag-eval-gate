@@ -13,6 +13,27 @@ def slugify(heading: str) -> str:
     return re.sub(r"[-\s]+", "-", value)
 
 
+class AnchorRegistry:
+    """Unique anchors per document: repeats get `_1`, `_2` (Python-Markdown style), an
+    explicit id that collides with an earlier anchor is suffixed too, and an empty slug
+    becomes `section`."""
+
+    def __init__(self) -> None:
+        self._used: set[str] = {""}
+        self._counts: dict[str, int] = {}
+
+    def make(self, base: str) -> str:
+        base = base or "section"
+        n = self._counts.get(base, 0)
+        anchor = base if n == 0 else f"{base}_{n}"
+        while anchor in self._used:
+            n += 1
+            anchor = f"{base}_{n}"
+        self._counts[base] = n + 1
+        self._used.add(anchor)
+        return anchor
+
+
 class FenceTracker:
     """Tracks fenced code blocks line by line, CommonMark style.
 

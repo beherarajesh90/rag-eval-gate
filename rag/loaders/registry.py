@@ -38,9 +38,9 @@ def load_bytes(data: bytes, filename: str, *, project: str = "upload", url: str 
     from rag.loaders.markdown import load_markdown
 
     try:
-        text, replaced = data.decode("utf-8"), False
+        text, replaced = data.decode("utf-8-sig"), False
     except UnicodeDecodeError:
-        text, replaced = data.decode("utf-8", errors="replace"), True
+        text, replaced = data.decode("utf-8-sig", errors="replace"), True
     doc = load_markdown(text, project=project, source=filename, url=url, strip_front_matter=True)
     if replaced:
         doc = replace(doc, report=replace(doc.report, warnings=(*doc.report.warnings, "invalid UTF-8 replaced")))

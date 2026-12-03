@@ -6,11 +6,15 @@ import re
 from pathlib import Path, PurePosixPath
 
 from rag.document import Document, LoadReport, Section
-from rag.loaders._syntax import FenceTracker, slugify
+from rag.loaders._syntax import AnchorRegistry, FenceTracker, slugify
 
-_HEADING = re.compile(r"^(#{1,3})\s+(.*?)\s*$")
+# Both patterns avoid adjacent optional-whitespace groups, which backtrack
+# quadratically on long runs of spaces; trailing whitespace is stripped in Python.
+_HEADING = re.compile(r"^(#{1,3})\s+(.*)$")
 # Heading ids: `{ #id }` (FastAPI) or `{#id}` (attr_list); any id characters except whitespace and `}`.
-_EXPLICIT_ID = re.compile(r"\s*\{\s*#([^\s}]+)\s*\}\s*$")
+_EXPLICIT_ID = re.compile(r"\{\s*#([^\s}]+)\s*\}$")
+# Front matter lines: blank, `key:`, list items, indented continuations. A `# heading` is not YAML.
+_YAML_LINE = re.compile(r"^(\s*|[A-Za-z0-9_\"'][\w \"'.-]*:(\s.*)?|\s*-(\s.*)?|\s+\S.*)$")
 
 
 def load_markdown(
@@ -34,6 +38,8 @@ def load_markdown(
         close = next((i for i in range(1, len(lines_fm)) if lines_fm[i] == "---"), None)
         if close is None:
             warnings.append("front matter not closed; kept as text")
+        elif not all(_YAML_LINE.match(line) for line in lines_fm[1:close]):
+            pass  # a markdown rule (---) followed by content, not front matter
         else:
             text = "\n".join(lines_fm[close + 1 :]).lstrip("\n")
             dropped.append("front-matter")
@@ -42,7 +48,7 @@ def load_markdown(
     # (heading_path, anchor, level, start_offset, heading_line_length or None)
     marks: list[tuple[tuple[str, ...], str, int, int, int | None]] = [((), "", 0, 0, None)]
     stack: list[tuple[int, str]] = []
-    seen: dict[str, int] = {}
+    anchors = AnchorRegistry()
     fences = FenceTracker()
     offset = 0
     title = ""
@@ -52,17 +58,16 @@ def load_markdown(
         m = None if fences.feed(line) else _HEADING.match(line)
         if m:
             level = len(m.group(1))
-            raw_title = m.group(2)
+            raw_title = m.group(2).rstrip()
             id_match = _EXPLICIT_ID.search(raw_title)
-            heading = _EXPLICIT_ID.sub("", raw_title).strip()
-            base = id_match.group(1) if id_match else slugify(heading)
-            dup = seen.get(base, 0)
-            seen[base] = dup + 1
-            anchor = base if dup == 0 else f"{base}_{dup}"
+            heading = (raw_title[: id_match.start()] if id_match else raw_title).strip()
+            anchor = anchors.make(id_match.group(1) if id_match else slugify(heading))
             while stack and stack[-1][0] >= level:
                 stack.pop()
             stack.append((level, heading))
-            line = _EXPLICIT_ID.sub("", line).rstrip() if id_match else line
+            if id_match:
+                stripped = line.rstrip()
+                line = stripped[: _EXPLICIT_ID.search(stripped).start()].rstrip()
             marks.append((tuple(t for _, t in stack), anchor, level, offset, len(line)))
             title = title or heading
         out.append(line)
