@@ -44,6 +44,7 @@ FUSION_COST = {"dense-only": (0,), "fused": (1,)}
 RERANK_COST = {"none": (0,), "colbert": (1,), "cross-encoder": (2,)}
 RERANK_BY_NAME = {r.name: r for r in RERANKERS}
 WARMUP, PASSES = 5, 3
+CORPUS_THREADS = 4  # all cores plus big batches ran the laptop out of memory
 DENSE_BY_NAME = {c.name: c for c in DENSE}
 SPARSE_BY_NAME = {c.name: c for c in SPARSE}
 
@@ -134,7 +135,7 @@ def run_dense(cands: list[DenseCandidate], chunks: list[Chunk], items: list[Gold
     queries: dict[str, dict[str, np.ndarray]] = {}
     for c in cands:
         try:
-            emb = factory(c, None)
+            emb = factory(c, CORPUS_THREADS)
             meta = describe(c, emb)
             docs = embed_cached(c, emb, texts, "doc", cache)
             check_parity(c, emb, texts[0], docs[0])
@@ -159,7 +160,7 @@ def run_dense(cands: list[DenseCandidate], chunks: list[Chunk], items: list[Gold
             "unanswerable": _spread([tops[i.id][0].score for i in items if i.status == "accepted" and i.category == "unanswerable" and tops[i.id]]),
         }
         try:
-            timed = factory(c, 1) if c.runtime == "fastembed" else factory(c, None)
+            timed = factory(c, 1) if c.runtime == "fastembed" else factory(c, CORPUS_THREADS)
             row["latency_ms"] = _latency(lambda q, e=timed, n=name: store.dense(n, e.embed_query(q), DEPTH), questions, _runtime_label(c))
             _unload(timed)
         except Exception as e:
@@ -183,7 +184,7 @@ def run_sparse(cands: list[SparseCandidate], chunks: list[Chunk], items: list[Go
             rows[c.name] = {"status": "ok", "meta": {"runtime": "bm25s", "model_id": "bm25s"}}
             continue
         try:
-            emb = factory(c, None)
+            emb = factory(c, CORPUS_THREADS)
             vectors[c.name] = (emb.embed_documents(texts), c.idf)
             queries[c.name] = {q: emb.embed_query(q) for q in questions}
             rows[c.name] = {"status": "ok", "meta": {"runtime": "fastembed", "model_id": c.model_id, "idf": str(c.idf)}}
@@ -227,7 +228,7 @@ class _Pipeline:
         dense: dict[str, np.ndarray] = {}
         self.qd: dict[str, dict[str, np.ndarray]] = {}
         for cand in dense_cands:
-            emb = factory(cand, None)
+            emb = factory(cand, CORPUS_THREADS)
             docs = embed_cached(cand, emb, texts, "doc", cache)
             check_parity(cand, emb, texts[0], docs[0])
             dense[cand.name] = docs
@@ -235,14 +236,14 @@ class _Pipeline:
         sparse: dict[str, tuple[list, bool]] = {}
         self.qs: dict[str, Any] = {}
         if S.model_id != "bm25s":
-            se = factory(S, None)
+            se = factory(S, CORPUS_THREADS)
             sparse[S.name] = (se.embed_documents(texts), S.idf)
             self.qs = {q: se.embed_query(q) for q in questions}
         colbert: dict[str, list] = {}
         self.qc: dict[str, np.ndarray] = {}
         self.models: dict[str, Any] = {}
         for rr in rerankers:
-            m = factory(rr, None)
+            m = factory(rr, CORPUS_THREADS)
             self.models[rr.name] = m
             if rr.kind == "colbert":
                 colbert[rr.name] = m.embed_documents(texts)
@@ -281,7 +282,7 @@ class _Pipeline:
     def _one_thread(self, cand: Any) -> Any:
         if cand.name not in self._live:
             local = getattr(cand, "runtime", "fastembed") == "fastembed"
-            self._live[cand.name] = self._factory(cand, 1 if local else None)
+            self._live[cand.name] = self._factory(cand, 1 if local else CORPUS_THREADS)
         return self._live[cand.name]
 
     def live(self, fusion: str, rerank: str, q: str) -> list[Hit]:

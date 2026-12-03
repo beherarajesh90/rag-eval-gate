@@ -264,3 +264,14 @@ def test_confirm_refuses_dev(setup, tmp_path):
     with pytest.raises(SystemExit) as info:
         setup("--confirm", str(tmp_path / "dev.json"))
     assert info.value.code == 2
+
+
+def test_corpus_embedding_uses_at_most_four_threads(setup):
+    seen = []
+
+    def recording(candidate, threads):
+        seen.append(threads)
+        return fake_factory(candidate, threads)
+
+    setup("--stages", "dense", "--dense", "bge-small", factory=recording)
+    assert seen and None not in seen and max(seen) <= 4

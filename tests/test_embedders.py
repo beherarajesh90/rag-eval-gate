@@ -13,7 +13,7 @@ class FakeDenseModel:
     def __init__(self):
         self.calls = []
 
-    def embed(self, texts):
+    def embed(self, texts, **kw):
         texts = list(texts)
         self.calls.append(texts)
         return iter([np.array([3.0, 4.0]) * (i + 1) for i in range(len(texts))])
@@ -43,7 +43,7 @@ class FakeSparseModel:
     def __init__(self):
         self.calls = []
 
-    def embed(self, texts):
+    def embed(self, texts, **kw):
         self.calls.append(("embed", list(texts)))
         return iter([Sparse([1, 5], [0.5, 2.0]) for _ in texts])
 
@@ -159,7 +159,7 @@ def test_colbert_adapter_returns_float32_matrices():
     from evals.embedders import FastembedColbert
 
     class Fake:
-        def embed(self, texts):
+        def embed(self, texts, **kw):
             return iter([np.ones((len(t), 3)) for t in texts])
 
         def query_embed(self, texts):
@@ -190,3 +190,15 @@ def test_ollama_unload_frees_the_gpu():
 
     _ollama(handler).unload()
     assert sent == [{"model": "m", "input": [], "keep_alive": 0}]
+
+
+def test_fastembed_embeds_in_small_batches():
+    seen = []
+
+    class Fake:
+        def embed(self, texts, batch_size=256, **kw):
+            seen.append(batch_size)
+            return iter([np.ones(2) for _ in texts])
+
+    FastembedDense("m", model=Fake()).embed_documents(["a"])
+    assert seen == [16]

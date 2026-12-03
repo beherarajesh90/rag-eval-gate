@@ -16,6 +16,7 @@ from typing import Any
 import numpy as np
 
 HTTP_BATCH = 32
+LOCAL_BATCH = 16  # fastembed defaults to 256 texts per batch; a 0.6B model then exhausts RAM
 RETRIES = 5
 
 
@@ -38,10 +39,10 @@ class FastembedDense:
         self._model, self._q, self._d = model, query_prefix, doc_prefix
 
     def embed_documents(self, texts: list[str]) -> np.ndarray:
-        return _normalize(np.array(list(self._model.embed([self._d + t for t in texts]))))
+        return _normalize(np.array(list(self._model.embed([self._d + t for t in texts], batch_size=LOCAL_BATCH))))
 
     def embed_query(self, text: str) -> np.ndarray:
-        return _normalize(np.array(list(self._model.embed([self._q + text]))))[0]
+        return _normalize(np.array(list(self._model.embed([self._q + text], batch_size=LOCAL_BATCH))))[0]
 
 
 class FastembedSparse:
@@ -59,7 +60,7 @@ class FastembedSparse:
         return models.SparseVector(indices=[int(i) for i in e.indices], values=[float(v) for v in e.values])
 
     def embed_documents(self, texts: list[str]) -> list[Any]:
-        return [self._vector(e) for e in self._model.embed(list(texts))]
+        return [self._vector(e) for e in self._model.embed(list(texts), batch_size=LOCAL_BATCH)]
 
     def embed_query(self, text: str) -> Any:
         (e,) = list(self._model.query_embed([text]))
@@ -182,7 +183,7 @@ class FastembedColbert:
         self._model = model
 
     def embed_documents(self, texts: list[str]) -> list[np.ndarray]:
-        return [np.asarray(e, dtype=np.float32) for e in self._model.embed(list(texts))]
+        return [np.asarray(e, dtype=np.float32) for e in self._model.embed(list(texts), batch_size=LOCAL_BATCH)]
 
     def embed_query(self, text: str) -> np.ndarray:
         (e,) = list(self._model.query_embed([text]))
