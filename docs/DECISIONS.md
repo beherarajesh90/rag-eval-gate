@@ -70,6 +70,10 @@ Decided 2026-12-02. The owner asked Claude to produce the labels (golden questio
 - The write-up states plainly how labels were produced. Hiding this would damage credibility; stating it with the correction rate and blind-subset agreement is a strength.
 - Hard cases (about 30) are written or rewritten by the owner, not drafted by an LLM.
 
+### D18. Golden v0 retrieval labels are reviewed by a model, not the owner
+Decided 2026-12-03 by the owner, amending D12 for golden v0 retrieval labels only. Claude drafts the items in session; a fresh-context Claude opus agent reviews every item against the gold sections and pooled BM25 plus dense candidates; items record `label_origin` `llm_reviewed` or `llm_corrected` and `reviewed_by`. Cost accepted: drafter and reviewer share a model family, so shared blind spots survive, and the results are labelled "no human review" wherever they are published. D12 still governs the P2 judge labels. A human spot check of a random subset can be added later through `evals/review.py` to report human agreement.
+
+
 ## Open questions
 
 1. ~~Repo location and name.~~ Resolved: D11. Repo folder name `rag-eval-gate`; confirm the GitHub repo name when creating the remote.
