@@ -39,7 +39,7 @@ def test_add_pooled_section(tmp_path):
     items, _, out = run(tmp_path, ["+2", "q"], pool=lambda q: [CHUNKS[0], CHUNKS[1], CHUNKS[2]])
     assert items[0].gold == (GoldRef(T + "cors.md", "use-corsmiddleware"), GoldRef(T + "path-params.md", "path-parameters"))
     assert (items[0].status, items[0].label_origin) == ("accepted", "human_corrected")
-    pool_part = out.split("Pool:", 1)[1]
+    pool_part = out.split("Pool:", 1)[1].split("--- q2", 1)[0]
     assert "1. " + T + "cors.md#steps" in pool_part
     assert "#use-corsmiddleware" not in pool_part  # already gold, not listed
 
