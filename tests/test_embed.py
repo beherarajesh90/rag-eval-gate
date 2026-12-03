@@ -66,3 +66,13 @@ def test_real_model_similarity_ranks_paraphrase_first():
     )
     sims = docs @ q
     assert sims[0] > sims[1]
+
+
+def test_threads_argument_reaches_the_model(monkeypatch):
+    import fastembed
+
+    calls = []
+    monkeypatch.setattr(fastembed, "TextEmbedding", lambda name, **kw: calls.append(kw) or FakeModel())
+    Embedder(threads=None)
+    Embedder()
+    assert [c["threads"] for c in calls] == [None, 1]

@@ -12,6 +12,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from rag.chunk import chunk_document
+from rag.document import Document
 from rag.fetch_docs import DEFAULT_EXCLUDES, ENGLISH_DOCS, select_markdown_files
 from rag.loaders.markdown import load_markdown
 from rag.types import Chunk
@@ -33,19 +34,24 @@ def page_url_for(source: str) -> str:
     return DOCS_SITE + path
 
 
-def build_chunks(repo_root: Path, project: str, exclude: tuple[str, ...] = DEFAULT_EXCLUDES) -> list[Chunk]:
-    chunks: list[Chunk] = []
+def load_documents(repo_root: Path, project: str, exclude: tuple[str, ...] = DEFAULT_EXCLUDES) -> list[Document]:
+    docs: list[Document] = []
     for md in select_markdown_files(repo_root, exclude):
         source = md.relative_to(repo_root).as_posix()
-        doc = load_markdown(
-            md.read_text(encoding="utf-8"),
-            project=project,
-            source=source,
-            url=page_url_for(source),
-            repo_root=repo_root,
+        docs.append(
+            load_markdown(
+                md.read_text(encoding="utf-8"),
+                project=project,
+                source=source,
+                url=page_url_for(source),
+                repo_root=repo_root,
+            )
         )
-        chunks.extend(chunk_document(doc))
-    return chunks
+    return docs
+
+
+def build_chunks(repo_root: Path, project: str, exclude: tuple[str, ...] = DEFAULT_EXCLUDES) -> list[Chunk]:
+    return [c for doc in load_documents(repo_root, project, exclude) for c in chunk_document(doc)]
 
 
 def chunk_digest(chunks: Iterable[Chunk]) -> str:

@@ -14,7 +14,6 @@ import argparse
 import hashlib
 import json
 import sys
-import time
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
@@ -117,12 +116,9 @@ def served_systems(settings, names: Iterable[str]) -> dict[str, Any]:
             systems["dense"] = DenseRetriever(dense, embedder)
         if "hybrid" in names:
             hybrid = HybridRetriever(bm25, dense, lambda: embedder, min_dense_score=settings.min_dense_score)
-            hybrid.start()
-            deadline = time.time() + 120
-            while hybrid.status()["retrieval"] != "hybrid":
-                if hybrid.status().get("dense") == "off" or time.time() > deadline:
-                    raise RuntimeError(f"hybrid retrieval did not start: {hybrid.status()}")
-                time.sleep(0.05)
+            hybrid.load()
+            if hybrid.status()["retrieval"] != "hybrid":
+                raise RuntimeError(f"hybrid retrieval did not start: {hybrid.status()}")
             systems["hybrid"] = hybrid
     unknown = set(names) - set(systems)
     if unknown:

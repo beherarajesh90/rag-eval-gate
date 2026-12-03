@@ -27,11 +27,12 @@ def _normalize(rows: np.ndarray) -> np.ndarray:
 
 
 class Embedder:
-    def __init__(self, model: Any | None = None, *, cache_dir: str | None = None) -> None:
+    def __init__(self, model: Any | None = None, *, cache_dir: str | None = None, threads: int | None = 1) -> None:
+        """`threads=None` lets ONNX use every core (offline runs); serving keeps one (D15)."""
         if model is None:
-            from fastembed import TextEmbedding
+            import fastembed
 
-            model = TextEmbedding(MODEL_NAME, cache_dir=cache_dir, threads=1)
+            model = fastembed.TextEmbedding(MODEL_NAME, cache_dir=cache_dir, threads=threads)
         self._model = model
 
     def embed_documents(self, texts: list[str]) -> np.ndarray:

@@ -52,9 +52,10 @@ class HybridRetriever:
     def start(self) -> None:
         if self._dense is None:
             return
-        threading.Thread(target=self._load, name="embedder-load", daemon=True).start()
+        threading.Thread(target=self.load, name="embedder-load", daemon=True).start()
 
-    def _load(self) -> None:
+    def load(self) -> None:
+        """Load the embedder now, in this thread (offline evaluation); `start` runs it in the background."""
         assert self._dense is not None
         try:
             embedder = self._load_embedder()
