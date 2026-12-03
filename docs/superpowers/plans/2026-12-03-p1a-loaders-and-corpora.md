@@ -18,7 +18,7 @@
 - Plain Python pipeline (D2): no LangChain or LlamaIndex loaders or splitters.
 - FastAPI chunks must stay byte-identical: 1193 chunks, digest `837d7f3ac48f95e356805b89a161492c0c0f8261056eb600c4ee87c7f6f316ad` (definition in Task 1). Live citation links depend on these ids, anchors and URLs.
 - Pinned sources:
-  - FastAPI `7249dc22a18a6292dc784876fd2d9853cead2cf7`, docs `docs/en/docs`, excludes `release-notes.md` and `reference/`, site `https://fastapi.tiangolo.com/`, includes resolved against `docs/en`.
+  - FastAPI `7249dc22a18a6292dc784876fd2d9853cead2cf7`, docs `docs/en/docs`, excludes `release-notes.md` and `reference/`, site `https://fastapi.tiangolo.com/`, code includes resolved (paths relative to `docs/en`).
   - Pydantic tag `v2.14.4` = commit `1642a816171707dd8c58da6fff8061a59348402c`, docs `docs`, exclude `api/`, site `https://pydantic.dev/docs/validation/latest/`.
   - Starlette tag `1.10.0` = commit `8aa828ceaff764a2e57932fb42fdf105a47c4c83`, docs `docs`, no excludes, site `https://starlette.dev/`.
 - Sparse checkouts list directories only (cone mode rejects files); Pydantic's full checkout fails on Windows with "Filename too long", so fetch `docs` only.
@@ -44,8 +44,13 @@
 **Interfaces:**
 - Produces: `chunk_digest(chunks: Iterable[Chunk]) -> str` (in the test module): sha256 over one line per chunk, `json.dumps([id, project, source, list(heading_path), anchor, url, text], ensure_ascii=False) + "\n"`, UTF-8 encoded.
 
-- [ ] **Step 1: Write the guard test.** `test_fastapi_rebuild_matches_p0_digest`: skip when `data/raw/fastapi/docs/en/docs` is missing; otherwise rebuild FastAPI chunks with the current builder and assert `len == 1193` and digest equals the constant above. This is a characterization test: it passes now and must keep passing after every later task.
-- [ ] **Step 2: Prove it can fail.** Temporarily change `max_tokens` default in `rag/chunk.py` to 499, run `pytest tests/test_fastapi_snapshot.py -v`. Expected: FAIL on the digest. Revert.
+- [ ] **Step 1: Write the guard tests.**
+  - `test_fastapi_rebuild_matches_p0_digest`: skip when `data/raw/fastapi/docs/en/docs` is missing; otherwise rebuild FastAPI chunks with the current builder and assert `len == 1193` and the digest equals the constant above.
+  - `test_committed_fastapi_chunks_match_p0_digest`: needs no raw files, so it runs in CI and on fresh clones. Read `data/chunks.jsonl`, keep `project == "fastapi"`, and assert the same count and digest. It catches a corpus regenerated with a changed builder.
+  - Both are characterization tests: they pass now and must keep passing after every later task.
+- [ ] **Step 2: Prove they can fail.**
+  - Temporarily change the `max_tokens` default in `rag/chunk.py` to 499 and run `pytest tests/test_fastapi_snapshot.py -v`. Expected: the rebuild test FAILS on the digest. Revert.
+  - Temporarily edit one character of a FastAPI chunk in `data/chunks.jsonl`. Expected: the committed-file test FAILS. Revert with `git checkout data/chunks.jsonl`.
 - [ ] **Step 3: Run.** `pytest tests/test_fastapi_snapshot.py -v`. Expected: PASS.
 - [ ] **Step 4: Commit** `test: guard FastAPI chunks with a P0 digest`.
 
@@ -61,7 +66,7 @@
   - `Section(heading_path: tuple[str, ...], anchor: str, level: int, start: int, end: int, page: int | None = None)`. `level` 0 for the preamble before the first heading. `Document.text[start:end]` is the section including its heading line.
   - `LoadReport(loader: str, dropped: tuple[str, ...] = (), warnings: tuple[str, ...] = ())`
   - `Document(project: str, source: str, url: str, title: str, text: str, sections: tuple[Section, ...], report: LoadReport)`. Sections are ordered, non-overlapping, and together cover `text`.
-- Produces in `rag/loaders/markdown.py`: `load_markdown(raw: str, *, project: str, source: str, page_url: str, include_root: Path | None = None, placeholders: bool = False) -> Document`. Normalizes newlines to `\n`; resolves code includes when `include_root` is set (existing `resolve_code_includes`, which takes the repo root); replaces placeholders when `placeholders` is set (Task 3); strips heading ids from heading lines; splits at `#`, `##`, `###` outside fences; anchors as today (explicit id, else `slugify`, repeats get `_1`, `_2`). `title` is the first heading's text, else the source file stem.
+- Produces in `rag/loaders/markdown.py`: `load_markdown(raw: str, *, project: str, source: str, page_url: str, repo_root: Path | None = None, placeholders: bool = False) -> Document`. Normalizes newlines to `\n`; resolves code includes when `repo_root` is set, by calling the existing `resolve_code_includes(text, repo_root)` (it adds `docs/en` itself); replaces placeholders when `placeholders` is set (Task 3); strips heading ids from heading lines; splits at `#`, `##`, `###` outside fences; anchors as today (explicit id, else `slugify`, repeats get `_1`, `_2`). `title` is the first heading's text, else the source file stem.
 
 - [ ] **Step 1: Write failing tests:**
   - `test_sections_cover_text_and_spans_start_at_heading_lines`: for `"intro\n# A\nx\n## B\ny\n"`, sections are `[(), ("A",), ("A", "B")]`, levels `[0, 1, 2]`, `text[s.start:s.end]` for B starts with `"## B"`, spans are contiguous from 0 to `len(text)`.
@@ -114,13 +119,13 @@
 
 **Files:**
 - Create: `rag/sources.py`
-- Modify: `rag/fetch_docs.py`, `rag/build_chunks.py`
+- Modify: `rag/fetch_docs.py`, `rag/build_chunks.py`, `tests/test_fastapi_snapshot.py` (call the new `build_chunks` signature)
 - Test: `tests/test_sources.py`, `tests/test_fetch_docs.py`, `tests/test_build_chunks.py`
 
 **Interfaces:**
 - Produces in `rag/sources.py`:
-  - `SourceSpec(project: str, repo_url: str, commit: str, sparse_dirs: tuple[str, ...], docs_dir: str, exclude: tuple[str, ...], site_url: str, include_root: str | None = None, placeholders: bool = False)`
-  - `SOURCES: dict[str, SourceSpec]` with `fastapi`, `pydantic`, `starlette` (values from Global Constraints; FastAPI `sparse_dirs=("docs/en", "docs_src")`, `include_root="docs/en"`; Pydantic `sparse_dirs=("docs",)`, `placeholders=True`; Starlette `sparse_dirs=("docs",)`).
+  - `SourceSpec(project: str, repo_url: str, commit: str, sparse_dirs: tuple[str, ...], docs_dir: str, exclude: tuple[str, ...], site_url: str, resolve_includes: bool = False, placeholders: bool = False)`. When `resolve_includes` is set, `build_chunks` passes the checkout root as `repo_root` to `load_markdown`.
+  - `SOURCES: dict[str, SourceSpec]` with `fastapi`, `pydantic`, `starlette` (values from Global Constraints; FastAPI `sparse_dirs=("docs/en", "docs_src")`, `resolve_includes=True`; Pydantic `sparse_dirs=("docs",)`, `placeholders=True`; Starlette `sparse_dirs=("docs",)`).
   - `page_url(spec: SourceSpec, source: str) -> str`: strips `docs_dir + "/"`; `index.md` maps to the site root, `x/index.md` to `x/`, `x.md` to `x/`. Same rule as today's `page_url_for`.
 - Produces in `rag/fetch_docs.py`: `fetch_source(spec: SourceSpec, dest: Path) -> Path` (sparse, blobless, detached at `spec.commit`) and `select_markdown_files(repo_root: Path, spec: SourceSpec) -> list[Path]`. CLI: `python -m rag.fetch_docs [project ...]`, default all, into `data/raw/<project>`.
 - Produces in `rag/build_chunks.py`: `build_chunks(raw_root: Path, specs: Iterable[SourceSpec]) -> list[Chunk]` reading `raw_root/<project>`; CLI writes all projects to `data/chunks.jsonl`, FastAPI first, then Pydantic, then Starlette.
@@ -154,7 +159,14 @@
 - [ ] **Step 4: Verify the corpus.**
   - `pytest -q`. Expected: all pass, FastAPI digest unchanged.
   - Print chunk counts per project and the size of `data/chunks.jsonl`; record them in the commit message. Expected: FastAPI 1193; Pydantic and Starlette non-zero; no chunk with empty text.
-  - URL spot check: request 10 random Pydantic and 10 random Starlette chunk URLs (page part only, `curl -sL -o /dev/null -w "%{http_code}"`). Expected: all 200. For 5 of each, confirm the anchor id appears in the page HTML. Any miss is a ruling: fix the URL rule or record the gap in `docs/DECISIONS.md`.
+  - URL spot check: request 10 random Pydantic and 10 random Starlette chunk URLs (page part only, `curl -sL -o /dev/null -w "%{http_code}"`). Expected: all 200.
+  - Anchor check, targeted: confirm the chunk anchor appears as an `id="..."` in the page HTML for these cases:
+    - (a) five explicit-id headings from Pydantic `errors/usage_errors.md`;
+    - (b) Pydantic headings with backticks or underscores (`` `RootModel` and custom root types ``, ``Defining a custom `__init__()` ``);
+    - (c) any heading repeated within one page in either project;
+    - (d) five random Starlette headings.
+
+    Pydantic's site is now built with Astro (Starlight), not mkdocs. Its slug rule (github-slugger) differs from Python-Markdown on runs of spaces or punctuation and on repeat suffixes (`-1` versus `_1`). Already checked on 2026-12-03 while writing this plan: explicit ids, backticks and underscores match. If any case differs, add a per-`SourceSpec` slug rule (`slug_style: "python-markdown" | "github"`) with a test, rather than patching anchors by hand.
 - [ ] **Step 5: Commit** `feat: index Pydantic and Starlette docs; BM25 project filter`.
 
 ### Task 7: Product copy for three projects
