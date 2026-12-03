@@ -115,6 +115,11 @@ Conclusions:
 - **Constraints for the dense design:** corpus vectors come from the same fastembed model and version that embeds queries (not torch, even though it was faster for batches); the model is downloaded into the image at build time; ONNX threads are set to 1 explicitly; the embedder loads in the background with BM25 as fallback, so a slow load or out-of-memory error never takes the chat down.
 - **No document embedding at runtime.** Batch embedding is slow and pushes the ONNX memory arena past 1 GB. Corpus vectors are computed offline and shipped with the image. For lab uploads, dense retrieval and the semantic chunker use a hosted embedding API or are shown on the preset documents only (D14 "Models in the lab").
 - **Still to verify on Render:** the deployed service's real memory with the fastembed query model loaded, and query latency at 0.1 CPU.
+
+### P1a check (2026-12-03, commit 6cb99ab)
+
+- Render shows the deploy for `6cb99ab` live at 11:54 IST, and the Events log has no out-of-memory restarts. `/health` returns 200 and a CORS question streams with citations from `cors.md`.
+- Render's free plan does not show memory or CPU charts (they need a paid instance), so the deployed memory cannot be read from the dashboard. Measured locally instead (Windows working set, same code): the chat server uses 65 MB after start and a health check. Loading and chunking the 15-page arXiv PDF and the Wikipedia page in the same process raises it to 91 MB (95 MB peak). The chat path never imports the loaders, so the live service stays near the first figure until the Lab ships.
 - Script: a throwaway spike, not committed. Rerun it the same way before any model change.
 
 ### Live URLs (P0 exit check, 2026-12-02)
