@@ -7,7 +7,37 @@ Retrieval-augmented question answering over the FastAPI documentation, with numb
 
 ## Status
 
-P0, the walking skeleton, is deployed end to end on free tiers: FastAPI docs only, BM25 retrieval, one LLM call per question, streamed answers with citations.
+P0, the walking skeleton, is deployed end to end on free tiers: FastAPI docs only, one LLM call per question, streamed answers with citations. P1 added loaders, chunking strategies and hybrid retrieval (BM25 plus dense, live). P1d added a golden question set, retrieval metrics with confidence intervals, a chunking ablation, and a retrieval check on every pull request.
+
+## Results
+
+Retrieval on **golden v0, 94 reviewed questions** (84 answerable: 70 single-hop, 14 multi-hop; 10 unanswerable). Claude drafted the questions in session, and a fresh-context Claude opus agent reviewed every one: 50 accepted unchanged, 44 corrected (27 got extra acceptable sections, 17 a fixed question or gold), 6 rejected. **No human has reviewed these labels yet** (D18). Gold is a docs section (page plus heading anchor); intervals are 95% bootstrap intervals, and differences between systems are paired by question. Details: `docs/EVAL_STRATEGY.md`.
+
+Held-out **test split** (37 answerable questions), as served:
+
+| system | recall@4 | MRR@10 | nDCG@10 | multi-hop: all gold in top 10 (6 questions) |
+|---|---|---|---|---|
+| BM25 | 0.730 [0.595, 0.865] | 0.631 [0.497, 0.768] | 0.670 [0.545, 0.795] | 0.50 [0.17, 0.83] |
+| dense (bge-small) | 0.865 [0.757, 0.973] | 0.751 [0.636, 0.858] | 0.753 [0.645, 0.855] | 0.00 |
+| **hybrid (served)** | **0.838 [0.703, 0.946]** | **0.693 [0.568, 0.815]** | **0.732 [0.622, 0.840]** | **0.50 [0.17, 0.83]** |
+
+Hybrid finds more than BM25 (recall@4 +0.108, paired interval [+0.027, +0.216]). Dense alone and hybrid cannot be told apart on recall at this size; on the dev split dense ranks the right section higher (MRR@10 hybrid minus dense −0.083 [−0.155, −0.017]), while hybrid finds all sections of multi-hop questions more often. P1e (vector store and model bake-off) revisits the fusion.
+
+Chunking ablation, **dev split** (47 answerable questions), each config rebuilt from the raw docs and scored by span overlap:
+
+| config | system | chunks | recall@4 | MRR@10 | recall@4 vs heading/hybrid (paired) |
+|---|---|---|---|---|---|
+| heading (served) | hybrid | 1193 | 0.830 [0.723, 0.936] | 0.667 [0.559, 0.770] | baseline |
+| heading | dense | 1193 | 0.830 [0.723, 0.936] | 0.750 [0.640, 0.858] | +0.000 [−0.085, +0.085] |
+| heading | BM25 | 1193 | 0.660 [0.532, 0.787] | 0.567 [0.446, 0.685] | −0.170 [−0.298, −0.064] |
+| fixed 256 | hybrid | 1043 | 0.787 [0.681, 0.894] | 0.696 [0.582, 0.807] | −0.043 [−0.106, +0.000] |
+| fixed 512 | hybrid | 523 | 0.830 [0.723, 0.936] | 0.716 [0.606, 0.823] | +0.000 [−0.085, +0.085] |
+| recursive 256 | hybrid | 1059 | 0.723 [0.596, 0.830] | 0.646 [0.530, 0.754] | −0.106 [−0.191, −0.021] |
+| recursive 512 | hybrid | 533 | 0.830 [0.723, 0.936] | 0.753 [0.638, 0.855] | +0.000 [−0.085, +0.085] |
+
+No chunking config beats the served heading chunker; recursive at 256 is measurably worse. Fixed and recursive chunks (overlap 32) help BM25 (0.745 against 0.660), which the hybrid does not pass on. The full table, with dense and BM25 rows for every config, is in `evals/results/ablation-dev.json`.
+
+Reproduce: `python -m evals.run_retrieval --split test` and `python -m evals.ablate --split dev` (the ablation needs `python -m rag.fetch_docs` first). Every pull request runs `.github/workflows/retrieval-check.yml`: the full golden set, no LLM and no secrets, and it fails only when a metric drops by more than 0.05 and the paired interval of the drop excludes 0 (`python -m evals.ci_gate`).
 
 ## How it works
 

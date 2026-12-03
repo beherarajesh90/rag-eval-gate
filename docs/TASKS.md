@@ -21,13 +21,18 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Loader interface with markdown, PDF and HTML adapters (D14); `python -m rag.ingest`
 - [x] Chunking strategies: fixed with overlap, recursive, heading-aware, semantic (D14); chunk spans and statistics, `python -m rag.ingest --compare`. Semantic runs once the embedder lands (P1c).
 - [x] Dense retrieval (fastembed bge-small, vectors built offline), RRF fusion (D15); live with BM25 fallback; semantic chunking runs with the same model
-- [ ] Cross-encoder rerank; benchmark CPU p50/p95
-- [ ] Fast review tool (CLI or sheet) for accept/fix/reject, needed by golden v0 (moved from P2)
-- [ ] Golden v0 (about 80 retrieval-labeled questions, section-level gold); owner reviews every item (D12)
-- [ ] Retrieval metrics (recall@k, MRR, nDCG, all-gold-found) plus bootstrap CIs
-- [ ] `evals/ablate.py` including closed-book and chunk-size variants
-- [ ] Retrieval check workflow on every PR
-- [ ] Hash-keyed index artifact shared by CI and Docker image
+- [x] Fast review tool for accept/fix/reject: `python -m evals.review` (P1d)
+- [x] Golden v0: 100 retrieval-labeled questions, section-level gold, dev/test split; every item reviewed by a fresh Claude opus agent, no human review yet (D18)
+- [x] Retrieval metrics (recall@k, MRR, nDCG, all-gold-found) plus bootstrap CIs and paired deltas
+- [x] `evals/ablate.py`: chunking variants (heading, fixed and recursive at 256 and 512) x BM25, dense, hybrid
+- [x] Retrieval check workflow on every PR (`retrieval-check.yml`, threshold plus paired-bootstrap gate)
+
+## P1e: Vector store and model bake-off (D17)
+- [ ] Qdrant backend behind the retriever interface, in-process for tests and CI
+- [ ] Dense, sparse and fused bake-off on dev; winner by the D17 rule
+- [ ] Second-stage rerank rows (ColBERT, cross-encoder); benchmark CPU p50/p95
+- [ ] Hash-keyed index artifact shared by CI and the Docker image
+- [ ] Qdrant Cloud cluster (owner creates the account) and daily keep-alive
 
 ## P1b: Ingestion Lab (D14)
 - [ ] Lab API: ingest upload or URL into an in-memory session; chunk per strategy; search per method
@@ -37,7 +42,8 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] Lab page: load, chunk and retrieve views; provider notice before upload
 
 ## P2: Generation, judge, calibration
-- [ ] Golden categories: multi-hop, version-pinned, unanswerable, injection
+- [ ] Golden categories: version-pinned, injection (multi-hop and unanswerable landed in golden v0)
+- [ ] Closed-book row (no retrieval) in the ablation table
 - [ ] Pick the label-drafting model (different family from the judge)
 - [ ] Claude drafts about 150 questions; owner reviews every item; owner writes about 30 hard cases; dev/test split
 - [ ] Generation metrics: faithfulness, relevance, correctness, citation precision, abstention
@@ -50,7 +56,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 ## P3: CI gate
 - [ ] LLM response cache (hash of prompt, model, params); commit smoke cache
 - [ ] Cost guard: max calls and tokens per run
-- [ ] `ci_gate.py`: threshold plus paired-bootstrap rule vs `baseline.json`
+- [x] `ci_gate.py`: threshold plus paired-bootstrap rule vs `baseline.json` (retrieval metrics, P1d)
 - [ ] `ci-smoke.yml` with PR comment diff table; fork PRs retrieval-only
 - [ ] `nightly-eval.yml` writing `latest.json` and `history.jsonl`
 - [ ] Bad-PR test blocks; neutral-PR test passes 10 reruns
