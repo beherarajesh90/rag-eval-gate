@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- The live service is unchanged. Do not modify `backend/`, `Dockerfile`, `render.yaml`, `rag/embed.py`, `rag/hybrid.py`, `rag/dense.py`, or `data/`. New bake-off code lives in `evals/`. The only `rag/` change is the `name` and `idf` parameters of `rag/sparse.py`.
+- The live service is unchanged. Do not modify `backend/`, `Dockerfile`, `render.yaml`, `rag/embed.py`, `rag/hybrid.py`, `rag/dense.py`, or `data/`. All bake-off code lives in `evals/`. Nothing under `rag/` changes, so the push does not redeploy Render.
 - Models are chosen on the dev split. The test split runs once, on the chosen pipeline only (`--confirm`), and that is the published number.
 - "Better" means the paired bootstrap interval of the difference excludes 0 (`evals.metrics.stats.paired_delta`, 2,000 resamples, seed 0), not non-overlapping per-model intervals.
 - Primary metric: recall@4 on answerable questions. MRR@10, nDCG@10 and multi-hop all-gold@10 are reported alongside.
@@ -41,8 +41,7 @@
 
 **Files:**
 - Create: `evals/embedders.py`
-- Modify: `rag/sparse.py` (add `name` and `idf` parameters)
-- Test: `tests/test_embedders.py`, `tests/test_sparse.py`
+- Test: `tests/test_embedders.py`
 
 **Interfaces:**
 - Produces:
@@ -51,7 +50,7 @@
   - `OllamaDense(model: str, *, query_prefix="", doc_prefix="", base_url="http://localhost:11434", transport=None)` with `probe() -> dict[str, str]`, which returns `{"ollama": version, "digest": digest}`.
   - `OpenAICompatDense(model: str, *, base_url: str, key_env: str, query_prefix="", doc_prefix="", transport=None, sleep=time.sleep, max_tokens: int = 2_000_000)`.
   - Every adapter has `embed_documents(texts: list[str]) -> np.ndarray` (n × dim, float32, L2-normalized) and `embed_query(text: str) -> np.ndarray` (dim,).
-  - `SparseEmbedder(model=None, *, name: str = SPARSE_MODEL, cache_dir=None, threads=1)`, with attribute `name`.
+  - `FastembedSparse(model_id: str, *, cache_dir=None, threads: int | None = 1, model=None)` with `embed_documents(texts) -> list[SparseVector]` and `embed_query(text) -> SparseVector`, converted as in `rag.sparse`. IDF is a collection setting (Task 4), not an embedder setting.
 
 - [ ] **Step 1: Write the failing tests.**
   - `test_fastembed_adds_prefixes_and_normalizes`: a fake model records the texts passed to `embed`. The fake returns unnormalized rows.
@@ -72,15 +71,14 @@
     - `sleep` was called twice with increasing delays.
     - After 5 failures it raises `RuntimeError` naming the status.
   - `test_hosted_token_guard`: with `max_tokens=10`, embedding 100 characters raises `RuntimeError` mentioning the limit, before any request is sent.
-  - In `tests/test_sparse.py`: `test_sparse_embedder_takes_a_model_name` monkeypatches `fastembed.SparseTextEmbedding` to record its first argument. `SparseEmbedder(name="prithivida/Splade_PP_en_v1")` passes that name, and `.name` equals it.
-- [ ] **Step 2: Run** `.venv/Scripts/python -m pytest tests/test_embedders.py tests/test_sparse.py -q`. **Expected:** collection error, `evals.embedders` missing.
+  - `test_fastembed_sparse_converts_to_lists`: a fake model returns numpy indices and values. Results have `.indices` as `list[int]` and `.values` as `list[float]`. Documents go through `embed`, queries through `query_embed`.
+- [ ] **Step 2: Run** `.venv/Scripts/python -m pytest tests/test_embedders.py -q`. **Expected:** collection error, `evals.embedders` missing.
 - [ ] **Step 3: Implement.**
   - HTTP adapters use one `httpx.Client(timeout=60, transport=transport)` and send batches of 32 texts.
   - `OpenAICompatDense` POSTs `{base_url}/embeddings` with `{"model", "input"}`.
   - It retries 429 and 5xx up to 5 times, sleeping `2 ** attempt` seconds.
   - It raises `RuntimeError(f"{model}: HTTP {status}")`, never including the response's request.
   - It reads the key once in `__init__` into a private attribute and defines `__repr__` as `OpenAICompatDense(model=..., base_url=...)`.
-  - `SparseEmbedder` keeps `SPARSE_MODEL` as the default.
 - [ ] **Step 4: Run** the Step 2 command. **Expected:** all pass. Then run the full suite: `.venv/Scripts/python -m pytest -q`. **Expected:** green.
 - [ ] **Step 5: Commit** `feat: embedding runtimes for the bake-off (fastembed, Ollama, OpenAI-compatible)`.
 
@@ -264,20 +262,21 @@ How each piece is measured:
 
 The fusion and rerank stages:
 - **Fusion stage**, on the dense winner D and the sparse winner S. If the dense stage did not run, D is the first name in `--dense`; the same applies to S.
-  - Rows:
+  - Selection rows:
     - `dense-only` (D);
-    - `our-rrf` (`HybridRetriever(BM25Index, store.view(D), ..., min_dense_score=-1.0)`, which fuses with bm25s);
-    - `qdrant-fusion` (`store.fused(D, S)`);
-    - `served` (bge-small + bm25s through our RRF, for reference, when D is not bge-small).
-  - Cost: `dense-only` (0,), `our-rrf` (1,), `qdrant-fusion` (1,).
+    - `fused` (D+S by our RRF, `rag.fusion.rrf([sparse, dense], k, 60)`, sparse first). S's hits come from `BM25Index.search` when S is bm25s, and from `store.sparse(S, ...)` otherwise.
+  - Cost: `dense-only` (0,), `fused` (1,).
+  - Reference row, not selected: `served` (bge-small + bm25s through `HybridRetriever`, `min_dense_score=-1.0`), when D or S differs from it.
+  - Engine check, not a row: when S is a Qdrant-native sparse vector, `store.fused(D, S)` must give the same ranked ids as `fused` on every question. P1e part 1 showed the two engines agree, so a difference is a finding. Record it as `"engine_check": {"questions": n, "differ": m}`.
 - **Rerank stage**, on the fusion winner's top 20.
   - Rows: `none`, `colbert` (`store.reranked`), `cross-encoder` (TextCrossEncoder over `index_text` of the 20 candidates, reordered by score).
   - Cost: (0,), (1,), (2,).
   - Latency is reported for the rerank step alone and end to end, on one CPU thread.
 
 - [ ] **Step 1: Write the failing tests.**
-  - `test_fusion_rows_and_winner`: fakes produce the rows `dense-only`, `our-rrf` and `qdrant-fusion`, and `selection.winner` is one of them.
-  - `test_our_rrf_equals_qdrant_fusion_with_the_same_sparse`: with S = bm25s-shaped fake weights, the per-question ranked ids of `our-rrf` and `qdrant-fusion` are equal on the fixture. If tokenization differs, assert instead that both are computed from the same dense ranks; ledger which holds.
+  - `test_fusion_rows_and_winner`: fakes produce the rows `dense-only` and `fused`, and `selection.winner` is one of them.
+  - `test_fusion_with_bm25s_uses_the_bm25_index`: with S = `bm25s`, the stage runs with no sparse vector in the store, and `fused` ranked ids equal `rrf([BM25Index.search(...), store.dense(...)])` per question.
+  - `test_engine_check_with_a_native_sparse`: with S a fake fastembed sparse model, `engine_check.differ == 0`.
   - `test_rerank_reorders_within_candidates`: a fake cross-encoder scores by reverse id. The ranked ids are a permutation of the fusion winner's top 20 restricted to the fixture, in reverse id order.
   - `test_confirm_scores_only_the_chosen_pipeline`: a dev JSON with winners runs on the test fixture and writes rows for the chosen pipeline and `served` only.
   - `test_confirm_refuses_dev`: exit 2.
@@ -299,6 +298,8 @@ The fusion and rerank stages:
   - `ollama pull qwen3-embedding:4b`
 
   **Expected:** each one succeeds. A failed pull leaves that row "not run"; ledger the reason. Fastembed models download on first use.
+
+  Then embed one text with each Ollama model and run `ollama ps`. The processor column must show GPU. If it does not, label those rows `ollama-cpu` and ledger a ruling on their tier.
 - [ ] **Step 2: Verify the registry.**
   - Check each prefix against its model card. For fastembed models, check whether fastembed adds its own query prefix; it must not, because Task 1 calls `embed` for both roles.
   - Check the OpenRouter id against `https://openrouter.ai/api/v1/models`, which needs no key.
@@ -314,12 +315,13 @@ The fusion and rerank stages:
     - the Ollama-versus-fastembed Qwen 0.6B drift;
     - the top-cosine spreads for the gate retune;
     - the test confirmation;
-    - "labels reviewed by a model, not a human (D18)".
+    - "labels reviewed by a model, not a human (D18)";
+    - no multiple-comparison correction is applied: nine dense candidates make 72 directed paired tests at 95%, so a single "beaten by" can be chance.
 
-    If the winner differs from what serves, say so and leave the switch to the hosting phase.
+    If the winner differs from what serves, say so and leave the switch to the hosting phase. If the rule picks `dense-only`, state what serving it gives up for the hosting decision: hybrid's multi-hop all-gold lead (test 3 of 6 against 0 of 6), which recall@4 does not count.
   - `README.md` Results: a dense-stage table and one line per later stage, with the test confirmation number.
   - `docs/TASKS.md`: tick the bake-off and rerank rows; add rows for the hosting phase's gate retune and model switch if needed.
   - Commit `docs: P1e bake-off results`.
 - [ ] **Step 6: Final review and push.**
   - Run the final review per superpowers:executing-plans and the fix pass.
-  - Push to `master`. **Expected:** the CI `retrieval-check` passes. Render redeploys because `rag/sparse.py` changed, and `/health` still shows `"retrieval":"hybrid"`.
+  - Push to `master`. **Expected:** the CI `retrieval-check` passes. No Render deploy, because nothing under the deploy paths changed. `/health` still shows `"retrieval":"hybrid"`.
