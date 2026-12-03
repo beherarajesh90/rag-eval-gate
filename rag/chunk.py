@@ -153,6 +153,24 @@ def _pack(units: list[str], budget: int, sep: str) -> list[str]:
     return parts
 
 
+def _locate(text: str, part: str, cursor: int, limit: int) -> tuple[int, int]:
+    """Span of `part` in `text[cursor:limit]`: find each non-blank line of the part in
+    order, every search starting where the previous line ended. Searching only for the
+    first and last line would fail on fences (a closing ``` matches inside ```Python).
+    Returns (-1, -1) if a line is not found."""
+    start = end = -1
+    for line in part.split("\n"):
+        if not line.strip():
+            continue
+        found = text.find(line, cursor, limit)
+        if found < 0:
+            return -1, -1
+        if start < 0:
+            start = found
+        end = cursor = found + len(line)
+    return start, end
+
+
 # Each chunk repeats its heading; a capped prefix keeps a pathological heading from
 # shrinking the body budget to nothing (FastAPI's longest heading is 89 characters).
 MAX_HEADER_CHARS = 200
@@ -173,7 +191,12 @@ def chunk_document(doc: Document, max_tokens: int = 500) -> list[Chunk]:
         header = section.heading_path[-1][:MAX_HEADER_CHARS] if section.heading_path else ""
         budget = max(1, max_tokens - approx_tokens(f"{header}\n\n") if header else max_tokens)
         url = f"{doc.url}#{section.anchor}" if section.anchor else doc.url
+        cursor = section.body_start
         for n, part in enumerate(_pack(blocks, budget, "\n\n")):
+            start, end = _locate(doc.text, part, cursor, section.end)
+            if start < 0:
+                start, end = section.body_start, section.end
+            cursor = end
             chunks.append(
                 Chunk(
                     id=f"{doc.project}:{doc.source}#{section.anchor}:{n}",
@@ -183,6 +206,8 @@ def chunk_document(doc: Document, max_tokens: int = 500) -> list[Chunk]:
                     anchor=section.anchor,
                     url=url,
                     text=f"{header}\n\n{part}" if header else part,
+                    start=start,
+                    end=end,
                 )
             )
     return chunks
