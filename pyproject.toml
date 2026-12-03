@@ -20,7 +20,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "httpx", "reportlab"]
+# Qdrant backend (P1e). Not installed in the live image until the hosting phase.
+qdrant = ["qdrant-client"]
+dev = ["pytest", "httpx", "reportlab", "qdrant-client"]
 
 [tool.setuptools]
 packages = ["rag", "rag.loaders", "backend"]

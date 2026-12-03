@@ -38,6 +38,11 @@ class Settings:
     # Spot check 2026-12-03 (bge-small, with the query instruction): nonsense tops out at
     # 0.617, real questions start at 0.663. Anecdotal; P1d measures it on the golden set.
     min_dense_score: float = MIN_DENSE_SCORE
+    # Qdrant (P1e): QDRANT_URL set means Qdrant Cloud or a server; otherwise a local folder
+    # (in-process, no server), or ":memory:".
+    qdrant_url: str = ""
+    qdrant_api_key: str = field(default="", repr=False)  # never shown in logs or tracebacks
+    qdrant_path: str = ".qdrant"
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
@@ -65,6 +70,9 @@ class Settings:
             dense_dir=get("DENSE_DIR", d.dense_dir),
             model_cache_dir=get("MODEL_CACHE_DIR", d.model_cache_dir),
             min_dense_score=float(get("MIN_DENSE_SCORE", str(d.min_dense_score))),
+            qdrant_url=get("QDRANT_URL", d.qdrant_url),
+            qdrant_api_key=get("QDRANT_API_KEY", d.qdrant_api_key),
+            qdrant_path=get("QDRANT_PATH", d.qdrant_path),
         )
 
     @property

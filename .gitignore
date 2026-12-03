@@ -12,3 +12,4 @@ frontend/.next/
 .pytest_tmp/
 models/
 .cache/
+.qdrant/

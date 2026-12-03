@@ -68,3 +68,10 @@ def test_settings_repr_never_shows_the_api_key():
 def test_per_ip_per_day_defaults_to_ten_and_reads_env():
     assert Settings.from_env({}).per_ip_per_day == 10
     assert Settings.from_env({"PER_IP_PER_DAY": "3"}).per_ip_per_day == 3
+
+
+def test_qdrant_settings_from_env_and_key_hidden():
+    s = Settings.from_env({"QDRANT_URL": "https://abc.cloud.qdrant.io:6333", "QDRANT_API_KEY": "secret", "QDRANT_PATH": "x"})
+    assert (s.qdrant_url, s.qdrant_api_key, s.qdrant_path) == ("https://abc.cloud.qdrant.io:6333", "secret", "x")
+    assert "secret" not in repr(s)
+    assert Settings.from_env({}).qdrant_path == ".qdrant" and Settings().qdrant_url == ""
