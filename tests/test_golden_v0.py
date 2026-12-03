@@ -47,3 +47,11 @@ def test_worksheet_is_deterministic_and_skips_excluded():
         assert not name.startswith("_")
         assert not any(s.endswith(e) or (e.endswith("*") and name.startswith(e[:-1])) for e in EXCLUDED)
     assert all(len(s.text) >= 200 for s in picked)
+
+
+def test_golden_v0_is_fully_reviewed(items):
+    assert [i.id for i in items if i.status == "draft"] == []
+    accepted = [i for i in items if i.status == "accepted"]
+    assert sum(i.category != "unanswerable" for i in accepted) >= 60
+    reviewed = {"llm_reviewed", "llm_corrected", "human_reviewed", "human_corrected", "human_written"}
+    assert all(i.label_origin in reviewed and i.reviewed_by for i in accepted)
