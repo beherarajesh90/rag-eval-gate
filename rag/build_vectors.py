@@ -34,7 +34,7 @@ def write_vectors(directory: Path, vectors: np.ndarray, chunks: list[Chunk], mod
         "count": len(chunks),
         "chunks_digest": chunk_digest(chunks),
     }
-    (directory / "meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    (directory / "meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def read_meta(directory: Path) -> dict:

@@ -11,5 +11,5 @@ def pytest_collection_modifyitems(config, items):
         return
     skip = pytest.mark.skip(reason="needs the embedding model; set RUN_MODEL_TESTS=1")
     for item in items:
-        if "model" in item.keywords:
+        if item.get_closest_marker("model"):
             item.add_marker(skip)
