@@ -4,9 +4,9 @@
 
 **Goal:** One `Document` model with loaders for markdown, PDF and HTML, a chunker that works on any `Document`, and an `ingest` command that loads any supported file and reports what happened, without changing a single FastAPI chunk.
 
-**Architecture:** Each loader turns raw input into a `Document`: normalized text plus ordered sections, each with heading path, anchor, character span and body offset. The existing heading-aware chunker is rewritten to consume a `Document`, so every later stage (chunking strategies, indexes, the Ingestion Lab) is format-independent. The HTML loader converts the main content into heading-marked text and reuses the markdown section logic. Loaders never touch the network; URL fetching with SSRF checks belongs to the Lab plan.
+**Architecture:** Each loader turns raw input into a `Document`: normalized text plus ordered sections, each with heading path, anchor, character span and body offset. The existing heading-aware chunker is rewritten to consume a `Document`, so every later stage (chunking strategies, indexes, the Ingestion Lab) is format-independent. The HTML loader walks the DOM and builds sections and spans directly (no round trip through markdown, which would misread `#` prose, inner fences and unusual ids). Loaders never touch the network; URL fetching with SSRF checks belongs to the Lab plan.
 
-**Tech Stack:** Python 3.12; new runtime dependencies `pypdf` 7.2.0 (BSD-3-Clause) and `beautifulsoup4` 4.15.0 (MIT); new dev dependency `reportlab` 5.1.3 (BSD) to generate PDF test fixtures.
+**Tech Stack:** Python 3.12; new runtime dependencies `pypdf[crypto]` 7.2.0 (BSD-3-Clause; the `crypto` extra adds `cryptography`, Apache-2.0/BSD, needed to open AES-encrypted PDFs) and `beautifulsoup4` 4.15.0 (MIT); new dev dependency `reportlab` 5.1.3 (BSD) to generate PDF test fixtures.
 
 **Spec:** `docs/superpowers/specs/2026-12-02-ingestion-lab-design.md` (D14), within `docs/superpowers/specs/2026-12-02-rag-eval-gate-design.md`. Decisions: D16 (FastAPI-only benchmark, generic loaders in P1), D2 (plain Python).
 
@@ -19,7 +19,9 @@
 - Licenses: permissive only (MIT, BSD, Apache). No PyMuPDF (AGPL).
 - FastAPI chunks stay byte-identical: 1193 chunks, digest `837d7f3ac48f95e356805b89a161492c0c0f8261056eb600c4ee87c7f6f316ad` (definition in Task 1). Live citation links depend on these ids, anchors and URLs.
 - Loaders take bytes or text plus metadata and do no network I/O.
-- Add new packages to `pyproject.toml` and pin exact versions in `constraints.txt` (`reportlab` under the `dev` extra).
+- Add new packages to `pyproject.toml` (`reportlab` under the `dev` extra) and regenerate `constraints.txt` with its documented command, `pip freeze --exclude-editable`, in a fresh venv with `.[dev]` installed. Do not pin by hand: transitive packages (pillow, soupsieve, typing-extensions, cffi) must be locked too.
+- Keep `rag.loaders.pdf`, `rag.loaders.html` and `rag.loaders.registry` out of the chat startup import path (`backend.app`, `rag.pipeline`, `rag.bm25`): Render's 512 MB has a thin margin once the embedder lands.
+- No code pushes before Task 8: pushes touching `rag/**` or `pyproject.toml` trigger a Render deploy of the live demo. Docs-only pushes are fine.
 - Docs and commits in normal prose, with the session's commit trailers.
 
 ## Review Focus
@@ -28,7 +30,9 @@
 2. A corrupt or encrypted PDF raises `LoadError` with a readable message, never a raw pypdf exception. Test in Task 4.
 3. HTML without `<main>` or `<article>` falls back to `<body>`; HTML with no headings yields one section titled by `<title>`; `<script>`, `<style>` and `<noscript>` text never reaches `Document.text`. Tests in Task 5.
 4. Non-UTF-8 input: markdown bytes that are not valid UTF-8 decode with replacement characters and a warning; HTML bytes honor the declared charset. Tests in Tasks 5 and 6.
-5. `#` lines inside fenced code (Python comments, also in indented fences) never start sections, in markdown and in HTML-derived text (`<pre>` content). Tests in Tasks 2 and 5.
+5. `#` lines inside fenced code (Python comments, also in indented fences) never start sections, and a fence closes only on a fence of the same character at least as long as the opener (CommonMark). Tests in Task 2.
+6. HTML page chrome is dropped but content survives: an `<article><header><h1>` title is kept; a page wrapped entirely in one `<form>` still yields its text. Tests in Task 6.
+7. A PDF with only an owner password (permission restrictions, empty user password) loads; it does not raise. Test in Task 5.
 
 ---
 
@@ -67,7 +71,7 @@
   - Normalizes newlines to `\n`.
   - Resolves code includes when `repo_root` is set, by calling the existing `resolve_code_includes(text, repo_root)`.
   - Strips heading ids (`{ #id }` and `{#id}`) from heading lines in `text`.
-  - Splits at `#`, `##`, `###` outside fences. Anchors as today: explicit id, else `slugify`; repeats get `_1`, `_2`.
+  - Splits at `#`, `##`, `###` outside fences. Fences follow CommonMark: an opening run of 3 or more backticks or tildes closes only on a run of the same character at least as long. Explicit ids accept any characters except whitespace and `}` (dots included, for example `{#section-1.2}`). Anchors: explicit id, else `slugify`; repeats get `_1`, `_2`. Both changes must leave the FastAPI digest unchanged; if it moves, stop and investigate before continuing.
   - `title` is the first heading's text, else the source file stem.
   - `strip_front_matter` is Task 3.
 
@@ -77,6 +81,8 @@
   - `test_hash_lines_inside_fences_do_not_split`: a top-level fence and an indented (4-space) fence, each containing `# comment` lines, produce no extra sections.
   - `test_crlf_and_lf_inputs_give_identical_documents`.
   - `test_repeated_headings_get_suffixed_anchors`: three `### Fixes` give `fixes`, `fixes_1`, `fixes_2`.
+  - `test_longer_fence_contains_shorter_fence`: a ```` ```` ```` fence containing a ```` ``` ```` line and a `# not a heading` line gives one section.
+  - `test_explicit_id_with_dot`: `## Part {#section-1.2}` gives anchor `section-1.2` and heading text `Part`.
 - [ ] **Step 2: Run** `pytest tests/test_markdown_loader.py -v`. Expected: FAIL (module missing).
 - [ ] **Step 3: Implement** `rag/document.py` and `load_markdown`.
 - [ ] **Step 4: Run** `pytest tests/test_markdown_loader.py tests/test_chunk.py tests/test_fastapi_snapshot.py -v`. Expected: PASS.
@@ -120,7 +126,7 @@
 **Files:**
 - Create: `rag/loaders/pdf.py`, `tests/pdf_fixtures.py` (reportlab helpers)
 - Test: `tests/test_pdf_loader.py`
-- Modify: `pyproject.toml`, `constraints.txt` (`pypdf==7.2.0` runtime, `reportlab==5.1.3` dev)
+- Modify: `pyproject.toml` (`pypdf[crypto]==7.2.0` runtime, `reportlab==5.1.3` dev), `constraints.txt` (regenerated)
 
 **Interfaces:**
 - Produces: `load_pdf(data: bytes, *, project: str, source: str, url: str) -> Document`.
@@ -129,7 +135,7 @@
   - Repeated header and footer lines are removed: a first or last line that is identical (after collapsing digits, so "Page 3 of 9" matches) on at least half the pages, when there are 4 or more pages. Each removed pattern goes into `report.dropped` as `"header:<line>"` or `"footer:<line>"`.
   - Pages with no extractable text produce no section. If no page has text: empty `text`, no sections, warning `"no text layer: the PDF may be scanned images; OCR is not supported yet"`.
   - `title` comes from the PDF metadata title, else the first outline title, else the file stem.
-  - Corrupt input, or an encrypted PDF that does not open with an empty password, raises `LoadError` with a readable message.
+  - An encrypted PDF is decrypted with an empty user password; owner-password-only files (permission restrictions) load normally. A PDF that still does not open, corrupt input, and any pypdf error (including `DependencyError`) raise `LoadError` with a readable message.
 
 - [ ] **Step 1: Write fixture helpers** in `tests/pdf_fixtures.py`: `make_pdf(pages: list[list[str]], outline: list[tuple[str, int, int]] = (), header: str | None = None, footer: str | None = None, title: str | None = None) -> bytes` using reportlab (outline tuples are title, 1-based page, depth).
 - [ ] **Step 2: Write failing tests:**
@@ -138,7 +144,8 @@
   - `test_repeated_header_and_footer_removed_and_reported` (5 pages, footer `"Page N of 5"`)
   - `test_scanned_pdf_gives_empty_document_with_warning` (pages with no text)
   - `test_corrupt_pdf_raises_load_error` (`b"%PDF-1.4 garbage"`)
-  - `test_encrypted_pdf_raises_load_error` (reportlab `encrypt=` with a user password)
+  - `test_user_password_pdf_raises_load_error` (reportlab encryption with a non-empty user password)
+  - `test_owner_password_only_pdf_loads` (reportlab encryption with empty user password and an owner password). reportlab encrypts with RC4, so this does not exercise AES; the `crypto` extra covers AES, and `DependencyError` maps to `LoadError` as a backstop.
   - `test_pdf_document_chunks` (`chunk_document(load_pdf(...))` gives chunks whose URLs end in `#page=N`)
 - [ ] **Step 3: Run** `pytest tests/test_pdf_loader.py -v`. Expected: FAIL (module missing).
 - [ ] **Step 4: Implement** `load_pdf`; add the dependencies and pins.
@@ -150,17 +157,15 @@
 **Files:**
 - Create: `rag/loaders/html.py`
 - Test: `tests/test_html_loader.py`
-- Modify: `pyproject.toml`, `constraints.txt` (`beautifulsoup4==4.15.0` and its `soupsieve` pin)
+- Modify: `pyproject.toml` (`beautifulsoup4==4.15.0`), `constraints.txt` (regenerated)
 
 **Interfaces:**
 - Produces: `load_html(data: bytes, *, project: str, source: str, url: str) -> Document`.
   - Parse with BeautifulSoup and the standard library `html.parser`, from bytes, so the declared charset is honored.
-  - Remove `script`, `style`, `noscript`, `template`, `svg`, `nav`, `header`, `footer`, `aside`, `form`, and elements whose `role` is `navigation`, `banner`, `contentinfo` or `search`. Report counts in `report.dropped`, for example `"nav:2"`.
-  - Main content is the first `<main>`, else the largest `<article>` by text length, else `<body>`.
-  - Convert to text with markdown heading markers: `h1`–`h3` become `#`–`###` lines carrying `{#id}` when the element has an `id`; `h4`–`h6` become bold lines; `<pre>` becomes a fenced block; `li` becomes `- ` lines; table rows become `cell | cell` lines; other block elements become paragraphs.
-  - Pass the result to `load_markdown`, then return that `Document` with the loader name `"html"` and the HTML drops merged into its report.
-  - `title` is `<title>`, else the first `h1`, else the source stem.
-  - No headings at all gives one level-0 section.
+  - Choose the main content first: the first `<main>`, else the element with `role="main"`, else the largest `<article>` by text length, else `<body>`. Page chrome outside it (site header, footer, sidebars) falls away with that choice.
+  - Inside the main content, remove only non-content elements: `script`, `style`, `noscript`, `template`, `svg`, `nav`, and elements with `role="navigation"` or `role="search"`. Keep `header`, `footer` and `form` (an `<article><header><h1>` holds the title; some sites wrap the whole body in one `<form>`). Report removal counts in `report.dropped`, for example `"nav:2"`.
+  - Walk the main content in document order and write `Document.text` directly, recording a section boundary at every `h1`–`h3`: heading text on its own line (`body_start` after it), the element's `id` as the anchor (taken verbatim), else `slugify` of the text, with `_1`, `_2` for repeats. `h4`–`h6` stay inside the body as plain lines. `<pre>` keeps its text verbatim between blank lines; `li` becomes `- ` lines; table rows become `cell | cell` lines; other block elements become paragraphs.
+  - `title` is `<title>`, else the first `h1`, else the source stem. No headings at all gives one level-0 section.
 
 - [ ] **Step 1: Write failing tests:**
   - `test_main_content_only` (nav, footer, aside and script text absent; main text present)
@@ -170,6 +175,11 @@
   - `test_lists_and_tables_become_text_lines`
   - `test_declared_charset_is_honored` (`<meta charset="windows-1252">` bytes containing `0x93`/`0x94` decode to curly quotes)
   - `test_no_headings_gives_single_section_titled_by_title_tag`
+  - `test_article_header_title_survives` (`<article><header><h1>Title</h1></header><p>x</p></article>`)
+  - `test_page_wrapped_in_form_keeps_text`
+  - `test_hash_leading_paragraph_is_not_a_heading` (`<p># of users</p>`)
+  - `test_pre_with_backtick_fence_line_keeps_following_headings` (a `<pre>` containing ```` ``` ```` followed by an `<h2>`)
+  - `test_heading_id_with_dot_is_used_verbatim` (`<h2 id="module-os.path">`)
 - [ ] **Step 2: Run** `pytest tests/test_html_loader.py -v`. Expected: FAIL.
 - [ ] **Step 3: Implement**; add dependency and pins.
 - [ ] **Step 4: Run** `pytest -q`. Expected: PASS.
@@ -223,5 +233,6 @@
 - [ ] **Step 6: Verify live:**
   - `/health` returns 200.
   - One question on the live site streams an answer with citations.
+  - Read the service memory in the Render dashboard metrics (ask the owner if it is not reachable from here) and record it in `docs/DEPLOYMENT.md`; it should not have grown, since the loaders are not imported at startup.
 
   Expected: behavior unchanged from P0.

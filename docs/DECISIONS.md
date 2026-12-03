@@ -2,7 +2,7 @@
 
 ## Decisions
 
-### D1. Corpus: FastAPI + Pydantic + Starlette docs
+### D1. Corpus: FastAPI + Pydantic + Starlette docs (amended by D16: benchmark is FastAPI only)
 Open license, markdown, cross-references between the three projects give natural multi-hop questions, and the owner can judge answers. Cost: heavily memorized by LLMs, so contamination mitigations are mandatory (closed-book row, version-pinned questions).
 Alternatives considered: PostgreSQL docs (large, exact-term heavy), Kubernetes docs (large, many near-duplicates), arXiv papers (PDF parsing cost), own documents (no outside ground truth).
 
