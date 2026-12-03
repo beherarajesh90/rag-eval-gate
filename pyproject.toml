@@ -14,10 +14,11 @@ dependencies = [
   "fastapi",
   "uvicorn[standard]",
   "groq",
+  "pypdf[crypto]",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "httpx"]
+dev = ["pytest", "httpx", "reportlab"]
 
 [tool.setuptools]
 packages = ["rag", "rag.loaders", "backend"]
