@@ -27,5 +27,6 @@ packages = ["rag", "rag.loaders", "backend"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--basetemp=.pytest_tmp"
 markers = ["model: needs the real embedding model (run with RUN_MODEL_TESTS=1)"]
