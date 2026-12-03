@@ -99,6 +99,10 @@ class QdrantIndex:
     def name(self) -> str:
         return self._name
 
+    @property
+    def client(self) -> Any:
+        return self._client
+
     @classmethod
     def build(cls, client: Any, chunks: list[Chunk], vectors: np.ndarray, *, sparse: list | None = None, recreate: bool = False) -> QdrantIndex:
         m = _models()
@@ -188,3 +192,71 @@ class QdrantIndex:
             with_payload=True,
         )
         return [Hit(chunk=_chunk(p.payload), score=float(p.score), rank=n) for n, p in enumerate(result.points, start=1)]
+
+
+# --- QdrantHybrid: dense plus sparse, fused inside Qdrant ---------------------------------
+
+from rag.bm25 import index_text, tokenize_query  # noqa: E402
+from rag.config import MIN_DENSE_SCORE  # noqa: E402
+
+
+class QdrantHybrid:
+    """Dense prefetch plus `Qdrant/bm25` sparse prefetch, fused with RRF inside Qdrant.
+
+    Qdrant ranks from 0 inside RRF, so `Rrf(k=rrf_k + 1)` scores exactly like
+    `rag.fusion.rrf(..., rrf_k)`. The nonsense gate matches `HybridRetriever`: no
+    searchable words gives no results; no lexical match gives results only when the
+    dense top cosine reaches `min_dense_score`."""
+
+    def __init__(self, index: QdrantIndex, dense_embedder: Any, sparse_embedder: Any, *, candidates: int = 20, rrf_k: int = 60, min_dense_score: float = MIN_DENSE_SCORE) -> None:
+        self._index, self._dense, self._sparse = index, dense_embedder, sparse_embedder
+        self._candidates, self._rrf_k, self._min_dense_score = candidates, rrf_k, min_dense_score
+        self._ready, self._reason = False, "not loaded"
+
+    def load(self) -> None:
+        """Serve only if the query model reproduces point 0 (spec: parity for every runtime)."""
+        try:
+            probe = np.asarray(self._dense.embed_documents([index_text(self._index.chunk(0))]))[0]
+            cosine = float(np.dot(probe, self._index.vector(0)))
+            if cosine < PARITY_MIN:
+                raise RuntimeError(f"model output differs from the stored vectors (cosine {cosine:.3f})")
+        except Exception as e:
+            self._ready, self._reason = False, f"{type(e).__name__}: {e}"
+            return
+        self._ready, self._reason = True, ""
+
+    def status(self) -> dict[str, str]:
+        if self._ready:
+            return {"retrieval": "qdrant-hybrid"}
+        return {"retrieval": "off", "reason": self._reason}
+
+    def __len__(self) -> int:
+        return len(self._index)
+
+    def search(self, query: str, k: int, project: str | None = None) -> list[Hit]:
+        if not self._ready:
+            raise RuntimeError(f"qdrant hybrid not loaded: {self._reason}")
+        if not tokenize_query(query):
+            return []
+        m = _models()
+        dense = np.asarray(self._dense.embed_query(query), dtype=np.float32).tolist()
+        sparse = self._sparse.embed_query(query)
+        where = _project_filter(project)
+        depth = max(k, self._candidates)
+        fused, dense_top, sparse_top = self._index.client.query_batch_points(
+            self._index.name,
+            [
+                m.QueryRequest(
+                    prefetch=[m.Prefetch(query=dense, using=DENSE, limit=depth, filter=where), m.Prefetch(query=sparse, using=SPARSE, limit=depth, filter=where)],
+                    query=m.RrfQuery(rrf=m.Rrf(k=self._rrf_k + 1)),
+                    filter=where,
+                    limit=k,
+                    with_payload=True,
+                ),
+                m.QueryRequest(query=dense, using=DENSE, filter=where, limit=1),
+                m.QueryRequest(query=sparse, using=SPARSE, filter=where, limit=1),
+            ],
+        )
+        if not sparse_top.points and (not dense_top.points or dense_top.points[0].score < self._min_dense_score):
+            return []
+        return [Hit(chunk=_chunk(p.payload), score=float(p.score), rank=n) for n, p in enumerate(fused.points, start=1)]

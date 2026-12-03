@@ -173,3 +173,98 @@ def test_hybrid_retriever_runs_on_qdrant(client):
         # from numpy (Review Focus 3): compare the winner and the set.
         results.append([(r.search(q, 3)[0].chunk.id, {h.chunk.id for h in r.search(q, 3)}) for q in ("call my API from a website", "do work later", "route string")])
     assert results[0] == results[1]
+
+
+# --- QdrantHybrid ------------------------------------------------------------------------
+
+import zlib  # noqa: E402
+
+from rag.fusion import rrf  # noqa: E402
+
+WORDS = ["cors origin browser", "path route braces", "background tasks later", "cors middleware setup", "response status code", "path parameters types"]
+CH2 = [Chunk(f"h{i}", "a" if i < 4 else "b", f"q{i}.md", ("T",), f"x{i}", "u", WORDS[i]) for i in range(6)]
+
+
+def _sv(words, weight):
+    from qdrant_client import models as m
+
+    idx = sorted({zlib.crc32(w.encode()) for w in words})
+    return m.SparseVector(indices=idx, values=[weight + 0.1 * n for n in range(len(idx))])
+
+
+class FakeSparse:
+    def embed_documents(self, texts):
+        return [_sv(t.split(), 1.0 + 0.37 * i) for i, t in enumerate(texts)]
+
+    def embed_query(self, text):
+        from qdrant_client import models as m
+
+        words = [w.strip("?") for w in text.lower().split() if w.strip("?")]
+        return m.SparseVector(indices=sorted({zlib.crc32(w.encode()) for w in words}), values=[1.0] * len({zlib.crc32(w.encode()) for w in words}))
+
+
+class FakeDense:
+    def __init__(self, vector, probe=None):
+        self.vector, self.probe = vector, probe
+
+    def embed_query(self, text):
+        return self.vector
+
+    def embed_documents(self, texts):
+        return np.stack([self.probe if self.probe is not None else V[0] for _ in texts])
+
+
+def _top_cosine(target):
+    """A unit query whose cosine with V[0] is `target` and near 0 with the other rows."""
+    rng = np.random.default_rng(3)
+    o = rng.normal(size=DIM)
+    for row in V:
+        o -= np.dot(o, row) * row
+    o /= np.linalg.norm(o)
+    return (target * V[0] + np.sqrt(1 - target**2) * o).astype(np.float32)
+
+
+def _hybrid(client, dense_vector, **kw):
+    index = qs.QdrantIndex.build(client, CH2, V, sparse=FakeSparse().embed_documents([c.text for c in CH2]))
+    h = qs.QdrantHybrid(index, FakeDense(dense_vector), FakeSparse(), **kw)
+    h.load()
+    return index, h
+
+
+def test_fusion_inside_qdrant_equals_our_rrf(client):
+    query = "cors path"
+    index, h = _hybrid(client, V[2])
+    got = h.search(query, 5)
+    dense = index.search(V[2], 20)
+    sparse_pts = client.query_points(index.name, query=FakeSparse().embed_query(query), using=qs.SPARSE, limit=20, with_payload=True).points
+    sparse = [qs.Hit(chunk=qs._chunk(p.payload), score=p.score, rank=n) for n, p in enumerate(sparse_pts, start=1)]
+    want = rrf([dense, sparse], 5, 60)
+    assert [x.chunk.id for x in got] == [x.chunk.id for x in want]
+    assert [x.score for x in got] == pytest.approx([x.score for x in want], abs=1e-9)
+    assert h.status() == {"retrieval": "qdrant-hybrid"}
+
+
+def test_fused_results_respect_project(client):
+    _, h = _hybrid(client, V[5])
+    assert {x.chunk.project for x in h.search("path cors", 4, project="b")} == {"b"}
+
+
+def test_gate_matches_hybrid_retriever(client):
+    _, strong = _hybrid(client, _top_cosine(0.9))
+    assert strong.search("how?", 3) == []  # nothing searchable: no results whatever dense says
+    assert strong.search("zebra", 3) != []  # no lexical match, dense strong enough
+    client.delete_collection(qs.collection_name(CH2))
+    _, weak = _hybrid(client, _top_cosine(0.5))
+    assert weak.search("zebra", 3) == []
+    assert weak.search("cors", 3) != []
+
+
+def test_search_needs_load_and_parity(client):
+    index = qs.QdrantIndex.build(client, CH2, V, sparse=FakeSparse().embed_documents([c.text for c in CH2]))
+    h = qs.QdrantHybrid(index, FakeDense(V[0], probe=_vecs(1, seed=11)[0]), FakeSparse())
+    with pytest.raises(RuntimeError, match="not loaded"):
+        h.search("cors", 3)
+    h.load()
+    assert h.status()["retrieval"] != "qdrant-hybrid"
+    with pytest.raises(RuntimeError, match="not loaded"):
+        h.search("cors", 3)
