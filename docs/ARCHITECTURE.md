@@ -21,7 +21,8 @@
 ```
 rag-eval-gate/
   data/            fetch_docs.py (pinned SHAs), chunks.jsonl (generated), raw/ (gitignored)
-  rag/             chunk.py, bm25.py, dense.py, fusion.py, rerank.py, generate.py,
+  rag/             document.py, loaders/ (markdown, pdf, html, registry), ingest.py,
+                   chunk.py, bm25.py, dense.py, fusion.py, generate.py,
                    pipeline.py, build_index.py, config.py
   backend/         app.py, safety.py, tracing.py, Dockerfile
   evals/
@@ -44,9 +45,26 @@ rag-eval-gate/
 5. Generator receives numbered chunks, must cite as `[n]`, and must abstain when context does not support an answer.
 6. Response streams over SSE with a final message listing citations (source file, heading anchor, snippet).
 
+## Loaders and the Document model (P1a, D14, D16)
+
+Every input format goes through one interface: a loader turns bytes into a `Document` (`rag/document.py`), which holds the extracted text plus ordered sections. Each section carries its heading path, anchor, character span, body offset and, for paged formats, the page number. Chunkers, indexes and the Ingestion Lab only see `Document`, so a new format needs only a new loader.
+
+```
+ .md / .markdown ──► rag/loaders/markdown.py ─┐
+ .pdf            ──► rag/loaders/pdf.py      ─┼──► Document ──► rag/chunk.py (chunk_document) ──► chunks
+ .html / .htm    ──► rag/loaders/html.py     ─┘      rag/loaders/registry.py picks the loader by suffix
+ image (later)   ──► OCR or vision loader
+```
+
+- **Markdown:** sections at `#`, `##`, `###` outside fenced code (CommonMark fence rules); explicit heading ids (`{ #id }`, `{#id}`); optional front matter removal for uploads; FastAPI code includes resolved for the benchmark corpus.
+- **PDF** (pypdf): one section per page, linked as `file.pdf#page=N`; heading paths from the PDF outline; repeated header and footer lines removed; scanned PDFs load as empty documents with a warning; unreadable or password-protected files raise `LoadError`.
+- **HTML** (BeautifulSoup): main content only (`main`, `role=main`, largest `article`, else `body`); scripts, navigation, hidden elements and page furniture removed; sections at `h1`–`h3` built straight from the DOM, using element ids as anchors. No network access; URL fetching belongs to the Lab (P1b).
+- `python -m rag.ingest <file>` prints what each stage did: loader, sections, chunk sizes, drops and warnings.
+- The chat server never imports the PDF and HTML loaders at startup (a test enforces this), to keep memory low on Render.
+
 ## Data and index
 
-- Source: markdown under `docs/en` of each project, at pinned commit SHAs recorded in `data/SOURCES.md`.
+- Source: the FastAPI docs under `docs/en`, at the pinned commit recorded in `data/SOURCES.md` (D16).
 - Chunking: heading-aware markdown splitter. Ablate 256, 512, 1024 tokens with and without overlap.
 - Code includes: resolve `{* ../../docs_src/... *}` style directives so code-heavy answers have context. Decide after inspecting raw files in P0.
 - API reference pages built by mkdocstrings may be empty stubs in raw markdown; ingest docstrings from source or exclude those pages (decide in P0).

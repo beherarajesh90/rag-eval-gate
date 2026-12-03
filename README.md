@@ -12,10 +12,11 @@ P0, the walking skeleton, is deployed end to end on free tiers: FastAPI docs onl
 ## How it works
 
 1. **Ingestion** (`rag/fetch_docs.py`, `rag/chunk.py`): FastAPI docs pinned to one commit, English pages only. A heading-aware markdown chunker resolves the docs' code-include directives and keeps each chunk's page anchor, so every citation links to the exact section on fastapi.tiangolo.com.
-2. **Retrieval** (`rag/bm25.py`): BM25 over chunk text plus its heading path, with question words like "how" and "what" dropped from queries.
-3. **Generation** (`rag/generate.py`, `rag/llm.py`): Groq `openai/gpt-oss-120b`. The prompt allows only facts from the numbered passages, requires `[n]` citations, and defines one exact abstention sentence.
-4. **API** (`backend/app.py`): FastAPI streams Server-Sent Events (`citations`, `token`, `cited`, `done`, `error`). Per-client rate limit, global daily cap, input length limit, and CORS locked to the frontend origin.
-5. **Frontend** (`frontend/`): Next.js chat page that streams the answer, highlights the passages it cites, and shows a wake-up message while the free backend starts.
+2. **Loaders** (`rag/document.py`, `rag/loaders/`): markdown, PDF and HTML each load into one `Document` model (text plus sections with headings, anchors and character spans), so chunking and retrieval work the same for any input. Try it on any file: `python -m rag.ingest path/to/file.pdf` prints the sections, chunk sizes and what was dropped.
+3. **Retrieval** (`rag/bm25.py`): BM25 over chunk text plus its heading path, with question words like "how" and "what" dropped from queries.
+4. **Generation** (`rag/generate.py`, `rag/llm.py`): Groq `openai/gpt-oss-120b`. The prompt allows only facts from the numbered passages, requires `[n]` citations, and defines one exact abstention sentence.
+5. **API** (`backend/app.py`): FastAPI streams Server-Sent Events (`citations`, `token`, `cited`, `done`, `error`). Per-client rate limit, global daily cap, input length limit, and CORS locked to the frontend origin.
+6. **Frontend** (`frontend/`): Next.js chat page that streams the answer, highlights the passages it cites, and shows a wake-up message while the free backend starts.
 
 Measured on the live service: first token in under 1 second; about 750 tokens per request.
 

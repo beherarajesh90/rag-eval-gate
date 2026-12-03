@@ -112,3 +112,17 @@ Inspected at the default branches (Pydantic `fe726a9`, Starlette `f921737`). Pin
   - Jinja-style placeholders filled by a docs hook (`docs/plugins/main.py`): `{{ conversion_table_* }}`, `{{ schema_mappings_table }}`, `{{ version }}`, and `{{ pydantic_settings }}`, which pulls the whole pydantic-settings README from another repository. Ruling for P1: replace each placeholder with a visible `[generated content omitted: <name>]` marker; drop `concepts/pydantic_settings.md` if it is empty after that. Generating the conversion tables is a later option.
   - Site: `https://docs.pydantic.dev/latest/<path>/#<anchor>`.
 - **Starlette:** 24 flat markdown pages, about 160 KB; inline code; no stubs, includes or placeholders. Site URL in `mkdocs.yml` is `https://starlette.dev`; verify the page URL form before building citations.
+
+### P1a loader findings on real documents (2026-12-03)
+
+Ran `python -m rag.ingest` on an arXiv PDF with an outline ("Attention Is All You Need", 15 pages), a one-page PDF without an outline, the FastAPI CORS page and the Wikipedia article on retrieval-augmented generation. Fixed, each with a failing test first:
+- Inline elements (`<code>`, `<em>`) split HTML paragraphs into separate blocks.
+- Heading permalink symbols (`¶`), Wikipedia edit links, language menus and print footers leaked into the text. They are now removed by class or id token (readability-style), unless the element wraps section headings; hidden and `aria-hidden` elements are removed too.
+- PDF title fell back to the first outline entry ("Introduction"); it now falls back to the file name.
+
+Known limits, not fixed:
+- Text inside PDF figures is extracted as one word per line (attention-map labels in the arXiv paper). It adds noise to a few chunks.
+- PDF page 1 of a paper sits under "Page 1" when the outline starts on a later page.
+- Wikipedia citation markers (`[1][2]`) stay in the text.
+- Two-column PDFs were not tested; reading order depends on pypdf.
+

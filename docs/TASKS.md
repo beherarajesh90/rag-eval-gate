@@ -18,7 +18,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 
 ## P1: Retrieval and ablations
 - [ ] Benchmark memory and latency of dense model and reranker against Render's 512 MB (D13, D14)
-- [ ] Loader interface with markdown, PDF and HTML adapters (D14)
+- [x] Loader interface with markdown, PDF and HTML adapters (D14); `python -m rag.ingest`
 - [ ] Chunking strategies: fixed with overlap, recursive, heading-aware, semantic (D14)
 - [ ] Dense retrieval (fastembed bge-small, vectors built offline), RRF fusion (D15)
 - [ ] Cross-encoder rerank; benchmark CPU p50/p95
