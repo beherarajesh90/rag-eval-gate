@@ -83,7 +83,7 @@ Exact model tags (Ollama, OpenRouter) and dimensions are confirmed when the plan
 ### Selection rule
 
 - Selection is staged, not a full grid: dense models alone (dense recall), then sparse models alone, then the best dense with the best sparse fused (Qdrant fusion and our RRF), then each second-stage reranker on that fused list. Each stage keeps its winner.
-- Models are chosen on the dev split (`v1.jsonl`); the held-out split (`test.jsonl`) is run once, to confirm the final pipeline, and its number is the one published.
+- Models are chosen on the dev split; the test split is run once, to confirm the final pipeline, and its number is the one published. Both splits live in one versioned file (`evals/golden/v0/items.jsonl`, a `split` field per item).
 - "Better" means a paired bootstrap on the same questions shows a difference whose interval excludes 0 (the D7 method), not non-overlapping per-model intervals.
 - If no candidate beats the cheaper one, the cheaper one wins, and the report says the golden set could not separate them. With a small v0 that is a likely and acceptable outcome: the table still shows the measured gaps.
 - The report names two results: the quality winner and the best model that can serve on one CPU. If they differ, the hosting decision chooses between them (a laptop-only or hosted winner needs a GPU host or a hosted endpoint). A hosted model never embeds uploads; if one serves the benchmark, uploads use the best local model in their own named vector.
