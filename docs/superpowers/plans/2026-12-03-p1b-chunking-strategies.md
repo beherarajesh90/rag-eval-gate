@@ -139,7 +139,7 @@
 - Test: `tests/test_chunk_stats.py`
 
 **Interfaces:**
-- Produces: `ChunkStats` (frozen dataclass): `count: int`, `tokens_min: int`, `tokens_median: float`, `tokens_max: int`, `coverage: float` (share of non-whitespace characters of `doc.text` inside at least one span, 0 to 1; 0.0 for an empty document), `overlap_ratio: float` (total span characters divided by covered characters; 1.0 means no overlap), `cross_section: int` (chunks whose span crosses a section boundary), `split_code_blocks: int | None` (fenced code blocks in `doc.text` not wholly inside one chunk's span, counted once each; `None` when `doc.report.loader != "markdown"`, because the PDF and HTML loaders keep no fences in the text, so a count of 0 would be false).
+- Produces: `ChunkStats` (frozen dataclass): `count: int`, `tokens_min: int`, `tokens_median: float`, `tokens_max: int`, `coverage: float` (share of non-whitespace characters of `doc.text` inside at least one span, 0 to 1; 0.0 for an empty document), `overlap_ratio: float` (total span characters divided by covered characters; 1.0 means no overlap), `cross_section: int` (chunks whose span crosses a section boundary), `split_code_blocks: int | None` (fenced code blocks in `doc.text` not wholly inside one chunk's span, counted once each; `None` when `doc.report.loader != "markdown"`, because the PDF and HTML loaders keep no fences in the text, so a count of 0 would be false), `split_tables: int | None` (tables not wholly inside one chunk's span; a table is a run of at least two consecutive lines that start with `|` (markdown) or contain ` | ` (HTML loader rows); `None` for PDF, whose text has no table markup).
 - Produces: `chunk_stats(doc: Document, chunks: list[Chunk]) -> ChunkStats`. Chunks with `start == -1` raise `ValueError` (stats need spans).
 
 - [ ] **Step 1: Write the failing tests:**
@@ -148,6 +148,7 @@
   - `test_split_code_block_counted_once`: a doc with one 300-token fenced block, `fixed` size 64: `split_code_blocks == 1`; `heading` with size 500: `0`.
   - `test_overlap_ratio`: `fixed` with overlap 0 gives 1.0; with overlap 8 gives more than 1.0.
   - `test_empty_document_stats`: zero chunks gives `count == 0`, sizes 0, `coverage == 0.0`, no exception.
+  - `test_split_tables_markdown_and_html`: a markdown table of 40 rows and an HTML `<table>` of 40 rows, `fixed` size 32: `split_tables == 1` each; `heading` size 500: `0`; a PDF doc gives `None`.
   - `test_split_code_blocks_is_none_for_html_and_pdf`: an HTML doc with a `<pre>` block and a PDF doc give `split_code_blocks is None`.
   - `test_stats_reject_chunks_without_spans`.
 - [ ] **Step 2: Run** `.venv/Scripts/python -m pytest tests/test_chunk_stats.py -q`. Expected: FAIL.
@@ -163,7 +164,7 @@
 
 **Interfaces:**
 - Consumes: `chunk`, `LIVE_STRATEGIES` (Task 2), `chunk_stats` (Task 5).
-- Produces: `python -m rag.ingest <file> [--strategy {heading,fixed,recursive}] [--size N] [--overlap N] [--compare]`. `--max-tokens` is replaced by `--size` (default 500). `--compare` prints one row per live strategy: strategy, chunks, tokens min/median/max, coverage, cross-section chunks, split code blocks (`n/a` when the stat is `None`). Invalid parameters print `error: <message>` to stderr and exit 2.
+- Produces: `python -m rag.ingest <file> [--strategy {heading,fixed,recursive}] [--size N] [--overlap N] [--compare]`. `--max-tokens` is replaced by `--size` (default 500). `--compare` prints one row per live strategy: strategy, chunks, tokens min/median/max, coverage, cross-section chunks, split code blocks, split tables (`n/a` when the stat is `None`). Invalid parameters print `error: <message>` to stderr and exit 2.
 
 - [ ] **Step 1: Write the failing tests** in `tests/test_ingest.py`:
   - `test_cli_strategy_and_size`: `--strategy fixed --size 64 --overlap 8` on a markdown fixture prints `strategy: fixed` and a chunk count matching `chunk(doc, "fixed", size=64, overlap=8)`.
