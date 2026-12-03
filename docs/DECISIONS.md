@@ -138,7 +138,7 @@ Ran `python -m rag.ingest --compare` (size 256, overlap 32) on the FastAPI CORS 
 
 ### P1c dense retrieval findings (2026-12-03)
 
-- Spot check, anecdotal (16 questions, judged by reading the pages; P1d replaces it): for 8 questions phrased without the docs' words, BM25 found a right page in its top 4 for 5, hybrid for 8. The 5 smoke questions still pass with hybrid (model test).
+- Spot check, anecdotal (16 questions, judged by reading the pages; P1d replaces it): for 8 questions phrased without the docs' words, BM25 found a right page in its top 4 for 5, hybrid for 8 (for "protect an endpoint so only logged-in users can call it", any page under `tutorial/security/` counts). The 5 smoke questions still pass with hybrid (model test).
 - Nonsense gate: with bge-small and the query instruction, nonsense reached a top cosine of 0.617 ("asdf qwer zxcv") while real questions started at 0.663, so `MIN_DENSE_SCORE` is 0.64, not the planned 0.5. The margin is thin and was tuned on the same questions.
 - Corpus vectors take 714 s and peak at 1252 MB locally on one thread, which confirms they must be built offline. The parity check compares the deployed model's embedding of chunk 0 with the committed row, because the image downloads the model at build time without a pinned revision.
 - The corpus contains internal pages (`_llm-test`, translation guides) that surface for vague queries. Candidates for exclusion when the golden set shows they hurt.

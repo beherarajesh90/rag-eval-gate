@@ -21,7 +21,7 @@ P0, the walking skeleton, is deployed end to end on free tiers: FastAPI docs onl
    | fixed | 24 | 16 | 3 |
    | recursive | 25 | 17 | 1 |
 
-4. **Retrieval** (`rag/bm25.py`, `rag/dense.py`, `rag/hybrid.py`): BM25 over chunk text plus its heading path, and dense search with bge-small (ONNX, vectors built offline), fused with reciprocal rank fusion. The model loads in the background; until it is ready, or if it fails, BM25 answers alone. In a spot check of 8 questions that avoid the docs' own words (anecdotal; the golden set in P1d measures properly), BM25 found the right page in its top 4 for 5 and hybrid for 8:
+4. **Retrieval** (`rag/bm25.py`, `rag/dense.py`, `rag/hybrid.py`): BM25 over chunk text plus its heading path, and dense search with bge-small (ONNX, vectors built offline), fused with reciprocal rank fusion. The model loads in the background; until it is ready, or if it fails, BM25 answers alone. In a spot check of 8 questions that avoid the docs' own words (anecdotal; the golden set in P1d measures properly), BM25 found the right page in its top 4 for 5 and hybrid for 8 (for the login question, any page under `tutorial/security/` counts):
 
    | question | BM25 top 4 | hybrid top 4 |
    |---|---|---|
