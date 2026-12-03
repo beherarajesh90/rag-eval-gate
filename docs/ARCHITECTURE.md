@@ -73,7 +73,7 @@ Every input format goes through one interface: a loader turns bytes into a `Docu
 
 Every chunk carries `start` and `end`, a span into `Document.text` in Python string offsets (code points). Fixed, recursive and semantic chunk text is exactly `text[start:end]`; a heading chunk's span covers its body lines, not the heading prefix. Browsers index strings in UTF-16 units, so the Lab API must send text slices or convert offsets before highlighting. Chunks read from the committed `data/chunks.jsonl` have no spans (`-1`).
 
-`rag.chunk_stats.chunk_stats(doc, chunks)` reports sizes, coverage of non-whitespace text, overlap ratio, chunks that cross a section boundary, and fenced code blocks and tables cut across chunks (`None` where the loader keeps no such markup: no code fences in PDF or HTML text, no tables in PDF text). `python -m rag.ingest <file> --compare` prints these for every strategy.
+`rag.chunk_stats.chunk_stats(doc, chunks)` reports sizes, coverage of non-whitespace section-body text (heading lines excluded, since heading chunks repeat them as a prefix), overlap ratio, chunks that cross a section boundary, and fenced code blocks and tables cut across chunks (`None` where the loader keeps no such markup: no code fences in PDF or HTML text, no tables in PDF text). `python -m rag.ingest <file> --compare` prints these for every strategy.
 
 Scoring rule for the ablation (P1d): a span-based chunk is a hit when its span overlaps the gold section's span, never by its `anchor`, which only names the section where the chunk starts.
 

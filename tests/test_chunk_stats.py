@@ -18,16 +18,11 @@ def _md(text: str = MD):
     return load_markdown(text, project="p", source="a.md", url="https://x/a")
 
 
-def _nonspace(text: str) -> int:
-    return sum(not ch.isspace() for ch in text)
-
-
 def test_stats_for_heading_chunks_have_no_cross_section():
     doc = _md()
     stats = chunk_stats(doc, chunk(doc, "heading", size=500))
     assert stats.cross_section == 0
-    body = sum(_nonspace(doc.text[s.body_start : s.end]) for s in doc.sections)
-    assert stats.coverage == pytest.approx(body / _nonspace(doc.text))
+    assert stats.coverage == 1.0  # every body character; heading lines are prefixes, not spans
     assert stats.count == 4
 
 

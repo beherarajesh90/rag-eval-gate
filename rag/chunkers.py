@@ -25,6 +25,7 @@ _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
 LIVE_STRATEGIES: tuple[str, ...] = ("heading", "fixed", "recursive")
 MIN_SIZE = 16
+MAX_SIZE = 4096  # bounds work per chunk on user-chosen sizes (the Lab passes them through)
 
 
 def chunk(doc: Document, strategy: str = "heading", *, size: int = 500, overlap: int = 0) -> list[Chunk]:
@@ -33,6 +34,8 @@ def chunk(doc: Document, strategy: str = "heading", *, size: int = 500, overlap:
         raise ValueError(f"Unknown chunking strategy {strategy!r}; choose one of {', '.join(LIVE_STRATEGIES)}.")
     if size < MIN_SIZE:
         raise ValueError(f"Chunk size {size} is too small; use at least {MIN_SIZE} tokens.")
+    if size > MAX_SIZE:
+        raise ValueError(f"Chunk size {size} is too large; use at most {MAX_SIZE} tokens.")
     if overlap < 0:
         raise ValueError(f"Overlap {overlap} is negative.")
     if overlap * 2 > size:
@@ -64,6 +67,8 @@ class _ChunkMaker:
             end -= 1
         if start >= end:
             return
+        if self.chunks and end <= self.chunks[-1].end:
+            return  # wholly inside the previous chunk (overlap ran past this piece)
         i = bisect_right(self.starts, start) - 1
         section = self.doc.sections[i] if i >= 0 else None
         anchor = section.anchor if section else ""
@@ -114,8 +119,8 @@ def chunk_fixed(doc: Document, *, size: int, overlap: int) -> list[Chunk]:
             word = nxt
             while word < end and not text[word - 1].isspace():
                 word += 1
-            if word < end:
-                nxt = word
+            # No word start inside the overlap window: restart at the cut, never mid-word.
+            nxt = word if word < end else end
         nxt = _skip_space(text, nxt)
         pos = nxt if nxt > pos else _skip_space(text, end)
     return maker.chunks
@@ -228,6 +233,8 @@ def chunk_semantic(doc: Document, *, embed: Embed, size: int = 500, percentile: 
     Needs an embedding model, so it is not one of LIVE_STRATEGIES."""
     if size < MIN_SIZE:
         raise ValueError(f"Chunk size {size} is too small; use at least {MIN_SIZE} tokens.")
+    if size > MAX_SIZE:
+        raise ValueError(f"Chunk size {size} is too large; use at most {MAX_SIZE} tokens.")
     text = doc.text
     units = _sentence_units(text)
     if not units:

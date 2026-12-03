@@ -193,10 +193,15 @@ def chunk_document(doc: Document, max_tokens: int = 500) -> list[Chunk]:
         url = f"{doc.url}#{section.anchor}" if section.anchor else doc.url
         cursor = section.body_start
         for n, part in enumerate(_pack(blocks, budget, "\n\n")):
+            if not part.strip():
+                continue  # whitespace-only tail of an unclosed fence: nothing to retrieve
             start, end = _locate(doc.text, part, cursor, section.end)
             if start < 0:
-                start, end = section.body_start, section.end
-            cursor = end
+                # Not expected (packed lines are substrings of the body); keep the span
+                # ordered and inside the unread rest of the section, and do not advance.
+                start, end = cursor, section.end
+            else:
+                cursor = end
             chunks.append(
                 Chunk(
                     id=f"{doc.project}:{doc.source}#{section.anchor}:{n}",
