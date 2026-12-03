@@ -1,0 +1,50 @@
+name: retrieval-check
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MODEL_CACHE_DIR: ${{ github.workspace }}/models
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: constraints.txt
+      - name: Install
+        run: pip install -c constraints.txt ".[dev]"
+      - name: Cache the embedding model
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: fastembed-${{ hashFiles('constraints.txt', 'rag/embed.py') }}
+      - name: Download the embedding model
+        run: python -m rag.embed --download --cache-dir "$MODEL_CACHE_DIR"
+      - name: Unit tests
+        run: pytest -q
+      - name: Retrieval on the golden set
+        run: python -m evals.run_retrieval --systems bm25,hybrid --split all --out evals/results/latest.json
+      - name: Gate against the baseline
+        run: |
+          set -o pipefail
+          python -m evals.ci_gate evals/results/baseline.json evals/results/latest.json | tee gate.md
+      - name: Summary
+        if: always()
+        run: test -f gate.md && cat gate.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retrieval-latest
+          path: evals/results/latest.json
+          if-no-files-found: ignore
