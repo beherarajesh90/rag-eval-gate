@@ -18,7 +18,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from evals.golden.schema import GoldenItem, GoldRef, read_items
+from evals.golden.schema import DEV_ONLY_QUESTIONS, GoldenItem, GoldRef, corpus_sections, read_items, split_problems, validate
 from evals.metrics.retrieval import GoldTarget, all_gold_at_k, matches, mrr_at_k, ndcg_at_k, recall_at_k
 from evals.metrics.stats import bootstrap_ci
 
@@ -130,10 +130,10 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _chunks_digest(settings) -> str:
-    from rag.build_chunks import chunk_digest, read_chunks
+def _read_corpus(settings) -> list:
+    from rag.build_chunks import read_chunks
 
-    return chunk_digest(read_chunks(Path(settings.chunks_path)))
+    return read_chunks(Path(settings.chunks_path))
 
 
 def _fmt(ci: list[float]) -> str:
@@ -151,8 +151,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     from rag.config import Settings
 
-    settings = Settings()
-    items = [i for i in read_items(args.items) if args.split == "all" or i.split == args.split]
+    from rag.build_chunks import chunk_digest
+
+    settings = Settings.from_env()
+    chunks = _read_corpus(settings)
+    all_items = read_items(args.items)
+    problems = validate(all_items, corpus_sections(chunks)) + split_problems(all_items, DEV_ONLY_QUESTIONS)
+    if problems:
+        print("The golden set does not match the corpus; fix it before scoring:", *problems, sep="\n  ", file=sys.stderr)
+        return 1
+    items = [i for i in all_items if args.split == "all" or i.split == args.split]
     systems = served_systems(settings, args.systems.split(","))
     target = lambda ref: GoldTarget(ref.source, ref.anchor)  # noqa: E731
     results = {name: evaluate(r, items, target, include_drafts=args.include_drafts) for name, r in systems.items()}
@@ -161,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
     payload = {
         "systems": results,
         "golden_digest": _sha256(args.items),
-        "chunks_digest": _chunks_digest(settings),
+        "chunks_digest": chunk_digest(chunks),
         "settings": {"top_k": settings.top_k, "min_dense_score": settings.min_dense_score, "include_drafts": args.include_drafts},
     }
     out.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8", newline="\n")

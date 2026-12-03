@@ -76,3 +76,11 @@ def test_straddling_chunk_is_credited_to_the_section_it_mostly_covers():
     straddle = Chunk("x", "fastapi", "docs/en/docs/a.md", ("cors",), "cors", "u", "t", start=cors.end - 60, end=cors.end + 20)
     assert matches([straddle], [cors], mode="any") == [0]
     assert matches([straddle], [tasks], mode="any") == [None]
+
+
+def test_gold_without_a_section_names_the_item(tmp_path):
+    import pytest
+
+    bad = [item("q9", "anything", ("docs/en/docs/a.md", "nope"))]
+    with pytest.raises(ValueError, match="q9: .*a.md#nope"):
+        run_ablation(DOCS, bad, FakeEmbedder(), EmbeddingCache(tmp_path / "e.sqlite", "fake"))

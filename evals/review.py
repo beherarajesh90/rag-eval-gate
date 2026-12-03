@@ -121,7 +121,7 @@ def _default_pool(chunks: list[Chunk]) -> tuple[Callable[[str], list[Chunk]], st
         from rag.dense import DenseIndex
         from rag.embed import Embedder
 
-        settings = Settings()
+        settings = Settings.from_env()
         dense = DenseIndex.load(Path(settings.dense_dir), chunks)
         embedder = Embedder(cache_dir=settings.model_cache_dir)
     except Exception as e:  # no model or vectors: BM25 only, and say so

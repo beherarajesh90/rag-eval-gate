@@ -65,7 +65,7 @@ def test_main_writes_json(tmp_path, monkeypatch):
     items_path = tmp_path / "items.jsonl"
     write_items(ITEMS, items_path)
     monkeypatch.setattr(rr, "served_systems", lambda settings, names: {"fake": Fake()})
-    monkeypatch.setattr(rr, "_chunks_digest", lambda settings: "d")
+    monkeypatch.setattr(rr, "_read_corpus", lambda settings: [A, B, C])
     out = tmp_path / "r.json"
     assert main(["--items", str(items_path), "--systems", "fake", "--split", "dev", "--out", str(out)]) == 0
     data = json.loads(out.read_text(encoding="utf-8"))
@@ -97,3 +97,34 @@ def _anchors(pages):
 
     chunks = read_chunks(Path(__file__).resolve().parents[1] / "data" / "chunks.jsonl")
     return sorted({(c.source, c.anchor) for c in chunks if c.source in pages})
+
+
+def _write(tmp_path, items):
+    from evals.golden.schema import write_items
+
+    path = tmp_path / "items.jsonl"
+    write_items(items, path)
+    return path
+
+
+def test_main_refuses_gold_missing_from_corpus(tmp_path, monkeypatch, capsys):
+    import evals.run_retrieval as rr
+
+    monkeypatch.setattr(rr, "_read_corpus", lambda settings: [A, B])  # no c.md
+    monkeypatch.setattr(rr, "served_systems", lambda settings, names: {"fake": Fake()})
+    path = _write(tmp_path, [item("miss", "single-hop", "c")])
+    assert main(["--items", str(path), "--systems", "fake", "--out", str(tmp_path / "r.json")]) == 1
+    assert "miss: unknown gold c.md#x" in capsys.readouterr().err
+    assert not (tmp_path / "r.json").exists()
+
+
+def test_main_reads_settings_from_env(tmp_path, monkeypatch):
+    import evals.run_retrieval as rr
+
+    seen = {}
+    monkeypatch.setenv("MIN_DENSE_SCORE", "0.5")
+    monkeypatch.setattr(rr, "_read_corpus", lambda settings: [A, B, C])
+    monkeypatch.setattr(rr, "served_systems", lambda settings, names: seen.setdefault("s", settings) and {"fake": Fake()})
+    path = _write(tmp_path, [item("hit", "single-hop", "a")])
+    assert main(["--items", str(path), "--systems", "fake", "--out", str(tmp_path / "r.json")]) == 0
+    assert seen["s"].min_dense_score == 0.5

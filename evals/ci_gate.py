@@ -31,8 +31,11 @@ def gate(baseline: dict, latest: dict, system: str = "hybrid") -> tuple[bool, st
         notes.append("Note: the golden set changed since the baseline; comparing the questions in both.")
     if baseline.get("chunks_digest") != latest.get("chunks_digest"):
         notes.append("Note: the chunks changed since the baseline.")
+    missing = sorted(set(base) - set(new))
+    if not ids:
+        return False, f"Retrieval gate, system `{system}`: FAIL, no questions in common with the baseline (wrong split or renamed ids?)."
     lines = [f"Retrieval gate, system `{system}`, {len(ids)} paired questions", "", "| metric | baseline | latest | delta | 95% interval | verdict |", "|---|---|---|---|---|---|"]
-    ok = True
+    ok = not missing
     for metric, threshold in THRESHOLDS.items():
         a = [base[i][metric] for i in ids]
         b = [new[i][metric] for i in ids]
@@ -41,6 +44,11 @@ def gate(baseline: dict, latest: dict, system: str = "hybrid") -> tuple[bool, st
         ok &= not failed
         lines.append(
             f"| {metric} | {sum(a) / len(a):.3f} | {sum(b) / len(b):.3f} | {delta:+.3f} | [{low:+.3f}, {high:+.3f}] | {'FAIL' if failed else 'pass'} |"
+        )
+    if missing:
+        notes.append(
+            f"FAIL: {len(missing)} baseline questions are missing from the latest run ({', '.join(missing)}). "
+            "Dropping questions can hide a regression; if it is intended, refresh evals/results/baseline.json in the same change."
         )
     return ok, "\n".join(lines + ([""] + notes if notes else []))
 

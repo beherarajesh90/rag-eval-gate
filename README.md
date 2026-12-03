@@ -21,7 +21,7 @@ Held-out **test split** (37 answerable questions), as served:
 | dense (bge-small) | 0.865 [0.757, 0.973] | 0.751 [0.636, 0.858] | 0.753 [0.645, 0.855] | 0.00 |
 | **hybrid (served)** | **0.838 [0.703, 0.946]** | **0.693 [0.568, 0.815]** | **0.732 [0.622, 0.840]** | **0.50 [0.17, 0.83]** |
 
-Hybrid finds more than BM25 (recall@4 +0.108, paired interval [+0.027, +0.216]). Dense alone and hybrid cannot be told apart on recall at this size; on the dev split dense ranks the right section higher (MRR@10 hybrid minus dense −0.083 [−0.155, −0.017]), while hybrid finds all sections of multi-hop questions more often. P1e (vector store and model bake-off) revisits the fusion.
+Hybrid finds more than BM25 (recall@4 +0.108, paired interval [+0.027, +0.216]). Dense alone and hybrid cannot be told apart on recall at this size; on the dev split dense ranks the right section higher (MRR@10 hybrid minus dense −0.083 [−0.155, −0.017]). On test, hybrid found all sections of 3 of 6 multi-hop questions and dense 0 of 6, too few to separate. P1e (vector store and model bake-off) revisits the fusion.
 
 Chunking ablation, **dev split** (47 answerable questions), each config rebuilt from the raw docs and scored by span overlap:
 
@@ -35,7 +35,7 @@ Chunking ablation, **dev split** (47 answerable questions), each config rebuilt 
 | recursive 256 | hybrid | 1059 | 0.723 [0.596, 0.830] | 0.646 [0.530, 0.754] | −0.106 [−0.191, −0.021] |
 | recursive 512 | hybrid | 533 | 0.830 [0.723, 0.936] | 0.753 [0.638, 0.855] | +0.000 [−0.085, +0.085] |
 
-No chunking config beats the served heading chunker; recursive at 256 is measurably worse. Fixed and recursive chunks (overlap 32) help BM25 (0.745 against 0.660), which the hybrid does not pass on. The full table, with dense and BM25 rows for every config, is in `evals/results/ablation-dev.json`.
+On recall@4, no chunking config beats the served heading chunker, and recursive at 256 is measurably worse. Recursive at 512 ranks better with hybrid (MRR@10 +0.085 [−0.004, +0.179], nDCG@10 +0.071 [−0.007, +0.153]), close to but not yet separated from heading; P1e retests it on dev. Three of the four span configs (overlap 32) raise BM25 recall@4 from 0.660 to 0.745 (paired +0.085 [0.000, +0.191]), also not separated. The full table, with dense and BM25 rows for every config, is in `evals/results/ablation-dev.json`.
 
 Reproduce: `python -m evals.run_retrieval --split test` and `python -m evals.ablate --split dev` (the ablation needs `python -m rag.fetch_docs` first). Every pull request runs `.github/workflows/retrieval-check.yml`: the full golden set, no LLM and no secrets, and it fails only when a metric drops by more than 0.05 and the paired interval of the drop excludes 0 (`python -m evals.ci_gate`).
 

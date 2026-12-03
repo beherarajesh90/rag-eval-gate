@@ -57,3 +57,23 @@ def test_main_exit_codes(tmp_path):
     w.write_text(json.dumps(results([1.0] * 26 + [0.0] * 14)))
     assert main([str(b), str(b)]) == 0
     assert main([str(b), str(w)]) == 1
+
+
+def test_questions_missing_from_latest_fail_by_name():
+    fewer = results([1.0] * 30 + [0.0] * 10)
+    fewer["systems"]["hybrid"]["per_question"] = fewer["systems"]["hybrid"]["per_question"][:-2]
+    ok, table = gate(BASE, fewer)
+    assert not ok and "q38" in table and "q39" in table and "refresh" in table
+
+
+def test_new_questions_in_latest_are_fine():
+    more = results([1.0] * 30 + [0.0] * 10 + [1.0])
+    assert gate(BASE, more)[0]
+
+
+def test_no_paired_questions_fails_clearly():
+    other = results([1.0] * 5)
+    for n, row in enumerate(other["systems"]["hybrid"]["per_question"]):
+        row["id"] = f"x{n}"
+    ok, table = gate(results([1.0] * 5), other)
+    assert not ok and "no questions" in table

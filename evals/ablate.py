@@ -95,6 +95,9 @@ def run_ablation(
     min_dense_score: float | None = None,
 ) -> dict[str, Any]:
     targets = section_targets(docs)
+    unknown = [f"{it.id}: {g}" for it in items for g in it.gold if (g.source, g.anchor) not in targets]
+    if unknown:
+        raise ValueError("gold sections missing from the loaded docs: " + "; ".join(unknown))
     target = lambda ref: targets[(ref.source, ref.anchor)]  # noqa: E731
     memo = _QueryMemo(embedder)
     rows: list[dict[str, Any]] = []
@@ -158,13 +161,17 @@ def main(argv: list[str] | None = None) -> int:
     from rag.config import Settings
     from rag.embed import MODEL_NAME, Embedder
 
-    settings = Settings()
+    settings = Settings.from_env()
     began = time.time()
     docs = load_documents(args.raw, "fastapi")
     items = [i for i in read_items(args.items) if args.split == "all" or i.split == args.split]
     cache = EmbeddingCache(args.cache, f"fastembed:{MODEL_NAME}")
     embedder = Embedder(cache_dir=settings.model_cache_dir, threads=None)
-    result = run_ablation(docs, items, embedder, cache, include_drafts=args.include_drafts, min_dense_score=settings.min_dense_score)
+    try:
+        result = run_ablation(docs, items, embedder, cache, include_drafts=args.include_drafts, min_dense_score=settings.min_dense_score)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 1
     served = chunk_digest(read_chunks(Path(settings.chunks_path)))
     rebuilt = chunk_digest(c for doc in docs for c in chunk_document(doc))
     result.update(
