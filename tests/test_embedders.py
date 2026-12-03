@@ -153,3 +153,29 @@ def test_hosted_token_guard(monkeypatch):
     with pytest.raises(RuntimeError, match="10"):
         e.embed_documents(["x" * 100])
     assert sent == []
+
+
+def test_colbert_adapter_returns_float32_matrices():
+    from evals.embedders import FastembedColbert
+
+    class Fake:
+        def embed(self, texts):
+            return iter([np.ones((len(t), 3)) for t in texts])
+
+        def query_embed(self, texts):
+            return iter([np.ones((2, 3)) for _ in texts])
+
+    e = FastembedColbert("m", model=Fake())
+    docs = e.embed_documents(["ab", "abc"])
+    assert [d.shape for d in docs] == [(2, 3), (3, 3)] and docs[0].dtype == np.float32
+    assert e.embed_query("q").shape == (2, 3)
+
+
+def test_cross_encoder_adapter_scores_in_input_order():
+    from evals.embedders import FastembedCrossEncoder
+
+    class Fake:
+        def rerank(self, query, documents):
+            return iter([float(len(d)) for d in documents])
+
+    assert FastembedCrossEncoder("m", model=Fake()).score("q", ["a", "abc"]) == [1.0, 3.0]

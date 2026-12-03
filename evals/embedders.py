@@ -163,3 +163,35 @@ class OpenAICompatDense:
 
     def embed_query(self, text: str) -> np.ndarray:
         return self._embed([self._q + text])[0]
+
+
+class FastembedColbert:
+    """Late interaction (ColBERT): one float32 matrix of token vectors per text."""
+
+    def __init__(self, model_id: str, *, threads: int | None = 1, cache_dir: str | None = None, model: Any = None) -> None:
+        if model is None:
+            import fastembed
+
+            model = fastembed.LateInteractionTextEmbedding(model_id, cache_dir=cache_dir, threads=threads)
+        self._model = model
+
+    def embed_documents(self, texts: list[str]) -> list[np.ndarray]:
+        return [np.asarray(e, dtype=np.float32) for e in self._model.embed(list(texts))]
+
+    def embed_query(self, text: str) -> np.ndarray:
+        (e,) = list(self._model.query_embed([text]))
+        return np.asarray(e, dtype=np.float32)
+
+
+class FastembedCrossEncoder:
+    """Cross-encoder: one relevance score per (query, text) pair, in input order."""
+
+    def __init__(self, model_id: str, *, threads: int | None = 1, cache_dir: str | None = None, model: Any = None) -> None:
+        if model is None:
+            from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+            model = TextCrossEncoder(model_id, cache_dir=cache_dir, threads=threads)
+        self._model = model
+
+    def score(self, query: str, texts: list[str]) -> list[float]:
+        return [float(s) for s in self._model.rerank(query, list(texts))]

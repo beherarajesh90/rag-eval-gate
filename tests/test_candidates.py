@@ -86,3 +86,10 @@ def test_parity_refuses_drift():
     other = np.roll(fresh, 1)
     with pytest.raises(CandidateFailed, match="parity"):
         check_parity(CAND, e, "a", other)
+
+
+def test_rerankers_registry():
+    from evals.candidates import RERANKERS
+
+    assert {(r.name, r.kind) for r in RERANKERS} == {("colbert", "colbert"), ("cross-encoder", "cross-encoder")}
+    assert {r.model_id for r in RERANKERS} == {"answerdotai/answerai-colbert-small-v1", "BAAI/bge-reranker-v2-m3-int8"}

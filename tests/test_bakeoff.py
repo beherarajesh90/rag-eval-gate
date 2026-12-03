@@ -154,3 +154,113 @@ def test_golden_mismatch_exits_1(tmp_path, monkeypatch):
     path = tmp_path / "items.jsonl"
     write_items([item("bad", "q", [9])], path)
     assert bk.main(["--items", str(path), "--stages", "dense", "--dense", "bge-small", "--out", str(tmp_path / "o.json")], factory=fake_factory) == 1
+
+
+from rag.bm25 import BM25Index, index_text  # noqa: E402
+from rag.fusion import rrf  # noqa: E402
+
+
+class FakeColbert:
+    def _m(self, text):
+        rows = [_hash_vec(w, 96) for w in text.lower().replace("?", "").split()] or [_hash_vec("x", 96)]
+        return np.stack(rows)
+
+    def embed_documents(self, texts):
+        return [self._m(t) for t in texts]
+
+    def embed_query(self, text):
+        return self._m(text)
+
+
+ORDER = {index_text(c): i for i, c in enumerate(CH2)}
+
+
+class FakeCross:
+    def score(self, query, texts):
+        return [float(ORDER[t]) for t in texts]  # higher chunk number ranks first
+
+
+def full_factory(candidate, threads):
+    kind = getattr(candidate, "kind", None)
+    if kind == "colbert":
+        return FakeColbert()
+    if kind == "cross-encoder":
+        return FakeCross()
+    return fake_factory(candidate, threads)
+
+
+def _ranked(row):
+    return {q["id"]: q["ranked"] for q in row["evaluation"]["per_question"]}
+
+
+def test_fusion_rows_and_winner(setup):
+    code, res, _ = setup("--stages", "fusion", "--dense", "bge-small", "--sparse", "qdrant-bm25", factory=full_factory)
+    assert code == 0
+    st = res["stages"]["fusion"]
+    assert set(st["rows"]) == {"dense-only", "fused", "served"}
+    assert st["selection"]["winner"] in ("dense-only", "fused")
+    assert "served" not in st["selection"]["survivors"]
+    assert st["pipeline"] == {"dense": "bge-small", "sparse": "qdrant-bm25"}
+
+
+def test_fusion_with_bm25s_uses_the_bm25_index(setup):
+    from evals.bakeoff_store import BakeoffStore
+
+    code, res, _ = setup("--stages", "fusion", "--dense", "bge-small", "--sparse", "bm25s", factory=full_factory)
+    st = res["stages"]["fusion"]
+    assert set(st["rows"]) == {"dense-only", "fused"} and "engine_check" not in st
+    dense = FakeDense(384)
+    store = BakeoffStore.build(CH2, dense={"d": dense.embed_documents([index_text(c) for c in CH2])})
+    bm25 = BM25Index.build(CH2)
+    got = _ranked(st["rows"]["fused"])
+    for it in ITEMS:
+        if it.category == "unanswerable":
+            continue
+        want = rrf([bm25.search(it.question, 20), store.dense("d", dense.embed_query(it.question), 20)], 10, 60)
+        assert got[it.id] == [h.chunk.id for h in want]
+
+
+def test_engine_check_with_a_native_sparse(setup):
+    code, res, _ = setup("--stages", "fusion", "--dense", "bge-small", "--sparse", "qdrant-bm25", factory=full_factory)
+    check = res["stages"]["fusion"]["engine_check"]
+    assert check["questions"] == len(ITEMS) and check["differ"] == 0
+
+
+def test_rerank_reorders_within_candidates(setup):
+    code, res, _ = setup("--stages", "fusion,rerank", "--dense", "bge-small", "--sparse", "bm25s", factory=full_factory)
+    assert code == 0
+    st = res["stages"]["rerank"]
+    assert set(st["rows"]) == {"none", "colbert", "cross-encoder"}
+    base, cross, col = _ranked(st["rows"]["none"]), _ranked(st["rows"]["cross-encoder"]), _ranked(st["rows"]["colbert"])
+    order = {c.id: i for i, c in enumerate(CH2)}
+    for qid, ids in base.items():
+        assert cross[qid] == sorted(ids, key=lambda c: -order[c])
+        assert sorted(col[qid]) == sorted(ids)
+    assert {"p50", "p95"} <= set(st["rows"]["cross-encoder"]["latency_ms"])
+    assert st["selection"]["winner"] in ("none", "colbert", "cross-encoder")
+
+
+def test_confirm_scores_only_the_chosen_pipeline(setup, tmp_path, monkeypatch):
+    # a page carries gold on one split only: test items use pages 3 and 5
+    test_items = [item("t-cors", "cors middleware", [3], split="test"), item("t-path", "path parameters", [5], split="test"), item("t-none", "zebra quantum", [], category="unanswerable", split="test")]
+    path = tmp_path / "items.jsonl"
+    write_items(ITEMS + test_items, path)
+    dev = tmp_path / "dev.json"
+    dev.write_text(json.dumps({"split": "dev", "stages": {
+        "dense": {"selection": {"winner": "bge-small"}}, "sparse": {"selection": {"winner": "bm25s"}},
+        "fusion": {"selection": {"winner": "fused"}}, "rerank": {"selection": {"winner": "cross-encoder"}}}}), encoding="utf-8")
+    out = tmp_path / "test.json"
+    code = bk.main(["--items", str(path), "--cache", str(tmp_path / "c.sqlite"), "--split", "test", "--confirm", str(dev), "--out", str(out)], factory=full_factory)
+    assert code == 0
+    res = json.loads(out.read_text(encoding="utf-8"))
+    st = res["stages"]["confirm"]
+    assert set(st["rows"]) == {"chosen", "served"}
+    assert st["pipeline"] == {"dense": "bge-small", "sparse": "bm25s", "fusion": "fused", "rerank": "cross-encoder"}
+    assert {q["split"] for q in st["rows"]["chosen"]["evaluation"]["per_question"]} == {"test"}
+    assert len(st["vs_served"]["recall@4"]) == 3
+
+
+def test_confirm_refuses_dev(setup, tmp_path):
+    with pytest.raises(SystemExit) as info:
+        setup("--confirm", str(tmp_path / "dev.json"))
+    assert info.value.code == 2

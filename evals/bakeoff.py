@@ -23,20 +23,26 @@ from typing import Any
 import numpy as np
 
 from evals.bakeoff_store import BakeoffStore
-from evals.candidates import DENSE, SPARSE, CandidateFailed, DenseCandidate, SparseCandidate, check_parity, describe, embed_cached
+from evals.candidates import DENSE, RERANKERS, SPARSE, CandidateFailed, DenseCandidate, RerankCandidate, SparseCandidate, check_parity, describe, embed_cached
 from evals.embed_cache import DEFAULT_PATH as DEFAULT_CACHE
 from evals.embedders import EmbedderUnavailable
 from evals.golden.schema import DEV_ONLY_QUESTIONS, GoldenItem, corpus_sections, read_items, split_problems, validate
 from evals.metrics.retrieval import GoldTarget
 from evals.run_retrieval import DEFAULT_ITEMS, _sha256, evaluate
+from evals.metrics.stats import paired_delta
 from evals.select import select
 from rag.bm25 import BM25Index, index_text
+from rag.fusion import rrf
 from rag.types import Chunk, Hit
 
 K_VALUES = (1, 4, 10)
 DEPTH = max(K_VALUES)
 PRIMARY = "recall@4"
-STAGES = ("dense", "sparse")
+STAGES = ("dense", "sparse", "fusion", "rerank")
+CANDIDATES, RRF_K = 20, 60
+FUSION_COST = {"dense-only": (0,), "fused": (1,)}
+RERANK_COST = {"none": (0,), "colbert": (1,), "cross-encoder": (2,)}
+RERANK_BY_NAME = {r.name: r for r in RERANKERS}
 WARMUP, PASSES = 5, 3
 DENSE_BY_NAME = {c.name: c for c in DENSE}
 SPARSE_BY_NAME = {c.name: c for c in SPARSE}
@@ -195,12 +201,174 @@ def run_sparse(cands: list[SparseCandidate], chunks: list[Chunk], items: list[Go
     return {"rows": rows, "selection": selection, "cpu_winner": selection["winner"] if selection else None}
 
 
+class _Pipeline:
+    """Cached vectors and loaded models for one dense model D and one sparse model S, plus
+    optional rerankers, over one in-memory store. Scored runs use cached query vectors;
+    `live` re-embeds each question with one-thread models for latency."""
+
+    def __init__(self, D: DenseCandidate, S: SparseCandidate, chunks: list[Chunk], questions: list[str], cache: Path, factory: Factory, *, served: bool = False, rerankers: tuple = ()) -> None:
+        texts = [index_text(c) for c in chunks]
+        self.D, self.S, self._factory = D, S, factory
+        self.texts = {c.id: t for c, t in zip(chunks, texts)}
+        self.bm25 = BM25Index.build(chunks)
+        dense_cands = [D] + ([DENSE_BY_NAME["bge-small"]] if served and D.name != "bge-small" else [])
+        dense: dict[str, np.ndarray] = {}
+        self.qd: dict[str, dict[str, np.ndarray]] = {}
+        for cand in dense_cands:
+            emb = factory(cand, None)
+            docs = embed_cached(cand, emb, texts, "doc", cache)
+            check_parity(cand, emb, texts[0], docs[0])
+            dense[cand.name] = docs
+            self.qd[cand.name] = dict(zip(questions, embed_cached(cand, emb, questions, "query", cache)))
+        sparse: dict[str, tuple[list, bool]] = {}
+        self.qs: dict[str, Any] = {}
+        if S.model_id != "bm25s":
+            se = factory(S, None)
+            sparse[S.name] = (se.embed_documents(texts), S.idf)
+            self.qs = {q: se.embed_query(q) for q in questions}
+        colbert: dict[str, list] = {}
+        self.qc: dict[str, np.ndarray] = {}
+        self.models: dict[str, Any] = {}
+        for rr in rerankers:
+            m = factory(rr, None)
+            self.models[rr.name] = m
+            if rr.kind == "colbert":
+                colbert[rr.name] = m.embed_documents(texts)
+                self.qc = {q: m.embed_query(q) for q in questions}
+        self.store = BakeoffStore.build(chunks, dense=dense, sparse=sparse, colbert=colbert)
+        self._live: dict[str, Any] = {}
+
+    def _sparse_hits(self, q: str, k: int, qsparse: Any = None) -> list[Hit]:
+        if self.S.model_id == "bm25s":
+            return self.bm25.search(q, k)
+        return self.store.sparse(self.S.name, self.qs[q] if qsparse is None else qsparse, k)
+
+    def base(self, fusion: str, q: str, k: int, *, qvec: Any = None, qsparse: Any = None) -> list[Hit]:
+        vec = self.qd[self.D.name][q] if qvec is None else qvec
+        if fusion == "dense-only":
+            return self.store.dense(self.D.name, vec, k)
+        depth = max(k, CANDIDATES)
+        return rrf([self._sparse_hits(q, depth, qsparse), self.store.dense(self.D.name, vec, depth)], k, RRF_K)
+
+    def served(self, q: str, k: int) -> list[Hit]:
+        depth = max(k, CANDIDATES)
+        return rrf([self.bm25.search(q, depth), self.store.dense("bge-small", self.qd["bge-small"][q], depth)], k, RRF_K)
+
+    def rerank(self, name: str, q: str, cands: list[Hit], k: int, *, model: Any = None, qmulti: Any = None) -> list[Hit]:
+        if name == "none":
+            return cands[:k]
+        if RERANK_BY_NAME[name].kind == "colbert":
+            return self.store.rerank(name, self.qc[q] if qmulti is None else qmulti, cands, k)
+        scores = (model or self.models[name]).score(q, [self.texts[h.chunk.id] for h in cands])
+        order = sorted(range(len(cands)), key=lambda i: -scores[i])[:k]
+        return [Hit(chunk=cands[i].chunk, score=float(scores[i]), rank=n) for n, i in enumerate(order, start=1)]
+
+    def pipeline(self, fusion: str, rerank: str, q: str, k: int) -> list[Hit]:
+        return self.rerank(rerank, q, self.base(fusion, q, max(k, CANDIDATES)), k)
+
+    def _one_thread(self, cand: Any) -> Any:
+        if cand.name not in self._live:
+            local = getattr(cand, "runtime", "fastembed") == "fastembed"
+            self._live[cand.name] = self._factory(cand, 1 if local else None)
+        return self._live[cand.name]
+
+    def live(self, fusion: str, rerank: str, q: str) -> list[Hit]:
+        """End to end with every question embedded now, one CPU thread for local models."""
+        vec = self._one_thread(self.D).embed_query(q)
+        qsparse = self._one_thread(self.S).embed_query(q) if fusion == "fused" and self.S.model_id != "bm25s" else None
+        cands = self.base(fusion, q, CANDIDATES, qvec=vec, qsparse=qsparse)
+        return self.rerank_live(rerank, q, cands)
+
+    def rerank_live(self, rerank: str, q: str, cands: list[Hit]) -> list[Hit]:
+        if rerank == "none":
+            return cands[:DEPTH]
+        cand = RERANK_BY_NAME[rerank]
+        m = self._one_thread(cand)
+        if cand.kind == "colbert":
+            return self.rerank(rerank, q, cands, DEPTH, qmulti=m.embed_query(q))
+        return self.rerank(rerank, q, cands, DEPTH, model=m)
+
+
+def _accepted_questions(items: list[GoldenItem]) -> list[str]:
+    return list(dict.fromkeys(i.question for i in items if i.status == "accepted"))
+
+
+def _stage_error(e: Exception) -> dict[str, Any]:
+    return {"error": _not_run(e)["reason"], "rows": {}, "selection": None}
+
+
+def run_fusion(D: DenseCandidate, S: SparseCandidate, chunks: list[Chunk], items: list[GoldenItem], cache: Path, factory: Factory) -> dict[str, Any]:
+    served = (D.name, S.name) != ("bge-small", "bm25s")
+    questions = _accepted_questions(items)
+    try:
+        pipe = _Pipeline(D, S, chunks, questions, cache, factory, served=served)
+    except Exception as e:
+        return _stage_error(e)
+    rows: dict[str, dict] = {}
+    for name in FUSION_COST:
+        rows[name] = {"status": "ok", "evaluation": evaluate(_Retriever(lambda q, k, f=name: pipe.base(f, q, k)), items, _target, k_values=K_VALUES)}
+        try:
+            rows[name]["latency_ms"] = _latency(lambda q, f=name: pipe.live(f, "none", q), questions, _runtime_label(D))
+        except Exception as e:
+            rows[name]["latency_ms"] = {"error": _not_run(e)["reason"], "runtime": _runtime_label(D)}
+    if served:
+        rows["served"] = {"status": "ok", "evaluation": evaluate(_Retriever(pipe.served), items, _target, k_values=K_VALUES)}
+    result: dict[str, Any] = {"pipeline": {"dense": D.name, "sparse": S.name}, "rows": rows}
+    result["selection"] = _selection({n: rows[n] for n in FUSION_COST}, items, lambda n: FUSION_COST[n])
+    if S.model_id != "bm25s":  # same inputs through Qdrant's own fusion must rank the same
+        asked = [i for i in items if i.status == "accepted"]
+        differ = sum(
+            [h.chunk.id for h in pipe.store.fused(D.name, pipe.qd[D.name][i.question], S.name, pipe.qs[i.question], DEPTH, candidates=CANDIDATES, rrf_k=RRF_K)]
+            != [h.chunk.id for h in pipe.base("fused", i.question, DEPTH)]
+            for i in asked
+        )
+        result["engine_check"] = {"questions": len(asked), "differ": differ}
+    return result
+
+
+def run_rerank(D: DenseCandidate, S: SparseCandidate, fusion: str, chunks: list[Chunk], items: list[GoldenItem], cache: Path, factory: Factory) -> dict[str, Any]:
+    questions = _accepted_questions(items)
+    try:
+        pipe = _Pipeline(D, S, chunks, questions, cache, factory, rerankers=RERANKERS)
+    except Exception as e:
+        return _stage_error(e)
+    rows: dict[str, dict] = {}
+    for name in RERANK_COST:
+        rows[name] = {"status": "ok", "evaluation": evaluate(_Retriever(lambda q, k, r=name: pipe.pipeline(fusion, r, q, k)), items, _target, k_values=K_VALUES)}
+        try:
+            rows[name]["latency_ms"] = _latency(lambda q, r=name: pipe.live(fusion, r, q), questions, "cpu-1-thread")
+            if name != "none":
+                rows[name]["rerank_ms"] = _latency(lambda q, r=name: pipe.rerank_live(r, q, pipe.base(fusion, q, CANDIDATES)), questions, "cpu-1-thread")
+        except Exception as e:
+            rows[name]["latency_ms"] = {"error": _not_run(e)["reason"], "runtime": "cpu-1-thread"}
+    return {"pipeline": {"dense": D.name, "sparse": S.name, "fusion": fusion, "candidates": CANDIDATES}, "rows": rows, "selection": _selection(rows, items, lambda n: RERANK_COST[n])}
+
+
+def run_confirm(dev: dict[str, Any], chunks: list[Chunk], items: list[GoldenItem], cache: Path, factory: Factory) -> dict[str, Any]:
+    """The test split, once: the pipeline the dev run chose against the served one."""
+    win = {stage: dev["stages"][stage]["selection"]["winner"] for stage in STAGES}
+    D, S = DENSE_BY_NAME[win["dense"]], SPARSE_BY_NAME[win["sparse"]]
+    rerankers = (RERANK_BY_NAME[win["rerank"]],) if win["rerank"] != "none" else ()
+    pipe = _Pipeline(D, S, chunks, _accepted_questions(items), cache, factory, served=True, rerankers=rerankers)
+    rows = {
+        "chosen": {"status": "ok", "evaluation": evaluate(_Retriever(lambda q, k: pipe.pipeline(win["fusion"], win["rerank"], q, k)), items, _target, k_values=K_VALUES)},
+        "served": {"status": "ok", "evaluation": evaluate(_Retriever(pipe.served), items, _target, k_values=K_VALUES)},
+    }
+    ids = _answerable(items)
+    per = {n: {q["id"]: q for q in r["evaluation"]["per_question"]} for n, r in rows.items()}
+    vs = {m: [float(x) for x in paired_delta([per["served"][i][m] for i in ids], [per["chosen"][i][m] for i in ids])] for m in (PRIMARY, "mrr@10", "ndcg@10")}
+    return {"pipeline": win, "rows": rows, "selection": None, "vs_served": vs}
+
+
 def _fmt(ci: list[float]) -> str:
     return f"{ci[0]:.3f} [{ci[1]:.3f}, {ci[2]:.3f}]"
 
 
 def _print_stage(stage: str, result: dict[str, Any], split: str) -> None:
     print(f"\n== {stage} ==")
+    if "error" in result:
+        print(f"stage not run: {result['error']}")
+        return
     print(f"{'name':20} {'status':8} {'recall@4':22} {'mrr@10':22} {'ndcg@10':22} {'recall@4 vs winner':24} latency p50/p95 ms")
     sel = result["selection"] or {}
     for name, row in result["rows"].items():
@@ -213,7 +381,12 @@ def _print_stage(stage: str, result: dict[str, Any], split: str) -> None:
         lat = row.get("latency_ms", {})
         lat_s = f"{lat['p50']:.1f}/{lat['p95']:.1f} ({lat['runtime']})" if "p50" in lat else lat.get("error", "-")
         print(f"{name:20} {'ok':8} {_fmt(a['recall@4']):22} {_fmt(a['mrr@10']):22} {_fmt(a['ndcg@10']):22} {(_fmt(delta) if delta else '-'):24} {lat_s}")
-    print(f"winner: {sel.get('winner')}   cpu winner: {result.get('cpu_winner')}")
+    if "vs_served" in result:
+        print("chosen minus served: " + ", ".join(f"{m} {_fmt(v)}" for m, v in result["vs_served"].items()))
+    if "engine_check" in result:
+        print(f"Qdrant fusion vs our RRF: {result['engine_check']['differ']} of {result['engine_check']['questions']} questions differ")
+    if sel:
+        print(f"winner: {sel.get('winner')}   cpu winner: {result.get('cpu_winner', '-')}")
 
 
 def _names(value: str, known: dict[str, Any], parser: argparse.ArgumentParser, flag: str) -> list:
@@ -226,7 +399,8 @@ def _names(value: str, known: dict[str, Any], parser: argparse.ArgumentParser, f
 
 def main(argv: list[str] | None = None, *, factory: Factory | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m evals.bakeoff", description="Staged embedding bake-off on the golden set.")
-    parser.add_argument("--stages", default="dense,sparse")
+    parser.add_argument("--stages", default=",".join(STAGES))
+    parser.add_argument("--confirm", type=Path, help="dev results JSON: score only its chosen pipeline and the served one (test split, once)")
     parser.add_argument("--split", choices=("dev", "test"), default="dev")
     parser.add_argument("--dense", default=",".join(DENSE_BY_NAME))
     parser.add_argument("--sparse", default=",".join(SPARSE_BY_NAME))
@@ -239,6 +413,8 @@ def main(argv: list[str] | None = None, *, factory: Factory | None = None) -> in
     bad = [s for s in stages if s not in STAGES]
     if bad:
         parser.error(f"--stages: unknown {bad}; known: {list(STAGES)}")
+    if args.confirm and args.split != "test":
+        parser.error("--confirm scores the held-out test split; pass --split test")
     dense = _names(args.dense, DENSE_BY_NAME, parser, "--dense")
     sparse = _names(args.sparse, SPARSE_BY_NAME, parser, "--sparse")
 
@@ -258,12 +434,29 @@ def main(argv: list[str] | None = None, *, factory: Factory | None = None) -> in
     items = [i for i in all_items if i.split == args.split]
 
     results: dict[str, Any] = {}
+    if args.confirm:
+        results["confirm"] = run_confirm(json.loads(args.confirm.read_text(encoding="utf-8")), chunks, items, args.cache, factory)
+        _print_stage("confirm", results["confirm"], args.split)
+        stages = []
     if "dense" in stages:
         results["dense"] = run_dense(dense, chunks, items, args.cache, factory)
         _print_stage("dense", results["dense"], args.split)
     if "sparse" in stages:
         results["sparse"] = run_sparse(sparse, chunks, items, factory)
         _print_stage("sparse", results["sparse"], args.split)
+
+    def winner(stage: str, default: str) -> str:
+        sel = results.get(stage, {}).get("selection")
+        return sel["winner"] if sel else default
+
+    D = DENSE_BY_NAME[winner("dense", dense[0].name)]
+    S = SPARSE_BY_NAME[winner("sparse", sparse[0].name)]
+    if "fusion" in stages:
+        results["fusion"] = run_fusion(D, S, chunks, items, args.cache, factory)
+        _print_stage("fusion", results["fusion"], args.split)
+    if "rerank" in stages:
+        results["rerank"] = run_rerank(D, S, winner("fusion", "fused"), chunks, items, args.cache, factory)
+        _print_stage("rerank", results["rerank"], args.split)
 
     import fastembed
     from importlib.metadata import version
@@ -273,7 +466,7 @@ def main(argv: list[str] | None = None, *, factory: Factory | None = None) -> in
         "golden_digest": _sha256(args.items),
         "chunks_digest": chunk_digest(chunks),
         "stages": results,
-        "settings": {"primary": PRIMARY, "k_values": list(K_VALUES), "fastembed": fastembed.__version__, "qdrant_client": version("qdrant-client"), "nonsense_gate": "off"},
+        "settings": {"primary": PRIMARY, "k_values": list(K_VALUES), "fastembed": fastembed.__version__, "qdrant_client": version("qdrant-client"), "nonsense_gate": "off", "candidates": CANDIDATES, "rrf_k": RRF_K},
     }
     out = args.out or Path(f"evals/results/bakeoff-{args.split}.json")
     out.parent.mkdir(parents=True, exist_ok=True)

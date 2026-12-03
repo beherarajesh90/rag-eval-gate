@@ -87,7 +87,26 @@ SPARSE: tuple[SparseCandidate, ...] = (
     SparseCandidate("minicoil", "Qdrant/minicoil-v1", True, 0.09),
 )
 
-RERANKERS = {"colbert": "answerdotai/answerai-colbert-small-v1", "cross-encoder": "BAAI/bge-reranker-v2-m3-int8"}
+
+
+@dataclass(frozen=True)
+class RerankCandidate:
+    name: str
+    model_id: str
+    kind: str  # colbert | cross-encoder
+    size_gb: float
+
+    def embedder(self, *, threads: int | None = 1, cache_dir: str | None = None) -> Any:
+        from evals.embedders import FastembedColbert, FastembedCrossEncoder
+
+        cls = FastembedColbert if self.kind == "colbert" else FastembedCrossEncoder
+        return cls(self.model_id, threads=threads, cache_dir=cache_dir)
+
+
+RERANKERS: tuple[RerankCandidate, ...] = (
+    RerankCandidate("colbert", "answerdotai/answerai-colbert-small-v1", "colbert", 0.13),
+    RerankCandidate("cross-encoder", "BAAI/bge-reranker-v2-m3-int8", "cross-encoder", 0.57),
+)
 
 
 def embed_cached(candidate: DenseCandidate, embedder: Any, texts: list[str], role: str, cache_path: Path) -> np.ndarray:
