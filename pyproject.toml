@@ -16,6 +16,7 @@ dependencies = [
   "groq",
   "pypdf[crypto]",
   "beautifulsoup4",
+  "fastembed",
 ]
 
 [project.optional-dependencies]
@@ -27,3 +28,4 @@ packages = ["rag", "rag.loaders", "backend"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--basetemp=.pytest_tmp"
+markers = ["model: needs the real embedding model (run with RUN_MODEL_TESTS=1)"]
