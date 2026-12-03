@@ -118,3 +118,36 @@ def test_sections_are_contiguous_and_chunkable():
         assert prev.end == nxt.start
     chunks = chunk_document(doc)
     assert [c.url for c in chunks] == ["https://site/page", "https://site/page#a", "https://site/page#b"]
+
+
+def test_inline_elements_do_not_split_paragraphs():
+    doc = _load(_page("<main><p>protocol (<code>http</code>, <code>https</code>) and <em>port</em>.</p></main>"))
+    assert "protocol (http, https) and port." in doc.text
+    assert doc.text.count("\n\n") == 1
+
+
+def test_headerlink_symbols_removed_from_headings():
+    doc = _load(_page("<main><h2 id='origin'>Origin<a class='headerlink' href='#origin'>¶</a></h2><p>x</p></main>"))
+    assert [s.heading_path for s in doc.sections if s.level] == [("Origin",)]
+    assert "¶" not in doc.text
+
+
+def test_boilerplate_classes_and_hidden_elements_removed():
+    doc = _load(
+        _page(
+            "<main><div class='vector-dropdown mw-portlet-lang'>25 languages</div>"
+            "<h2>History<span class='mw-editsection'>[edit]</span></h2><p>real text</p>"
+            "<div aria-hidden='true'>decorative</div><div hidden>secret</div>"
+            "<pre class='language-python'>print(1)</pre>"
+            "<div class='printfooter'>Retrieved from somewhere</div></main>"
+        )
+    )
+    for junk in ("25 languages", "[edit]", "decorative", "secret", "Retrieved from"):
+        assert junk not in doc.text
+    assert "real text" in doc.text and "print(1)" in doc.text
+    assert [s.heading_path for s in doc.sections if s.level] == [("History",)]
+
+
+def test_boilerplate_token_on_wrapper_with_headings_is_kept():
+    doc = _load(_page("<main><div class='sidebar-layout'><h2>Kept</h2><p>content</p></div></main>"))
+    assert "content" in doc.text

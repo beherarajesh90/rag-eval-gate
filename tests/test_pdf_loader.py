@@ -35,7 +35,8 @@ def test_outline_titles_become_heading_paths():
         ("Guide", "Use"),
     ]
     assert [s.level for s in doc.sections] == [1, 2, 2, 2]
-    assert doc.title == "Guide"
+    # The first outline entry is often "Introduction", so it is not used as the title.
+    assert doc.title == "paper"
 
 
 def test_metadata_title_wins():

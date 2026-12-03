@@ -23,6 +23,13 @@ _SECTION_HEADINGS = {"h1": 1, "h2": 2, "h3": 3}
 _MINOR_HEADINGS = ("h4", "h5", "h6")
 _SKIP_STRINGS = (Comment, Declaration, Doctype, ProcessingInstruction)
 _SPACE = re.compile(r"\s+")
+_TOKEN_SPLIT = re.compile(r"[-_\s]+")
+# Class or id tokens that mark page furniture (readability-style "unlikely candidates").
+# Matched as whole tokens, so `language-python` does not match `lang`.
+_BOILERPLATE_TOKENS = frozenset(
+    "ads advert banner breadcrumb breadcrumbs catlinks cookie editsection headerlink lang navbox "
+    "noprint portlet printfooter promo share sidebar skip social toc".split()
+)
 
 
 def _clean(text: str) -> str:
@@ -45,7 +52,9 @@ def load_html(data: bytes, *, project: str, source: str, url: str) -> Document:
     dropped = _strip_non_content(main)
 
     items: list[tuple[str, int, str, str]] = []  # (kind, level, text, id)
-    _walk(main, items, [])
+    para: list[str] = []
+    _walk(main, items, para)
+    _flush(items, para)
 
     text, sections = _assemble(items)
     return Document(
@@ -78,17 +87,39 @@ def _strip_non_content(main: Tag) -> list[str]:
             continue
         counts[tag.name if tag.name in _REMOVE_TAGS else f"role={tag.get('role')}"] += 1
         tag.decompose()
+    for tag in list(main.find_all(True)):
+        if tag.decomposed:
+            continue
+        if tag.has_attr("hidden") or tag.get("aria-hidden") == "true":
+            counts["hidden"] += 1
+            tag.decompose()
+        elif _is_boilerplate(tag) and not tag.find(list(_SECTION_HEADINGS)):
+            counts["boilerplate"] += 1
+            tag.decompose()
     return [f"{name}:{n}" for name, n in sorted(counts.items())]
 
 
+def _is_boilerplate(tag: Tag) -> bool:
+    classes = tag.get("class") or []
+    words = " ".join([*classes, str(tag.get("id") or "")])
+    return any(token in _BOILERPLATE_TOKENS for token in _TOKEN_SPLIT.split(words.lower()) if token)
+
+
+def _flush(items: list[tuple[str, int, str, str]], para: list[str]) -> None:
+    joined = _clean("".join(para))
+    if joined:
+        items.append(("block", 0, joined, ""))
+    para.clear()
+
+
 def _walk(node: Tag, items: list[tuple[str, int, str, str]], para: list[str]) -> None:
-    """Append ("heading", level, text, id) and ("block", 0, text, "") items in document order."""
+    """Append ("heading", level, text, id) and ("block", 0, text, "") items in document order.
+
+    Inline content accumulates in `para`; only block boundaries flush it.
+    """
 
     def flush() -> None:
-        joined = _clean("".join(para))
-        if joined:
-            items.append(("block", 0, joined, ""))
-        para.clear()
+        _flush(items, para)
 
     for child in node.children:
         if isinstance(child, _SKIP_STRINGS):
@@ -130,7 +161,6 @@ def _walk(node: Tag, items: list[tuple[str, int, str, str]], para: list[str]) ->
             flush()
         else:
             _walk(child, items, para)
-    flush()
 
 
 _BLOCK_TAGS = frozenset(

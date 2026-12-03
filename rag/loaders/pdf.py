@@ -63,7 +63,8 @@ def load_pdf(data: bytes, *, project: str, source: str, url: str) -> Document:
     warnings = () if pieces else (NO_TEXT_WARNING,)
     title = meta_title.strip()
     if not title or title.lower() == "untitled":
-        title = outline[0][2] if outline else PurePosixPath(source).stem
+        # Not the first outline entry: it is often "Introduction", not the document title.
+        title = PurePosixPath(source).stem
     return Document(
         project=project,
         source=source,
