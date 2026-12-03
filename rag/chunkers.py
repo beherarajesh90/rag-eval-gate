@@ -8,11 +8,20 @@ the ablation can show what structure-aware chunking buys: each chunk's text is e
 
 from __future__ import annotations
 
+import re
 from bisect import bisect_right
+from collections.abc import Callable
+
+import numpy as np
 
 from rag.chunk import chunk_document
 from rag.document import Document
+from rag.loaders._syntax import FenceTracker
 from rag.types import Chunk
+
+# One row per input text. P1c passes the fastembed bge-small embedder (D15).
+Embed = Callable[[list[str]], np.ndarray]
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
 LIVE_STRATEGIES: tuple[str, ...] = ("heading", "fixed", "recursive")
 MIN_SIZE = 16
@@ -151,18 +160,97 @@ def chunk_recursive(doc: Document, *, size: int, overlap: int) -> list[Chunk]:
     text = doc.text
     limit, back = 4 * size, 4 * overlap
     maker = _ChunkMaker(doc, "recursive")
-    pieces = _split_spans(text, 0, len(text), limit, RECURSIVE_SEPARATORS)
+    for start, end in _merge(_split_spans(text, 0, len(text), limit, RECURSIVE_SEPARATORS), limit, back):
+        maker.add(start, end)
+    return maker.chunks
+
+
+def _merge(pieces: list[tuple[int, int]], limit: int, back: int) -> list[tuple[int, int]]:
+    """Greedily merge contiguous pieces into spans of at most `limit` characters. A new
+    span starts with trailing pieces of the previous one totaling at most `back`."""
     if not pieces:
         return []
+    spans: list[tuple[int, int]] = []
     first = 0
     for i in range(1, len(pieces)):
         if pieces[i][1] - pieces[first][0] <= limit:
             continue
         prev_end = pieces[i - 1][1]
-        maker.add(pieces[first][0], prev_end)
+        spans.append((pieces[first][0], prev_end))
         j = i
         while j - 1 > first and prev_end - pieces[j - 1][0] <= back and pieces[i][1] - pieces[j - 1][0] <= limit:
             j -= 1
         first = j
-    maker.add(pieces[first][0], pieces[-1][1])
+    spans.append((pieces[first][0], pieces[-1][1]))
+    return spans
+
+
+def _sentence_units(text: str) -> list[tuple[int, int]]:
+    """Spans of sentences (split at sentence ends, line ends and blank lines), with each
+    fenced code block kept whole. Together they cover every non-whitespace character."""
+    units: list[tuple[int, int]] = []
+    fences = FenceTracker()
+    fence_start = -1
+    offset = 0
+    for line in text.split("\n"):
+        line_end = offset + len(line)
+        if fences.feed(line):
+            if fence_start < 0:
+                fence_start = offset
+            if not fences.is_open:  # this line closed the fence
+                units.append((fence_start, line_end))
+                fence_start = -1
+        elif line.strip():
+            s = offset
+            for m in _SENTENCE_END.finditer(line):
+                units.append((s, offset + m.start()))
+                s = offset + m.end()
+            units.append((s, line_end))
+        offset = line_end + 1
+    if fence_start >= 0:  # unclosed fence runs to the end
+        units.append((fence_start, len(text)))
+    return [(a, b) for a, b in units if text[a:b].strip()]
+
+
+def _neighbor_distances(vectors: np.ndarray) -> np.ndarray:
+    """1 - cosine similarity between each unit and the next; zero vectors count as 0."""
+    a, b = vectors[:-1], vectors[1:]
+    norms = np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1)
+    dots = np.einsum("ij,ij->i", a, b)
+    sims = np.divide(dots, norms, out=np.ones_like(dots), where=norms > 0)
+    return 1.0 - sims
+
+
+def chunk_semantic(doc: Document, *, embed: Embed, size: int = 500, percentile: float = 95.0) -> list[Chunk]:
+    """Split where the meaning changes: embed each sentence, and start a new chunk after
+    a sentence whose distance to the next one is above the given percentile of all
+    neighbor distances. Segments over the size are split recursively and merged.
+    Needs an embedding model, so it is not one of LIVE_STRATEGIES."""
+    if size < MIN_SIZE:
+        raise ValueError(f"Chunk size {size} is too small; use at least {MIN_SIZE} tokens.")
+    text = doc.text
+    units = _sentence_units(text)
+    if not units:
+        return []
+    segments: list[tuple[int, int]] = []
+    if len(units) == 1:
+        segments = [units[0]]
+    else:
+        vectors = np.asarray(embed([text[a:b] for a, b in units]), dtype=float)
+        distances = _neighbor_distances(vectors)
+        threshold = np.percentile(distances, percentile)
+        seg_start = units[0][0]
+        for i, distance in enumerate(distances):
+            if distance > threshold:
+                segments.append((seg_start, units[i][1]))
+                seg_start = units[i + 1][0]
+        segments.append((seg_start, units[-1][1]))
+    limit = 4 * size
+    maker = _ChunkMaker(doc, "semantic")
+    for start, end in segments:
+        if end - start <= limit:
+            maker.add(start, end)
+            continue
+        for a, b in _merge(_split_spans(text, start, end, limit, RECURSIVE_SEPARATORS), limit, 0):
+            maker.add(a, b)
     return maker.chunks

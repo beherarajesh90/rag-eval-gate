@@ -44,6 +44,11 @@ class FenceTracker:
     def __init__(self) -> None:
         self._open: tuple[str, int] | None = None
 
+    @property
+    def is_open(self) -> bool:
+        """True while inside a fence (after its opening line, before its closing line)."""
+        return self._open is not None
+
     def feed(self, line: str) -> bool:
         """Consume one line; True if it is a fence line or inside a fence."""
         m = _FENCE_RUN.match(line)
