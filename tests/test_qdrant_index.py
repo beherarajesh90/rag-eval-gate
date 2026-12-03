@@ -1,6 +1,8 @@
 """Build command and parity on the committed vectors (in-process Qdrant, no model)."""
 
+import os
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import pytest
@@ -94,5 +96,6 @@ def test_env_file_selects_the_target(tmp_path, capsys, monkeypatch):
     monkeypatch.delenv("QDRANT_PATH", raising=False)
     env = tmp_path / "x.env"
     env.write_text(f"QDRANT_PATH={(tmp_path / 'store').as_posix()}\n", encoding="utf-8")
-    assert main(["--env-file", str(env)], sparse_embedder=FakeSparse()) == 0
+    with mock.patch.dict(os.environ):  # load_dotenv sets variables monkeypatch never saw
+        assert main(["--env-file", str(env)], sparse_embedder=FakeSparse()) == 0
     assert "store" in capsys.readouterr().out and (tmp_path / "store").is_dir()

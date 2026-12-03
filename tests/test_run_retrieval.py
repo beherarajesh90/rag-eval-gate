@@ -138,6 +138,9 @@ def test_qdrant_systems_name_the_build_command_when_missing():
 
 
 def test_results_record_the_qdrant_target(tmp_path, monkeypatch):
+    import os
+    from unittest import mock
+
     import evals.run_retrieval as rr
 
     monkeypatch.setattr(rr, "_read_corpus", lambda settings: [A, B, C])
@@ -148,5 +151,6 @@ def test_results_record_the_qdrant_target(tmp_path, monkeypatch):
     monkeypatch.delenv("QDRANT_URL", raising=False)
     path = _write(tmp_path, [item("hit", "single-hop", "a")])
     out = tmp_path / "r.json"
-    assert main(["--items", str(path), "--systems", "qdrant-dense", "--out", str(out), "--env-file", str(env)]) == 0
+    with mock.patch.dict(os.environ):  # load_dotenv sets variables monkeypatch never saw
+        assert main(["--items", str(path), "--systems", "qdrant-dense", "--out", str(out), "--env-file", str(env)]) == 0
     assert json.loads(out.read_text(encoding="utf-8"))["settings"]["qdrant_target"] == "local somewhere"
