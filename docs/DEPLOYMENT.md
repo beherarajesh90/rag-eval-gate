@@ -122,6 +122,13 @@ Conclusions:
 - Render's free plan does not show memory or CPU charts (they need a paid instance), so the deployed memory cannot be read from the dashboard. Measured locally instead (Windows working set, same code): the chat server uses 65 MB after start and a health check. Loading and chunking the 15-page arXiv PDF and the Wikipedia page in the same process raises it to 91 MB (95 MB peak). The chat path never imports the loaders, so the live service stays near the first figure until the Lab ships.
 - Script: a throwaway spike, not committed. Rerun it the same way before any model change.
 
+### P1c deploy check (2026-12-03, commit 55238cb)
+
+- Render deployed `55238cb` in 52 s; the build log shows `BAAI/bge-small-en-v1.5 ready in /home/user/app/models (dim 384)`, so the model is baked into the image and the runtime loads it offline.
+- `/health` reported `"retrieval": "bm25", "dense": "loading"` at 14:44:04 IST and `"retrieval": "hybrid"` by 14:44:11, so the deployed model reproduced the committed vectors (parity check). A question asked while it loaded was answered by BM25 in 0.34 s to the first byte.
+- With hybrid on, three questions took 0.35 s, 0.78 s and 0.35 s to the first byte (1.3 to 1.6 s in total, including the Groq answer). A nonsense question (`asdf qwer zxcv`) returned no citations and no LLM answer in 0.42 s.
+- Polled `/health` every minute for 15 minutes: `hybrid` throughout, and the Events log shows no restarts or out-of-memory events. Render free shows no memory chart, so this is the only memory signal; the local figure is 240 MB.
+
 ### Live URLs (P0 exit check, 2026-12-02)
 
 - Frontend (Vercel Hobby, project `rag-eval-gate`): https://rag-eval-gate-ivory.vercel.app
