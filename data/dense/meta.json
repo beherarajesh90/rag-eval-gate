@@ -1,0 +1,7 @@
+{
+  "model": "BAAI/bge-small-en-v1.5",
+  "fastembed": "0.9.1",
+  "dim": 384,
+  "count": 1193,
+  "chunks_digest": "837d7f3ac48f95e356805b89a161492c0c0f8261056eb600c4ee87c7f6f316ad"
+}

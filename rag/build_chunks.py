@@ -5,7 +5,9 @@ Usage: python -m rag.build_chunks   (reads data/raw/fastapi, writes data/chunks.
 
 from __future__ import annotations
 
+import hashlib
 import json
+from collections.abc import Iterable
 from dataclasses import asdict
 from pathlib import Path
 
@@ -44,6 +46,16 @@ def build_chunks(repo_root: Path, project: str, exclude: tuple[str, ...] = DEFAU
         )
         chunks.extend(chunk_document(doc))
     return chunks
+
+
+def chunk_digest(chunks: Iterable[Chunk]) -> str:
+    """sha256 over the fields that live citations depend on (spans excluded). The FastAPI
+    snapshot test and the dense vectors' metadata both key on it."""
+    h = hashlib.sha256()
+    for c in chunks:
+        record = [c.id, c.project, c.source, list(c.heading_path), c.anchor, c.url, c.text]
+        h.update((json.dumps(record, ensure_ascii=False) + "\n").encode("utf-8"))
+    return h.hexdigest()
 
 
 def write_chunks(chunks: list[Chunk], path: Path) -> None:

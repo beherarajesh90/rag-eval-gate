@@ -6,15 +6,11 @@ FastAPI chunk set has to be deliberate and update the digest below.
 
 from __future__ import annotations
 
-import hashlib
-import json
-from collections.abc import Iterable
 from pathlib import Path
 
 import pytest
 
-from rag.build_chunks import build_chunks, read_chunks
-from rag.types import Chunk
+from rag.build_chunks import build_chunks, chunk_digest, read_chunks
 
 REPO = Path(__file__).resolve().parents[1]
 RAW_FASTAPI = REPO / "data" / "raw" / "fastapi"
@@ -22,14 +18,6 @@ COMMITTED = REPO / "data" / "chunks.jsonl"
 
 P0_COUNT = 1193
 P0_DIGEST = "837d7f3ac48f95e356805b89a161492c0c0f8261056eb600c4ee87c7f6f316ad"
-
-
-def chunk_digest(chunks: Iterable[Chunk]) -> str:
-    h = hashlib.sha256()
-    for c in chunks:
-        record = [c.id, c.project, c.source, list(c.heading_path), c.anchor, c.url, c.text]
-        h.update((json.dumps(record, ensure_ascii=False) + "\n").encode("utf-8"))
-    return h.hexdigest()
 
 
 def test_fastapi_rebuild_matches_p0_digest():
