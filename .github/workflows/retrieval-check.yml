@@ -34,11 +34,11 @@ jobs:
       - name: Unit tests
         run: pytest -q
       - name: Retrieval on the golden set
-        run: python -m evals.run_retrieval --systems bm25,hybrid --split all --out evals/results/latest.json
+        run: python -m evals.run_retrieval --systems bm25,hybrid,served --split all --out evals/results/latest.json
       - name: Gate against the baseline
         run: |
           set -o pipefail
-          python -m evals.ci_gate evals/results/baseline.json evals/results/latest.json | tee gate.md
+          python -m evals.ci_gate evals/results/baseline.json evals/results/latest.json --system served | tee gate.md
       - name: Summary
         if: always()
         run: test -f gate.md && cat gate.md >> "$GITHUB_STEP_SUMMARY" || true
