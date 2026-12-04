@@ -1,0 +1,33 @@
+# Qdrant Cloud suspends a free cluster after a week without use. Count its points daily.
+# Secrets QDRANT_URL and QDRANT_API_KEY are repository secrets (owner sets them); scheduled
+# runs use master only, and fork pull requests never see them. GitHub disables scheduled
+# workflows after 60 days without repository activity: re-enable it in the Actions tab.
+name: qdrant-keepalive
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: constraints.txt
+      - name: Install
+        run: pip install -c constraints.txt ".[qdrant]"
+      - name: Ping
+        env:
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+        run: python -m rag.qdrant_ping
