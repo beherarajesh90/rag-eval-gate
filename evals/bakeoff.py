@@ -136,17 +136,19 @@ def run_dense(cands: list[DenseCandidate], chunks: list[Chunk], items: list[Gold
     vectors: dict[str, np.ndarray] = {}
     queries: dict[str, dict[str, np.ndarray]] = {}
     for c in cands:
+        emb = None
         try:
             emb = factory(c, CORPUS_THREADS)
             meta = describe(c, emb)
             docs = embed_cached(c, emb, texts, "doc", cache)
             check_parity(c, emb, texts[0], docs[0])
             qv = embed_cached(c, emb, questions, "query", cache)
+            check_parity(c, emb, questions[0], qv[0], role="query")
         except Exception as e:  # a model that fails in its runtime is dropped, not moved (spec)
             rows[c.name] = _not_run(e)
             continue
         finally:
-            _unload(locals().get("emb"))
+            _unload(emb)
         vectors[c.name], queries[c.name] = docs, dict(zip(questions, qv))
         rows[c.name] = {"status": "ok", "meta": meta}
     store = BakeoffStore.build(chunks, dense=vectors) if vectors else None
@@ -431,6 +433,8 @@ def main(argv: list[str] | None = None, *, factory: Factory | None = None) -> in
         parser.error(f"--stages: unknown {bad}; known: {list(STAGES)}")
     if args.confirm and args.split != "test":
         parser.error("--confirm scores the held-out test split; pass --split test")
+    if args.split == "test" and not args.confirm:
+        parser.error("the test split runs once, on the pipeline dev chose: pass --confirm <dev results>")
     dense = _names(args.dense, DENSE_BY_NAME, parser, "--dense")
     sparse = _names(args.sparse, SPARSE_BY_NAME, parser, "--sparse")
 

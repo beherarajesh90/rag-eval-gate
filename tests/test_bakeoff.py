@@ -282,3 +282,26 @@ def test_rerank_latency_is_one_short_pass(setup, monkeypatch):
     code, res, _ = setup("--stages", "fusion,rerank", "--dense", "bge-small", "--sparse", "bm25s", factory=full_factory)
     rows = res["stages"]["rerank"]["rows"]
     assert rows["cross-encoder"]["latency_ms"]["n"] == 2 and rows["cross-encoder"]["rerank_ms"]["n"] == 2
+
+
+def test_test_split_runs_only_as_confirmation(setup):
+    with pytest.raises(SystemExit) as info:
+        setup("--split", "test", "--stages", "dense", "--dense", "bge-small")
+    assert info.value.code == 2
+
+
+def test_stale_cached_query_rows_are_refused(setup):
+    """Re-chunking can make the doc parity text a cache miss, so a changed model is only
+    caught if a cached query row is re-checked too."""
+    setup("--stages", "dense", "--dense", "bge-small")
+
+    class Changed(FakeDense):
+        def embed_query(self, text):
+            return _hash_vec(text + " changed weights", self.dim)
+
+    def factory(candidate, threads):
+        return Changed(candidate.dim)
+
+    code, res, _ = setup("--stages", "dense", "--dense", "bge-small", factory=factory)
+    row = res["stages"]["dense"]["rows"]["bge-small"]
+    assert row["status"] == "not run" and "parity" in row["reason"]

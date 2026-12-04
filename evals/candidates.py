@@ -129,13 +129,14 @@ def embed_cached(candidate: DenseCandidate, embedder: Any, texts: list[str], rol
         cache.close()
 
 
-def check_parity(candidate: DenseCandidate, embedder: Any, text: str, cached: np.ndarray) -> float:
-    """Re-embed one document without the cache; it must match the cached row (spec: parity
-    carries over to every runtime). Catches a model changed under the same tag."""
-    fresh = np.asarray(embedder.embed_documents([text]), dtype=np.float32)[0]
+def check_parity(candidate: DenseCandidate, embedder: Any, text: str, cached: np.ndarray, role: str = "doc") -> float:
+    """Re-embed one text without the cache; it must match the cached row (spec: parity
+    carries over to every runtime). The runner checks a document and a query: after a
+    re-chunk the document may be a fresh cache miss, while the query row is still old."""
+    fresh = np.asarray(embedder.embed_documents([text]) if role == "doc" else [embedder.embed_query(text)], dtype=np.float32)[0]
     cosine = float(np.dot(fresh, np.asarray(cached, dtype=np.float32)))
     if cosine < PARITY_MIN:
-        raise CandidateFailed(f"{candidate.name}: parity {cosine:.3f} < {PARITY_MIN} (cached vectors differ from the model; clear its cache rows)")
+        raise CandidateFailed(f"{candidate.name}: {role} parity {cosine:.3f} < {PARITY_MIN} (cached vectors differ from the model; delete every cache row whose key starts with {candidate.runtime}:{candidate.model_id}:)")
     return cosine
 
 

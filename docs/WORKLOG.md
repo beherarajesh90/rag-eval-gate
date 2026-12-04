@@ -128,7 +128,7 @@ Constraints held throughout:
   - Ollama on the laptop GPU: embeddinggemma, Qwen3-0.6B, Qwen3-4B;
   - free hosted: OpenRouter Nemotron;
   - paid reference only: OpenAI text-embedding-3-small.
-- **Same cache and checks for every model.** Each runtime sits behind one small adapter. Every candidate goes through the same sqlite embedding cache, keyed by runtime, model and role, and the same parity check, which catches a model changed under the same tag.
+- **Same cache and checks for every model.** Each runtime sits behind one small adapter. Every candidate goes through the same sqlite embedding cache, keyed by runtime, model and role, and the same parity check: one cached document and one cached question are re-embedded without the cache and must match, which catches a model changed under the same tag. The question check was added after the final review showed that re-chunking can make the document check compare the new model with itself.
 - **Selection rule, written before seeing results.** A candidate is beaten only when another is better by a paired bootstrap that excludes 0. Among the unbeaten, the cheapest to serve wins (CPU < GPU < free hosted < paid). The report also names the best model that serves on one CPU, because that is what the free host can run.
 - **Staged, not a full grid:** dense alone, then sparse alone, then the two winners fused, then rerankers on the fused list. Models are chosen on dev; the test split runs once, on the chosen pipeline only.
 - **No paid key needed.** Hosted rows are built but read "not run" without a key. The paid row has a hard token cap.
@@ -137,9 +137,9 @@ Constraints held throughout:
 - **The plan would have broken if BM25 won the sparse stage.** BM25 lives outside the store, so the fusion stage could not run. Caught at plan review and redesigned before any code: fusion compares "dense only" with "dense + sparse winner", and Qdrant's own fusion becomes a consistency check.
 - **Ollama put Qwen3 0.6B partly on the CPU** (28% CPU, 72% GPU) because its default 32k context needs 6 GB. Chunks are at most about 600 tokens, so a 2,048-token context loses nothing and keeps every model fully on the GPU. Models are also unloaded between candidates.
 - **The first full run was killed for low system memory.** The cause was a 0.6B model embedding with fastembed's default batch of 256 texts on all cores. Batches are now 16 and corpus threads capped at 4. The cache was filled one model per process, and the cache meant nothing already embedded was lost.
-- **The rerank stage ran all night.** The cross-encoder needs about 53 s per query on one CPU thread for 20 candidates, and the runner timed it three times over every question, twice. The overnight session ended before it finished. Latency for rerankers is now one pass over 20 questions; quality is still scored on every question.
+- **The rerank stage ran all night.** The cross-encoder needs about 52 s per query on one CPU thread for 20 candidates, and the runner timed it three times over every question, twice. The overnight session ended before it finished. Latency for rerankers is now one pass over 20 questions; quality is still scored on every question.
 - **Ollama was not running after the laptop restarted**, so the GPU rows read "not run" in the morning run. Because a model that fails is recorded as "not run" instead of crashing the run, nothing else was lost. Only the dense stage was re-run, which the cache made fast, and merged after checking the golden and chunk digests matched and the winner did not change.
-- **Qwen3 0.6B on CPU is slow:** about 0.45 chunks per second, so 50 minutes for the corpus, and 357 ms per query against 19 ms for bge-small. That cost is itself a result.
+- **Qwen3 0.6B on CPU is slow:** about 0.45 chunks per second, so 50 minutes for the corpus, and 372 ms per query against 19 ms for bge-small. That cost is itself a result.
 
 **Results (dev picks each stage; test run once at the end).**
 
@@ -148,7 +148,7 @@ Constraints held throughout:
 | dense | bge-small, the model already served | granite-small-r2, +0.043 [0.000, +0.106] |
 | sparse | bm25s, already served | SPLADE++, +0.085 [−0.021, +0.191] |
 | fusion | dense alone | dense + bm25s: equal recall, lower MRR |
-| rerank | none | cross-encoder, +0.043 [−0.043, +0.128] at about 53 s per query |
+| rerank | none | cross-encoder, +0.043 [−0.043, +0.128] at about 52 s per query |
 
 - **Nothing beat the cheap models.** Bigger dense models (Qwen3-4B on the GPU, embeddinggemma) and learned sparse models (SPLADE++, miniCOIL) were not measurably better on this golden set. Qwen3-0.6B was the weakest.
 - **On test, run once,** dense alone scores recall@4 0.865 against 0.838 for the served hybrid: +0.027 [−0.081, +0.162], not shown better. Hybrid still finds both pages of more multi-hop questions (3 of 6 against 0 of 6 in the top 10). The hosting step will serve dense alone per the rule, with that trade-off written down.
@@ -158,7 +158,7 @@ Constraints held throughout:
 **Interview points.**
 - Write the selection rule before the results.
 - The bigger model is not automatically better: Qwen3-0.6B is the worst here, and slow on CPU.
-- Make every expensive step resumable with a cache keyed on everything that changes the output.
+- Make every expensive step resumable with a cache, and check on every run that the cache still matches the model.
 - A negative result is a result: the evidence says the simple served setup is good enough, and the expensive options are documented with their costs.
 - Fix the decision rule before running, and say plainly when a result is "not separated" instead of picking the highest number.
 

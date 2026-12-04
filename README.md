@@ -44,7 +44,7 @@ Model bake-off, **dev split**, chosen with a rule fixed before the run (a candid
 | dense | bge-small, granite-small-r2, nomic-v1.5, Qwen3-0.6B (CPU and GPU), embeddinggemma, Qwen3-4B | **bge-small** (served) | granite-small-r2 0.872 vs 0.830, +0.043 [0.000, +0.106] |
 | sparse | bm25s, Qdrant/bm25, SPLADE++, miniCOIL | **bm25s** (served) | SPLADE++ 0.745 vs 0.660, +0.085 [−0.021, +0.191] |
 | fusion | dense alone, dense + bm25s (RRF) | **dense alone** | equal recall; dense alone ranks higher (MRR@10 0.750 vs 0.667) |
-| rerank | none, ColBERT, bge-reranker-v2-m3 | **none** | cross-encoder 0.872 vs 0.830, +0.043 [−0.043, +0.128], about 53 s per query on one CPU thread |
+| rerank | none, ColBERT, bge-reranker-v2-m3 | **none** | cross-encoder 0.872 vs 0.830, +0.043 [−0.043, +0.128], about 52 s per query on one CPU thread |
 
 On the held-out test split, run once, the chosen pipeline (dense alone) scores recall@4 0.865 against 0.838 for the served hybrid, a difference of +0.027 [−0.081, +0.162]: not shown better. Hybrid still finds both pages of more multi-hop questions (3 of 6 against 0 of 6 in the top 10). Hosted embedding rows (OpenRouter, OpenAI) were not run, because no key was set. Reproduce: `python -m evals.bakeoff --split dev` (downloads about 8 GB of models; the Ollama rows need a local Ollama server).
 
