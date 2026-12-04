@@ -12,15 +12,19 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
+
+from evals.metrics.stats import paired_delta
 
 RESULTS = Path(__file__).resolve().parent / "results"
 TARGET = RESULTS.parents[1] / "frontend" / "src" / "data" / "evals-summary.json"
 METRICS = ("recall@4", "mrr@10", "ndcg@10")
 STAGES = ("dense", "sparse", "fusion", "rerank")
 SERVED = "served"
+ABLATION_REFERENCE = "heading"
 
 
 def _r(x: Any) -> Any:
@@ -37,7 +41,8 @@ def _metrics(agg: dict[str, Any], names: tuple[str, ...] = METRICS) -> dict[str,
 
 def _bakeoff_row(name: str, row: dict[str, Any], vs_winner: dict[str, Any]) -> dict[str, Any]:
     if row.get("status") != "ok":
-        return {"name": name, "status": row.get("status", "not run"), "reason": row.get("reason", "")}
+        reason = re.sub(r"(HTTP \d+: )\1+", r"\1", row.get("reason", ""))
+        return {"name": name, "status": row.get("status", "not run"), "reason": reason}
     out = {"name": name, "status": "ok", **_metrics(row["evaluation"]["aggregate"]["dev"]["all"], ("recall@4", "mrr@10"))}
     if name in vs_winner:
         out["vs_winner"] = _r(vs_winner[name])
@@ -48,12 +53,32 @@ def _bakeoff_row(name: str, row: dict[str, Any], vs_winner: dict[str, Any]) -> d
     return out
 
 
+def _pick(pipeline: dict[str, str]) -> str:
+    fusion = "dense alone" if pipeline.get("fusion") == "dense-only" else f"fused with {pipeline.get('sparse')}"
+    rerank = "no reranker" if pipeline.get("rerank") in (None, "none") else f"reranked by {pipeline['rerank']}"
+    return f"{pipeline.get('dense')}, {fusion}, {rerank}"
+
+
+def _same_system_delta(ref: dict[str, Any] | None, row: dict[str, Any], metric: str = "recall@4") -> list[float] | None:
+    """Paired recall@4 difference against the same retrieval system on heading chunks (answerable questions)."""
+    if ref is None:
+        return None
+    answerable = lambda r: {q["id"]: q[metric] for q in r["per_question"] if q["category"] != "unanswerable"}  # noqa: E731
+    a, b = answerable(ref), answerable(row)
+    ids = sorted(set(a) & set(b))
+    return _r(list(paired_delta([a[i] for i in ids], [b[i] for i in ids]))) if ids else None
+
+
 def build(baseline: dict, bakeoff_dev: dict, bakeoff_test: dict, ablation: dict) -> dict[str, Any]:
     retrieval = {}
     for split in ("test", "dev"):
         systems = {n: s["aggregate"][split]["all"] for n, s in baseline["systems"].items() if split in s["aggregate"]}
         if systems:
             retrieval[split] = {"n": next(iter(systems.values()))["n"], "systems": {n: _metrics(a) for n, a in systems.items()}}
+            multi = {n: s["aggregate"][split]["multi-hop"] for n, s in baseline["systems"].items()
+                     if "all_gold@10" in s["aggregate"].get(split, {}).get("multi-hop", {})}
+            if multi:
+                retrieval[split]["multi_hop"] = {"n": next(iter(multi.values()))["n"], "systems": {n: _r(a["all_gold@10"]) for n, a in multi.items()}}
     stages = []
     for stage in STAGES:
         st = bakeoff_dev.get("stages", {}).get(stage)
@@ -71,14 +96,17 @@ def build(baseline: dict, bakeoff_dev: dict, bakeoff_test: dict, ablation: dict)
     if c:
         confirm = {
             "pipeline": c["pipeline"],
+            "pick": _pick(c["pipeline"]),
             "chosen": _metrics(c["rows"]["chosen"]["evaluation"]["aggregate"]["test"]["all"]),
             "served_before": _metrics(c["rows"]["served"]["evaluation"]["aggregate"]["test"]["all"]),
             "vs_served": _r(c["vs_served"]),
         }
+    rows = ablation.get("rows", [])
+    refs = {r["system"]: r for r in rows if r["config"] == ABLATION_REFERENCE}
     abl = [
         {"config": r["config"], "system": r["system"], "chunks": r["chunks"], **_metrics(r["aggregate"]["dev"]["all"], ("recall@4", "mrr@10")),
-         "delta_recall@4": _r((r.get("delta") or {}).get("recall@4"))}
-        for r in ablation.get("rows", [])
+         "delta_recall@4": None if r["config"] == ABLATION_REFERENCE else _same_system_delta(refs.get(r["system"]), r)}
+        for r in rows
     ]
     return {
         "golden_digest": baseline.get("golden_digest"),

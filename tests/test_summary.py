@@ -24,7 +24,14 @@ def _tiny():
     }}
     test = {"stages": {"confirm": {"pipeline": {"dense": "a"}, "rows": {"chosen": row(0.9) | {"evaluation": {"aggregate": {"test": _agg(0.9)}}}, "served": {"evaluation": {"aggregate": {"test": _agg(0.88)}}}},
                                    "vs_served": {"recall@4": [0.02, -0.08, 0.16]}}}}
-    ablation = {"rows": [{"config": "heading", "system": "hybrid", "chunks": 10, "aggregate": {"dev": _agg(0.83)}, "delta": None}]}
+    pq = lambda vals: [{"id": f"q{i}", "category": "single-hop", "recall@4": v} for i, v in enumerate(vals)]
+    ablation = {"rows": [
+        {"config": "heading", "system": "hybrid", "chunks": 10, "aggregate": {"dev": _agg(0.83)}, "per_question": pq([1, 1, 1, 1])},
+        {"config": "heading", "system": "bm25", "chunks": 10, "aggregate": {"dev": _agg(0.5)}, "per_question": pq([0, 0, 1, 1])},
+        {"config": "fixed", "system": "bm25", "chunks": 8, "aggregate": {"dev": _agg(0.75)}, "per_question": pq([1, 0, 1, 1])},
+    ]}
+    baseline["systems"]["served"]["aggregate"]["test"]["multi-hop"] = {"n": 6, "all_gold@10": [0.0, 0.0, 0.0]}
+    baseline["systems"]["hybrid"] = {"aggregate": {"test": _agg(0.85) | {"multi-hop": {"n": 6, "all_gold@10": [0.5, 0.167, 0.833]}}}}
     return baseline, dev, test, ablation
 
 
@@ -48,6 +55,30 @@ def test_summary_confirmation_and_ablation():
     assert s["bakeoff"]["confirm"]["vs_served"]["recall@4"] == [0.02, -0.08, 0.16]
     assert s["bakeoff"]["confirm"]["chosen"]["recall@4"] == [0.9, 0.8, 1.0]
     assert s["ablation"][0] == {"config": "heading", "system": "hybrid", "chunks": 10, "recall@4": [0.83, 0.73, 0.93], "mrr@10": [0.83, 0.83, 0.83], "delta_recall@4": None}
+
+
+def test_ablation_delta_compares_the_same_system_on_heading_chunks():
+    rows = {(r["config"], r["system"]): r for r in sm.build(*_tiny())["ablation"]}
+    assert rows[("heading", "bm25")]["delta_recall@4"] is None  # each system's own reference
+    assert rows[("fixed", "bm25")]["delta_recall@4"][0] == 0.25  # against heading bm25, not heading hybrid
+
+
+def test_summary_carries_multi_hop_all_gold_for_served_and_hybrid():
+    mh = sm.build(*_tiny())["retrieval"]["test"]["multi_hop"]
+    assert mh["n"] == 6 and mh["systems"]["served"] == [0.0, 0.0, 0.0] and mh["systems"]["hybrid"] == [0.5, 0.167, 0.833]
+
+
+def test_confirmation_names_the_pick_in_words():
+    baseline, dev, test, ablation = _tiny()
+    test["stages"]["confirm"]["pipeline"] = {"dense": "bge-small", "sparse": "bm25s", "fusion": "dense-only", "rerank": "none"}
+    assert sm.build(baseline, dev, test, ablation)["bakeoff"]["confirm"]["pick"] == "bge-small, dense alone, no reranker"
+
+
+def test_not_run_reason_drops_a_repeated_status():
+    baseline, dev, test, ablation = _tiny()
+    dev["stages"]["dense"]["rows"]["h"]["reason"] = "RuntimeError: m: HTTP 422: HTTP 422: rejected"
+    rows = {r["name"]: r for r in sm.build(baseline, dev, test, ablation)["bakeoff"]["stages"][0]["rows"]}
+    assert rows["h"]["reason"] == "RuntimeError: m: HTTP 422: rejected"
 
 
 def test_committed_summary_is_current():

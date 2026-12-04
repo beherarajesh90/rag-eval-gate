@@ -42,6 +42,7 @@ export default function EvalsPage() {
   const test = summary.retrieval.test;
   const rows = retrievalRows(test.systems as Record<string, Metrics>, summary.served_system);
   const confirm = summary.bakeoff.confirm;
+  const multiHop = test.multi_hop;
 
   return (
     <main className={styles.main}>
@@ -88,6 +89,38 @@ export default function EvalsPage() {
             </tbody>
           </table>
         </div>
+        {multiHop && (
+          <>
+            <h3>The trade-off: questions that need two pages</h3>
+            <p className={styles.note}>
+              Share of the {multiHop.n} multi-hop test questions with both needed sections in the top 10. Dense alone
+              finds none; keyword search finds them more often. Too few questions to separate, but the live system
+              gives this up.
+            </p>
+            <div className={styles.scroll}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>System</th>
+                    <th>Both sections in top 10</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => {
+                    const name = r.served ? summary.served_system : r.label;
+                    const v = (multiHop.systems as Record<string, Interval>)[name];
+                    return v ? (
+                      <tr key={r.label} className={r.served ? styles.served : undefined}>
+                        <td>{r.label}</td>
+                        <td>{fmtInterval(v)}</td>
+                      </tr>
+                    ) : null;
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </section>
 
       <section>
@@ -150,7 +183,7 @@ export default function EvalsPage() {
         <section>
           <h2>Confirmation on test questions</h2>
           <p className={styles.note}>
-            The bake-off&apos;s pick ({Object.values(confirm.pipeline).join(", ")}) against the system served before it
+            The bake-off&apos;s pick ({confirm.pick}) against the system served before it
             (hybrid: BM25 and dense fused), on the {test.n} test questions.
           </p>
           <div className={styles.scroll}>
@@ -183,8 +216,8 @@ export default function EvalsPage() {
       <section>
         <h2>Chunking ablation (dev questions)</h2>
         <p className={styles.note}>
-          How the docs are cut into passages, per retrieval system. The difference is against heading-based chunks with
-          hybrid retrieval, the configuration served when this was measured.
+          How the docs are cut into passages, per retrieval system. Each difference is against the same system on
+          heading-based chunks (the served chunking), so it measures the chunking alone.
         </p>
         <div className={styles.scroll}>
           <table className={styles.table}>
@@ -194,7 +227,7 @@ export default function EvalsPage() {
                 <th>System</th>
                 <th>Passages</th>
                 <th>recall@4</th>
-                <th>vs heading + hybrid</th>
+                <th>vs heading, same system</th>
               </tr>
             </thead>
             <tbody>

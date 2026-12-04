@@ -75,6 +75,31 @@
       0.855
      ]
     }
+   },
+   "multi_hop": {
+    "n": 6,
+    "systems": {
+     "bm25": [
+      0.5,
+      0.167,
+      0.833
+     ],
+     "dense": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "hybrid": [
+      0.5,
+      0.167,
+      0.833
+     ],
+     "served": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
    }
   },
   "dev": {
@@ -146,6 +171,31 @@
       0.75,
       0.643,
       0.851
+     ]
+    }
+   },
+   "multi_hop": {
+    "n": 8,
+    "systems": {
+     "bm25": [
+      0.125,
+      0.0,
+      0.375
+     ],
+     "dense": [
+      0.375,
+      0.125,
+      0.75
+     ],
+     "hybrid": [
+      0.375,
+      0.0,
+      0.75
+     ],
+     "served": [
+      0.375,
+      0.125,
+      0.75
      ]
     }
    }
@@ -308,7 +358,7 @@
      {
       "name": "nemotron-1b",
       "status": "not run",
-      "reason": "RuntimeError: nvidia/nemotron-3.5-embed-1b:free: HTTP 422: HTTP 422: input rejected by content safety screening"
+      "reason": "RuntimeError: nvidia/nemotron-3.5-embed-1b:free: HTTP 422: input rejected by content safety screening"
      },
      {
       "name": "openai-3-small",
@@ -535,6 +585,7 @@
     "fusion": "dense-only",
     "rerank": "none"
    },
+   "pick": "bge-small, dense alone, no reranker",
    "chosen": {
     "recall@4": [
      0.865,
@@ -603,11 +654,7 @@
     0.446,
     0.685
    ],
-   "delta_recall@4": [
-    -0.17,
-    -0.298,
-    -0.064
-   ]
+   "delta_recall@4": null
   },
   {
    "config": "heading",
@@ -623,11 +670,7 @@
     0.64,
     0.858
    ],
-   "delta_recall@4": [
-    0.0,
-    -0.085,
-    0.085
-   ]
+   "delta_recall@4": null
   },
   {
    "config": "heading",
@@ -660,9 +703,9 @@
     0.706
    ],
    "delta_recall@4": [
-    -0.085,
-    -0.17,
-    -0.021
+    0.085,
+    0.0,
+    0.191
    ]
   },
   {
@@ -681,7 +724,7 @@
    ],
    "delta_recall@4": [
     0.0,
-    -0.106,
+    -0.128,
     0.106
    ]
   },
@@ -720,9 +763,9 @@
     0.728
    ],
    "delta_recall@4": [
-    -0.085,
-    -0.191,
-    0.0
+    0.085,
+    0.0,
+    0.191
    ]
   },
   {
@@ -741,8 +784,8 @@
    ],
    "delta_recall@4": [
     0.021,
-    -0.106,
-    0.149
+    -0.085,
+    0.128
    ]
   },
   {
@@ -780,9 +823,9 @@
     0.693
    ],
    "delta_recall@4": [
-    -0.149,
-    -0.255,
-    -0.064
+    0.021,
+    -0.064,
+    0.128
    ]
   },
   {
@@ -840,9 +883,9 @@
     0.74
    ],
    "delta_recall@4": [
-    -0.085,
-    -0.191,
-    0.0
+    0.085,
+    0.0,
+    0.191
    ]
   },
   {

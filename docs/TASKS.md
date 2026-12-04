@@ -81,8 +81,8 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] Walk the safety checklist in `docs/DEPLOYMENT.md`
 
 ## P5: Frontend polish
-- [ ] Streaming chat with citation panel
-- [ ] Cold-start wake-up UI
+- [x] Streaming chat with citation panel (built in P0 and P4: streamed tokens, cited and also-retrieved passages)
+- [x] Cold-start wake-up UI (`/health` polling and the wake note)
 - [x] `/evals` (retrieval part): test-split table, bake-off with latency, test confirmation, chunking ablation; built from `frontend/src/data/evals-summary.json` (`python -m evals.summary`)
 - [ ] `/evals`: judge calibration (after P2), CI history (after P3), cost per query
 - [ ] Thumbs feedback to `/feedback`
