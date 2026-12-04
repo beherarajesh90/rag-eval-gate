@@ -75,7 +75,8 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Per-client and daily limits with friendly messages (shipped in P0, without slowapi)
 - [ ] Turnstile verification
 - [ ] Cached preset answers
-- [ ] PII redaction; BYOK header stripping
+- [x] PII redaction (`rag/redact.py`, best effort; moved up to P5 because feedback is the first place user text is stored)
+- [ ] BYOK header stripping
 - [ ] Langfuse spans per stage
 - [ ] Injection test set in evals
 - [ ] Walk the safety checklist in `docs/DEPLOYMENT.md`
@@ -85,7 +86,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Cold-start wake-up UI (`/health` polling and the wake note)
 - [x] `/evals` (retrieval part): test-split table, bake-off with latency, test confirmation, chunking ablation; built from `frontend/src/data/evals-summary.json` (`python -m evals.summary`)
 - [ ] `/evals`: judge calibration (after P2), CI history (after P3), cost per query
-- [ ] Thumbs feedback to `/feedback`
+- [x] Thumbs feedback to `/feedback` (answer ids on `done`, ratings in Qdrant Cloud `feedback-v1`; plan `docs/superpowers/plans/2026-12-04-p5-feedback.md`)
 
 ## P6: Feedback loop and write-up
 - [ ] `evals/promote_failure.py`

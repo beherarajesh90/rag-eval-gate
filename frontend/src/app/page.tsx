@@ -8,7 +8,9 @@ import {
   checkHealth,
   isConfigured,
   isValidQuestion,
+  sendFeedback,
   streamQuery,
+  type Rating,
 } from "@/lib/api";
 import type { Citation } from "@/lib/sse";
 import { showWakeNote, type AskStatus } from "@/lib/wake";
@@ -36,6 +38,8 @@ export default function Home() {
   const [server, setServer] = useState<Server>("checking");
   const abortRef = useRef<AbortController | null>(null);
   const [waitedMs, setWaitedMs] = useState(0);
+  const [answerId, setAnswerId] = useState<string | null>(null);
+  const [rated, setRated] = useState<Rating | "sending" | "failed" | null>(null);
 
   // Tick while waiting for the first event, so a slow (sleeping) backend shows the wake note.
   useEffect(() => {
@@ -81,6 +85,8 @@ export default function Home() {
     setCited(null);
     setError("");
     setWaitedMs(0);
+    setAnswerId(null);
+    setRated(null);
     setStatus("waiting");
 
     await streamQuery(
@@ -100,6 +106,7 @@ export default function Home() {
             setCited(event.ns);
             break;
           case "done":
+            setAnswerId(event.answer_id ?? null);
             setStatus("done");
             break;
           case "error":
@@ -110,6 +117,12 @@ export default function Home() {
       },
       { signal: controller.signal },
     );
+  }
+
+  async function rate(rating: Rating) {
+    if (!answerId || rated !== null) return;
+    setRated("sending");
+    setRated((await sendFeedback(answerId, rating)) === "ok" ? rating : "failed");
   }
 
   function onSubmit(e: FormEvent) {
@@ -127,8 +140,8 @@ export default function Home() {
       <header className={styles.header}>
         <h1>Ask the FastAPI docs</h1>
         <p className={styles.sub}>
-          Answers come only from the FastAPI documentation, with numbered citations. If the docs don&apos;t
-          cover it, the assistant says so. <Link href="/evals">How well does it retrieve?</Link>
+          Answers come only from the FastAPI documentation, with numbered citations. If the docs don&apos;t cover it,
+          the assistant says so. <Link href="/evals">How well does it retrieve?</Link>
         </p>
         <p className={styles.server} aria-live="polite">
           {server === "checking" && "Checking server…"}
@@ -183,6 +196,36 @@ export default function Home() {
         )}
         {answer && <pre className={styles.answer}>{normalizeCitations(answer)}</pre>}
         {error && <p className={styles.error}>{error}</p>}
+        {status === "done" && answerId && (
+          <div className={styles.feedback}>
+            <span>Was this answer useful?</span>
+            <button
+              type="button"
+              aria-label="Useful"
+              disabled={rated !== null}
+              onClick={() => rate("up")}
+              className={rated === "up" ? styles.chosen : undefined}
+            >
+              👍
+            </button>
+            <button
+              type="button"
+              aria-label="Not useful"
+              disabled={rated !== null}
+              onClick={() => rate("down")}
+              className={rated === "down" ? styles.chosen : undefined}
+            >
+              👎
+            </button>
+            <span className={styles.feedbackNote} aria-live="polite">
+              {rated === null &&
+                "Rating sends this question (emails and numbers removed) and the answer, so failures can become test cases."}
+              {rated === "sending" && "Sending…"}
+              {(rated === "up" || rated === "down") && "Thanks, recorded."}
+              {rated === "failed" && "Could not record the rating."}
+            </span>
+          </div>
+        )}
 
         {primary.length > 0 && (
           <div>

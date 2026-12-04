@@ -153,3 +153,11 @@ The Qdrant code is the same for the local folder and for Qdrant Cloud; the envir
    - Live (2026-12-04): deploy `ad8f8a1` read dense from Qdrant with `/health` `hybrid`; after the owner set `RETRIEVAL=dense`, `/health` reports `dense`. The first live question logged `retrieval dense 435.8 ms, 4 hits`: query embedding on Render's 0.1 CPU plus the Oregon to Seoul round trip, one sample, measured right after a restart. The answer streamed with citations.
    - Rollback: `RETRIEVAL=hybrid` if dense alone answers worse (still Qdrant); `RETRIEVAL=bm25` or reverting the commit if Qdrant itself fails.
 5. Keep-alive (done): `.github/workflows/qdrant-keepalive.yml` runs `python -m rag.qdrant_ping` daily (and on demand) on `master` with repository secrets `QDRANT_URL` and `QDRANT_API_KEY`; fork pull requests never see them. GitHub disables scheduled workflows after 60 days without repository activity; re-enable it in the Actions tab.
+
+## Stored feedback (P5)
+
+- **What:** only when a visitor clicks a thumb: the rating, the question after `rag/redact.py` (emails, phone numbers, long digit runs, public IPv4 addresses and key-shaped tokens replaced; best effort, names pass through), the answer, the retrieved and cited sections, the retrieval mode, the model, the deployed commit (`RENDER_GIT_COMMIT`) and a UTC timestamp. No IP address, no cookie, no free text from the client: `/feedback` takes an answer id and a rating, and the server stores its own record of that answer. The page says what a rating sends.
+- **Where:** Qdrant Cloud, collection `feedback-v1` (payload only, point id = answer id, so a second click replaces the first). Without `QDRANT_URL` ratings stay in memory and are lost on restart.
+- **Limits:** 10 ratings a minute per client and 200 a day in total (`FEEDBACK_PER_MINUTE`, `FEEDBACK_DAILY_CAP`), separate from the answer quota. An answer can be rated for 30 minutes and only while the process runs (500 most recent answers); after a Render restart the page says the rating could not be recorded.
+- **Logs:** Render logs show only `feedback stored (rating=up|down)`, never the question.
+- **Delete:** drop the collection (Qdrant Cloud console, or `client.delete_collection("feedback-v1")`); it is recreated empty on the next rating. A single rating can be deleted by its answer id.

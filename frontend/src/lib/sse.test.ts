@@ -29,3 +29,10 @@ describe("parseSSE", () => {
     expect(events).toEqual([]);
   });
 });
+
+describe("done event", () => {
+  it("keeps the answer id the server attaches", () => {
+    const { events } = parseSSE('data: {"type":"done","answer_id":"abc"}\n\n');
+    expect(events).toEqual([{ type: "done", answer_id: "abc" }]);
+  });
+});

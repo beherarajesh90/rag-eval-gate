@@ -8,6 +8,7 @@ import {
   UNAVAILABLE_MESSAGE,
   UNREACHABLE_MESSAGE,
   checkHealth,
+  sendFeedback,
   streamQuery,
 } from "./api";
 import type { QueryEvent } from "./sse";
@@ -111,5 +112,23 @@ describe("checkHealth", () => {
     expect(await checkHealth(API)).toBe(false);
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("down")));
     expect(await checkHealth(API)).toBe(false);
+  });
+});
+
+describe("sendFeedback", () => {
+  it("posts only the answer id and rating, and reports success on 204", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await sendFeedback("id-1", "down", { apiUrl: API })).toBe("ok");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://space.example/feedback");
+    expect(JSON.parse(init.body)).toEqual({ answer_id: "id-1", rating: "down" });
+  });
+
+  it("maps an expired answer (404) and every other failure to failed, never throwing", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 404 })));
+    expect(await sendFeedback("id-1", "up", { apiUrl: API })).toBe("failed");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("network")));
+    expect(await sendFeedback("id-1", "up", { apiUrl: API })).toBe("failed");
   });
 });

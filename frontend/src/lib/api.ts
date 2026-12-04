@@ -109,3 +109,24 @@ export async function checkHealth(apiUrl?: string): Promise<boolean> {
     return false;
   }
 }
+
+export type Rating = "up" | "down";
+
+/** Rate a finished answer by the id the server sent on `done`. Never throws. */
+export async function sendFeedback(
+  answerId: string,
+  rating: Rating,
+  opts: { apiUrl?: string } = {},
+): Promise<"ok" | "failed"> {
+  if (!isConfigured(opts.apiUrl)) return "failed";
+  try {
+    const response = await fetch(`${baseUrl(opts.apiUrl)}/feedback`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ answer_id: answerId, rating }),
+    });
+    return response.ok ? "ok" : "failed";
+  } catch {
+    return "failed";
+  }
+}

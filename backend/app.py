@@ -1,4 +1,4 @@
-"""FastAPI service: GET /health, POST /query (Server-Sent Events).
+"""FastAPI service: GET /health, POST /query (Server-Sent Events), POST /feedback.
 
 Run: uvicorn backend.app:build_app --factory --host 0.0.0.0 --port 7860
 Importing this module has no side effects; `build_app` reads the environment.
@@ -8,19 +8,25 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import uuid
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
-from fastapi import FastAPI, HTTPException, Request
+from datetime import UTC, datetime
+
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
+from backend.feedback import AnswerLog, FeedbackStore, MemoryFeedbackStore
 from backend.limits import DailyCap, SlidingWindowLimiter
 from rag.config import Settings
 from rag.llm import LLMClient
 from rag.pipeline import answer_stream
+from rag.redact import redact
 from rag.types import Hit
 
 log = logging.getLogger(__name__)
@@ -38,6 +44,13 @@ class Index(Protocol):
 class QueryRequest(BaseModel):
     question: str
     project: Literal["fastapi"] | None = None
+
+
+class FeedbackRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # an id and a rating only: no client text is stored
+
+    answer_id: uuid.UUID
+    rating: Literal["up", "down"]
 
 
 def client_key(request: Request, trusted_proxy_hops: int = 0) -> str:
@@ -58,7 +71,7 @@ def _sse(event: dict[str, Any]) -> str:
     return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
 
-def create_app(settings: Settings, index: Index, llm: LLMClient) -> FastAPI:
+def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_store: FeedbackStore | None = None) -> FastAPI:
     app = FastAPI(title="rag-eval-gate", docs_url=None, redoc_url=None)
     app.add_middleware(
         CORSMiddleware,
@@ -67,12 +80,16 @@ def create_app(settings: Settings, index: Index, llm: LLMClient) -> FastAPI:
         allow_headers=["Content-Type"],
     )
     per_ip = SlidingWindowLimiter(settings.per_ip_per_minute, 60)
+    feedback_per_ip = SlidingWindowLimiter(settings.feedback_per_minute, 60)
+    feedback_daily = DailyCap(settings.feedback_daily_cap)
+    answers = AnswerLog()
+    store: FeedbackStore = feedback_store if feedback_store is not None else MemoryFeedbackStore()
     per_ip_day = SlidingWindowLimiter(settings.per_ip_per_day, 24 * 60 * 60)
     daily = DailyCap(settings.daily_cap)
 
     @app.get("/")
     def root() -> dict[str, str]:
-        return {"service": "rag-eval-gate", "info": "RAG API over the FastAPI docs. POST /query, GET /health."}
+        return {"service": "rag-eval-gate", "info": "RAG API over the FastAPI docs. POST /query, POST /feedback, GET /health."}
 
     @app.get("/health")
     def health() -> dict[str, Any]:
@@ -92,8 +109,30 @@ def create_app(settings: Settings, index: Index, llm: LLMClient) -> FastAPI:
         log.info("query accepted (chars=%d, project=%s)", len(question), body.project)
 
         def events() -> Iterator[str]:
+            sections: dict[int, str] = {}
+            parts: list[str] = []
+            cited: list[int] = []
             try:
                 for event in answer_stream(question, body.project, index, llm, settings.top_k):
+                    kind = event["type"]
+                    if kind == "citations":
+                        sections = {c["n"]: f"{c['source']}#{c['anchor']}" for c in event["items"]}
+                    elif kind == "token":
+                        parts.append(event["text"])
+                    elif kind == "cited":
+                        cited = list(event["ns"])
+                    elif kind == "done":
+                        answer_id = str(uuid.uuid4())
+                        answers.put(answer_id, {
+                            "question": redact(question),
+                            "answer": "".join(parts),
+                            "retrieved": list(sections.values()),
+                            "cited": [sections[n] for n in cited if n in sections],
+                            "retrieval": _retrieval_mode(index),
+                            "model": settings.generator_model,
+                            "commit": os.environ.get("RENDER_GIT_COMMIT", ""),
+                        })
+                        event = {**event, "answer_id": answer_id}
                     yield _sse(event)
             except Exception:
                 log.exception("unexpected error while streaming an answer")
@@ -105,7 +144,40 @@ def create_app(settings: Settings, index: Index, llm: LLMClient) -> FastAPI:
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
 
+    @app.post("/feedback", status_code=204)
+    def feedback(body: FeedbackRequest, request: Request):
+        key = client_key(request, settings.trusted_proxy_hops)
+        if not feedback_per_ip.allow(key) or not feedback_daily.take():
+            return JSONResponse(RATE_LIMITED, status_code=429, headers={"Retry-After": "60"})
+        answer_id = str(body.answer_id)
+        record = answers.get(answer_id)
+        if record is None:
+            raise HTTPException(404, "unknown or expired answer")
+        try:
+            store.add({"answer_id": answer_id, "rating": body.rating, **record,
+                       "created_at": datetime.now(UTC).isoformat(timespec="seconds")})
+        except Exception as exc:  # the message may carry request details; log only its type
+            log.warning("feedback store failed (%s)", type(exc).__name__)
+            raise HTTPException(503, "feedback could not be stored") from None
+        log.info("feedback stored (rating=%s)", body.rating)
+        return Response(status_code=204)
+
     return app
+
+
+def _retrieval_mode(index: Index) -> str:
+    status = getattr(index, "status", None)
+    return str(status().get("retrieval", "bm25")) if callable(status) else "bm25"
+
+
+def _feedback_store(settings: Settings) -> FeedbackStore:
+    """Qdrant Cloud when QDRANT_URL is set; otherwise ratings stay in memory (local runs)."""
+    if not settings.qdrant_url:
+        return MemoryFeedbackStore()
+    from backend.feedback import QdrantFeedbackStore
+    from rag.qdrant_store import open_client
+
+    return QdrantFeedbackStore(lambda: open_client(settings))
 
 
 def build_app() -> FastAPI:
@@ -117,9 +189,10 @@ def build_app() -> FastAPI:
     settings = Settings.from_env()
     llm = GroqClient(api_key=settings.require_llm_key(), model=settings.generator_model)
     bm25 = BM25Index.load(Path(settings.index_dir))
+    store = _feedback_store(settings)
     if settings.retrieval == "bm25":
-        return create_app(settings, bm25, llm)
-    return create_app(settings, _retriever(settings, bm25), llm)
+        return create_app(settings, bm25, llm, feedback_store=store)
+    return create_app(settings, _retriever(settings, bm25), llm, feedback_store=store)
 
 
 def _retriever(settings: Settings, bm25, load_embedder=None):
