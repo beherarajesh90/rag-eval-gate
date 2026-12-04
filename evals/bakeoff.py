@@ -44,6 +44,7 @@ FUSION_COST = {"dense-only": (0,), "fused": (1,)}
 RERANK_COST = {"none": (0,), "colbert": (1,), "cross-encoder": (2,)}
 RERANK_BY_NAME = {r.name: r for r in RERANKERS}
 WARMUP, PASSES = 5, 3
+RERANK_LATENCY_QUESTIONS = 20  # a large cross-encoder takes seconds per query on one thread
 CORPUS_THREADS = 4  # all cores plus big batches ran the laptop out of memory
 DENSE_BY_NAME = {c.name: c for c in DENSE}
 SPARSE_BY_NAME = {c.name: c for c in SPARSE}
@@ -87,9 +88,10 @@ def _spread(values: list[float]) -> list[float]:
     return [float(np.min(values)), float(np.median(values)), float(np.max(values))] if values else []
 
 
-def _latency(fn: Callable[[str], Any], questions: list[str], runtime: str) -> dict[str, Any]:
-    passes = PASSES if runtime != "hosted" else 1
-    for q in questions[:WARMUP]:
+def _latency(fn: Callable[[str], Any], questions: list[str], runtime: str, passes: int | None = None, warmup: int = WARMUP) -> dict[str, Any]:
+    if passes is None:
+        passes = PASSES if runtime != "hosted" else 1
+    for q in questions[:warmup]:
         fn(q)
     times = []
     for _ in range(passes):
@@ -349,9 +351,10 @@ def run_rerank(D: DenseCandidate, S: SparseCandidate, fusion: str, chunks: list[
     for name in RERANK_COST:
         rows[name] = {"status": "ok", "evaluation": evaluate(_Retriever(lambda q, k, r=name: pipe.pipeline(fusion, r, q, k)), items, _target, k_values=K_VALUES)}
         try:
-            rows[name]["latency_ms"] = _latency(lambda q, r=name: pipe.live(fusion, r, q), questions, "cpu-1-thread")
+            sample = questions[:RERANK_LATENCY_QUESTIONS]
+            rows[name]["latency_ms"] = _latency(lambda q, r=name: pipe.live(fusion, r, q), sample, "cpu-1-thread", passes=1, warmup=2)
             if name != "none":
-                rows[name]["rerank_ms"] = _latency(lambda q, r=name: pipe.rerank_live(r, q, pipe.base(fusion, q, CANDIDATES)), questions, "cpu-1-thread")
+                rows[name]["rerank_ms"] = _latency(lambda q, r=name: pipe.rerank_live(r, q, pipe.base(fusion, q, CANDIDATES)), sample, "cpu-1-thread", passes=1, warmup=0)
         except Exception as e:
             rows[name]["latency_ms"] = {"error": _not_run(e)["reason"], "runtime": "cpu-1-thread"}
     return {"pipeline": {"dense": D.name, "sparse": S.name, "fusion": fusion, "candidates": CANDIDATES}, "rows": rows, "selection": _selection(rows, items, lambda n: RERANK_COST[n])}

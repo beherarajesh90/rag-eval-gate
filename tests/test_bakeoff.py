@@ -275,3 +275,10 @@ def test_corpus_embedding_uses_at_most_four_threads(setup):
 
     setup("--stages", "dense", "--dense", "bge-small", factory=recording)
     assert seen and None not in seen and max(seen) <= 4
+
+
+def test_rerank_latency_is_one_short_pass(setup, monkeypatch):
+    monkeypatch.setattr(bk, "RERANK_LATENCY_QUESTIONS", 2)
+    code, res, _ = setup("--stages", "fusion,rerank", "--dense", "bge-small", "--sparse", "bm25s", factory=full_factory)
+    rows = res["stages"]["rerank"]["rows"]
+    assert rows["cross-encoder"]["latency_ms"]["n"] == 2 and rows["cross-encoder"]["rerank_ms"]["n"] == 2
