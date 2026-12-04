@@ -1,0 +1,241 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import summary from "@/data/evals-summary.json";
+import { deltaVerdict, fmtDelta, fmtInterval, retrievalRows, type Interval, type Metrics } from "@/lib/evals";
+import styles from "./evals.module.css";
+
+export const metadata: Metadata = {
+  title: "Evaluation results · Ask the FastAPI docs",
+  description: "Retrieval results, model bake-off and chunking ablation behind the FastAPI docs demo.",
+};
+
+const REPO = "https://github.com/beherarajesh90/rag-eval-gate";
+
+const RUNTIME_LABEL: Record<string, string> = {
+  "cpu-1-thread": "laptop CPU, 1 thread",
+  "ollama-gpu": "laptop GPU, Ollama",
+};
+
+const STAGE_TITLE: Record<string, string> = {
+  dense: "Dense embedding model",
+  sparse: "Sparse (keyword) model",
+  fusion: "Dense alone or fused with sparse",
+  rerank: "Reranker",
+};
+
+type BakeoffRow = {
+  name: string;
+  status: string;
+  reason?: string;
+  "recall@4"?: Interval;
+  vs_winner?: Interval;
+  latency_p50_ms?: number;
+  runtime?: string;
+};
+
+function Verdict({ d }: { d: Interval }) {
+  const v = deltaVerdict(d);
+  return <span className={v === "not separated" ? styles.muted : v === "better" ? styles.better : styles.worse}>{v}</span>;
+}
+
+export default function EvalsPage() {
+  const test = summary.retrieval.test;
+  const rows = retrievalRows(test.systems as Record<string, Metrics>, summary.served_system);
+  const confirm = summary.bakeoff.confirm;
+
+  return (
+    <main className={styles.main}>
+      <header>
+        <p className={styles.back}>
+          <Link href="/">← Ask a question</Link>
+        </p>
+        <h1>Evaluation results</h1>
+        <p className={styles.lead}>
+          How well the demo finds the right part of the FastAPI docs, measured on questions with known answers. Each
+          number is a mean with its 95% bootstrap interval in brackets. A difference between two systems counts only
+          when its paired interval leaves out zero; otherwise it is marked <em>not separated</em>.
+        </p>
+        <p className={styles.note}>
+          Live retrieval: {summary.served_label}. These numbers come from the commit this site was built from.
+        </p>
+      </header>
+
+      <section>
+        <h2>Retrieval on held-out test questions</h2>
+        <p className={styles.note}>
+          {test.n} test questions, never used to pick a system. recall@4: share of questions with a correct section in
+          the top 4 results (the answer model sees 4).
+        </p>
+        <div className={styles.scroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>System</th>
+                <th>recall@4</th>
+                <th>MRR@10</th>
+                <th>nDCG@10</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.label} className={r.served ? styles.served : undefined}>
+                  <td>{r.label}</td>
+                  <td>{fmtInterval(r.metrics["recall@4"])}</td>
+                  <td>{fmtInterval(r.metrics["mrr@10"])}</td>
+                  <td>{fmtInterval(r.metrics["ndcg@10"])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>Model bake-off (dev questions)</h2>
+        <p className={styles.note}>
+          Each stage compares candidates on {summary.retrieval.dev.n} dev questions. The cheapest candidate (local before hosted, then smallest model) that no other candidate beats with a
+          separated difference wins. Latency is the median per query on the runtime shown;
+          laptop GPU and CPU figures are not comparable.
+        </p>
+        {summary.bakeoff.stages.map((st) => (
+          <div key={st.stage} className={styles.stage}>
+            <h3>
+              {STAGE_TITLE[st.stage] ?? st.stage}: <span className={styles.winner}>{st.winner}</span>
+            </h3>
+            <div className={styles.scroll}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Candidate</th>
+                    <th>recall@4</th>
+                    <th>vs winner</th>
+                    <th>Median latency</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(st.rows as BakeoffRow[]).map((r) =>
+                    r.status !== "ok" ? (
+                      <tr key={r.name} className={styles.muted}>
+                        <td>{r.name}</td>
+                        <td colSpan={3}>not run: {r.reason}</td>
+                      </tr>
+                    ) : (
+                      <tr key={r.name} className={r.name === st.winner ? styles.served : undefined}>
+                        <td>{r.name}</td>
+                        <td>{r["recall@4"] && fmtInterval(r["recall@4"])}</td>
+                        <td>
+                          {r.name === st.winner || !r.vs_winner ? (
+                            "winner"
+                          ) : (
+                            <>
+                              {fmtDelta(r.vs_winner)} <Verdict d={r.vs_winner} />
+                            </>
+                          )}
+                        </td>
+                        <td>
+                          {r.latency_p50_ms !== undefined &&
+                            `${r.latency_p50_ms.toLocaleString("en-US")} ms (${RUNTIME_LABEL[r.runtime ?? ""] ?? r.runtime})`}
+                        </td>
+                      </tr>
+                    ),
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {confirm && (
+        <section>
+          <h2>Confirmation on test questions</h2>
+          <p className={styles.note}>
+            The bake-off&apos;s pick ({Object.values(confirm.pipeline).join(", ")}) against the system served before it
+            (hybrid: BM25 and dense fused), on the {test.n} test questions.
+          </p>
+          <div className={styles.scroll}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Pick</th>
+                  <th>Before (hybrid)</th>
+                  <th>Difference</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(confirm.vs_served).map(([metric, d]) => (
+                  <tr key={metric}>
+                    <td>{metric}</td>
+                    <td>{fmtInterval((confirm.chosen as Metrics)[metric])}</td>
+                    <td>{fmtInterval((confirm.served_before as Metrics)[metric])}</td>
+                    <td>
+                      {fmtDelta(d)} <Verdict d={d} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      <section>
+        <h2>Chunking ablation (dev questions)</h2>
+        <p className={styles.note}>
+          How the docs are cut into passages, per retrieval system. The difference is against heading-based chunks with
+          hybrid retrieval, the configuration served when this was measured.
+        </p>
+        <div className={styles.scroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Chunking</th>
+                <th>System</th>
+                <th>Passages</th>
+                <th>recall@4</th>
+                <th>vs heading + hybrid</th>
+              </tr>
+            </thead>
+            <tbody>
+              {summary.ablation.map((r) => (
+                <tr key={`${r.config}-${r.system}`}>
+                  <td>{r.config}</td>
+                  <td>{r.system}</td>
+                  <td>{r.chunks.toLocaleString("en-US")}</td>
+                  <td>{fmtInterval(r["recall@4"])}</td>
+                  <td>
+                    {r["delta_recall@4"] ? (
+                      <>
+                        {fmtDelta(r["delta_recall@4"])} <Verdict d={r["delta_recall@4"]} />
+                      </>
+                    ) : (
+                      "reference"
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>Not yet measured</h2>
+        <ul className={styles.list}>
+          <li>Answer quality and judge calibration against human labels (phase P2).</li>
+          <li>CI gate pass and fail history over time (phase P3).</li>
+          <li>Cost per query. The live demo uses free tiers only.</li>
+        </ul>
+      </section>
+
+      <footer className={styles.footer}>
+        <p>
+          Reproduce: <code>python -m evals.run_retrieval</code>, <code>python -m evals.bakeoff</code> and{" "}
+          <code>python -m evals.summary</code> in the <a href={REPO}>repository</a>. Golden set{" "}
+          <code>{summary.golden_digest.slice(0, 12)}</code>, chunks <code>{summary.chunks_digest.slice(0, 12)}</code>.
+        </p>
+      </footer>
+    </main>
+  );
+}

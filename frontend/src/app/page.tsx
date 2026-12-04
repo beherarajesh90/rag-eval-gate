@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
   MAX_QUESTION_CHARS,
   NOT_CONFIGURED_MESSAGE,
@@ -127,7 +128,7 @@ export default function Home() {
         <h1>Ask the FastAPI docs</h1>
         <p className={styles.sub}>
           Answers come only from the FastAPI documentation, with numbered citations. If the docs don&apos;t
-          cover it, the assistant says so.
+          cover it, the assistant says so. <Link href="/evals">How well does it retrieve?</Link>
         </p>
         <p className={styles.server} aria-live="polite">
           {server === "checking" && "Checking server…"}

@@ -48,6 +48,8 @@ Model bake-off, **dev split**, chosen with a rule fixed before the run (a candid
 
 On the held-out test split, run once, the chosen pipeline (dense alone) scores recall@4 0.865 against 0.838 for the served hybrid, a difference of +0.027 [−0.081, +0.162]: not shown better. Hybrid still finds both pages of more multi-hop questions (3 of 6 against 0 of 6 in the top 10). Hosted embedding rows (OpenRouter, OpenAI) were not run, because no key was set. Reproduce: `python -m evals.bakeoff --split dev` (downloads about 8 GB of models; the Ollama rows need a local Ollama server).
 
+These tables are on the live site at [`/evals`](https://rag-eval-gate-ivory.vercel.app/evals), built from `frontend/src/data/evals-summary.json`; after any results change, run `python -m evals.summary` and commit the file (a test fails when it is stale).
+
 Reproduce: `python -m evals.run_retrieval --split test` and `python -m evals.ablate --split dev` (the ablation needs `python -m rag.fetch_docs` first). Every pull request runs `.github/workflows/retrieval-check.yml`: the full golden set, no LLM and no secrets, and it fails only when a metric drops by more than 0.05 and the paired interval of the drop excludes 0 (`python -m evals.ci_gate`). It gates the `served` system, built by the same class and settings as the live backend; CI has no Qdrant key, so it searches the committed vectors, which rank identically to Qdrant Cloud on every dev question.
 
 ## How it works

@@ -83,7 +83,8 @@ Check items off as they land. Do not start a phase until the previous one is dep
 ## P5: Frontend polish
 - [ ] Streaming chat with citation panel
 - [ ] Cold-start wake-up UI
-- [ ] `/evals`: ablation table, calibration, CI history, latency and cost
+- [x] `/evals` (retrieval part): test-split table, bake-off with latency, test confirmation, chunking ablation; built from `frontend/src/data/evals-summary.json` (`python -m evals.summary`)
+- [ ] `/evals`: judge calibration (after P2), CI history (after P3), cost per query
 - [ ] Thumbs feedback to `/feedback`
 
 ## P6: Feedback loop and write-up

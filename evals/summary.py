@@ -1,10 +1,10 @@
 """A small summary of the committed retrieval results, for the public /evals page (P5).
 
-The page fetches `evals/results/summary.json` from the repository, so it shows what is
-committed without reading megabytes of per-question results. Values are rounded to three
+The page imports `frontend/src/data/evals-summary.json` at build time, so it shows the
+numbers of the deployed commit without reading megabytes of per-question results. Values are rounded to three
 decimals (latency to 0.1 ms); every metric is [mean, low, high] of a 95% bootstrap interval.
 
-Usage: python -m evals.summary          write evals/results/summary.json
+Usage: python -m evals.summary          write frontend/src/data/evals-summary.json
        python -m evals.summary --check  exit 1 if the committed file is stale (CI)
 """
 
@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 RESULTS = Path(__file__).resolve().parent / "results"
+TARGET = RESULTS.parents[1] / "frontend" / "src" / "data" / "evals-summary.json"
 METRICS = ("recall@4", "mrr@10", "ndcg@10")
 STAGES = ("dense", "sparse", "fusion", "rerank")
 SERVED = "served"
@@ -25,6 +26,8 @@ SERVED = "served"
 def _r(x: Any) -> Any:
     if isinstance(x, list):
         return [_r(v) for v in x]
+    if isinstance(x, dict):
+        return {k: _r(v) for k, v in x.items()}
     return round(float(x), 3) if isinstance(x, (int, float)) else x
 
 
@@ -98,10 +101,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="exit 1 if the committed summary is stale")
     args = parser.parse_args(argv)
     text = json.dumps(build_from_files(), indent=1) + "\n"
-    target = RESULTS / "summary.json"
+    target = TARGET
     if args.check:
         if not target.exists() or target.read_text(encoding="utf-8") != text:
-            print("evals/results/summary.json is stale: run python -m evals.summary and commit it", file=sys.stderr)
+            print("frontend/src/data/evals-summary.json is stale: run python -m evals.summary and commit it", file=sys.stderr)
             return 1
         return 0
     target.write_text(text, encoding="utf-8", newline="\n")

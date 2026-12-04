@@ -51,7 +51,13 @@ def test_summary_confirmation_and_ablation():
 
 
 def test_committed_summary_is_current():
-    """CI runs `python -m evals.summary --check` too; a stale summary misreports /evals."""
+    """A stale summary misreports /evals."""
     built = sm.build_from_files(ROOT / "evals" / "results")
-    committed = json.loads((ROOT / "evals" / "results" / "summary.json").read_text(encoding="utf-8"))
+    committed = json.loads((ROOT / "frontend" / "src" / "data" / "evals-summary.json").read_text(encoding="utf-8"))
     assert committed == json.loads(json.dumps(built))
+
+
+def test_summary_rounds_nested_deltas():
+    baseline, dev, test, ablation = _tiny()
+    test["stages"]["confirm"]["vs_served"] = {"recall@4": [0.027027027, -0.081081081, 0.162162162]}
+    assert sm.build(baseline, dev, test, ablation)["bakeoff"]["confirm"]["vs_served"]["recall@4"] == [0.027, -0.081, 0.162]
