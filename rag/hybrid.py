@@ -1,4 +1,8 @@
-"""Hybrid retrieval: BM25 plus dense (bge-small) fused with RRF (D15).
+"""Hybrid retrieval: BM25 plus dense (bge-small) fused with RRF (D15), or dense alone with
+BM25 as the fallback (`fuse=False`, the P1e bake-off's choice for serving).
+
+The dense store may be given ready, or as a callable that opens it (Qdrant Cloud: a network
+call), which then runs in the same background thread as the model load.
 
 The embedding model loads in a background thread so the server starts at once. Until it
 is ready, if it fails, or if it does not reproduce the committed vectors, every query is
@@ -31,15 +35,19 @@ class HybridRetriever:
     def __init__(
         self,
         bm25: BM25Index,
-        dense: DenseIndex | None,
+        dense: DenseIndex | Callable[[], Any] | None,
         load_embedder: Callable[[], Any],
         *,
+        fuse: bool = True,
         candidates: int = 20,
         rrf_k: int = 60,
         min_dense_score: float = MIN_DENSE_SCORE,
     ) -> None:
         self._bm25 = bm25
-        self._dense = dense
+        opener = dense if dense is not None and not hasattr(dense, "search") else None
+        self._open_dense = opener
+        self._dense = None if opener is not None else dense
+        self._fuse = fuse
         self._load_embedder = load_embedder
         self._candidates = candidates
         self._rrf_k = rrf_k
@@ -47,17 +55,20 @@ class HybridRetriever:
         self._embedder: Any = None
         self._state = "loading" if dense is not None else "off"
         self._reason = "embedding model loading" if dense is not None else "dense vectors unavailable"
+        self._mode = "hybrid" if fuse else "dense"
         self._query_failures = 0
 
     def start(self) -> None:
-        if self._dense is None:
+        if self._dense is None and self._open_dense is None:
             return
         threading.Thread(target=self.load, name="embedder-load", daemon=True).start()
 
     def load(self) -> None:
         """Load the embedder now, in this thread (offline evaluation); `start` runs it in the background."""
-        assert self._dense is not None
+        assert self._dense is not None or self._open_dense is not None
         try:
+            if self._dense is None:
+                self._dense = self._open_dense()
             embedder = self._load_embedder()
             probe = np.asarray(embedder.embed_documents([index_text(self._dense.chunk(0))]))[0]
             cosine = float(np.dot(probe, self._dense.vector(0)))
@@ -78,8 +89,8 @@ class HybridRetriever:
     def status(self) -> dict[str, str]:
         if self._state == "ready":
             if self._query_failures:
-                return {"retrieval": "hybrid", "query_embed_failures": str(self._query_failures)}
-            return {"retrieval": "hybrid"}
+                return {"retrieval": self._mode, "query_embed_failures": str(self._query_failures)}
+            return {"retrieval": self._mode}
         return {"retrieval": "bm25", "dense": self._state, "reason": self._reason}
 
     def search(self, query: str, k: int, project: str | None = None) -> list[Hit]:
@@ -97,6 +108,9 @@ class HybridRetriever:
             self._query_failures += 1
             log.warning("dense retrieval failed (%d so far), answering with BM25: %s", self._query_failures, e)
             return lexical[:k]
-        if not lexical and (not semantic or semantic[0].score < self._min_dense_score):
+        confident = bool(semantic) and semantic[0].score >= self._min_dense_score
+        if not lexical and not confident:
             return []  # nothing matches: let the pipeline abstain without an LLM call
+        if not self._fuse:
+            return semantic[:k] if confident else lexical[:k]
         return rrf([lexical, semantic], k, self._rrf_k)

@@ -192,3 +192,67 @@ def test_dense_search_failure_falls_back_to_bm25():
     r.load()
     assert [h.chunk.id for h in r.search("CORSMiddleware origins", 2)] == [h.chunk.id for h in bm25.search("CORSMiddleware origins", 2)]
     assert r.status()["query_embed_failures"] == "1"
+
+
+# --- dense alone (P1e part 3: served from Qdrant Cloud, BM25 only as fallback) -----------
+
+
+def _dense_mode(**kw):
+    return _hybrid(fuse=False, **kw)
+
+
+def test_status_reports_dense_mode():
+    assert _dense_mode().status() == {"retrieval": "dense"}
+
+
+def test_dense_mode_returns_semantic_order():
+    r = _dense_mode(min_dense_score=0.5)
+    # BM25 would rank "path" first for "route string"; dense alone follows the vector only
+    assert [h.chunk.id for h in r.search("route string later", 2)][0] == "bg"
+
+
+def test_dense_mode_below_threshold_falls_back_to_bm25():
+    r = _dense_mode(min_dense_score=0.5)
+    assert [h.chunk.id for h in r.search("Path parameters", 1)] == ["path"]  # dense cosine 0
+
+
+def test_dense_mode_nothing_matches_returns_empty():
+    assert _dense_mode(min_dense_score=0.5).search("asdf qwer zxcv", 3) == []
+
+
+def test_dense_mode_no_searchable_words_returns_empty():
+    assert _dense_mode().search("how?", 3) == []
+
+
+def test_dense_mode_query_failure_answers_with_bm25_and_counts():
+    r = _dense_mode(embedder=FakeEmbedder(fail_queries=1))
+    assert [h.chunk.id for h in r.search("Path parameters", 1)] == ["path"]
+    assert r.status() == {"retrieval": "dense", "query_embed_failures": "1"}
+
+
+def test_store_opened_in_background():
+    opened = []
+
+    def opener():
+        opened.append(threading.current_thread().name)
+        return _dense()
+
+    r = HybridRetriever(BM25Index.build(CHUNKS), opener, lambda: FakeEmbedder(), fuse=False)
+    assert r.status()["dense"] == "loading"
+    r.start()
+    _ready(r)
+    assert r.status() == {"retrieval": "dense"} and opened == ["embedder-load"]
+
+
+def test_store_open_failure_leaves_bm25():
+    from rag.dense import DenseUnavailable
+
+    def opener():
+        raise DenseUnavailable("QDRANT_URL is not set")
+
+    r = HybridRetriever(BM25Index.build(CHUNKS), opener, lambda: FakeEmbedder(), fuse=False)
+    r.start()
+    _ready(r)
+    status = r.status()
+    assert status["retrieval"] == "bm25" and "QDRANT_URL is not set" in status["reason"]
+    assert [h.chunk.id for h in r.search("Path parameters", 1)] == ["path"]
