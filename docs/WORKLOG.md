@@ -204,3 +204,5 @@ Constraints held throughout:
 - Make the thing CI measures the thing production runs, built by the same code path.
 - Plan the rollout order so there is no degraded window, and write the rollback down before deploying.
 - Degrade, don't fail: every remote dependency has a timeout and a fallback.
+
+**Rollout (2026-12-04).** The owner added the Qdrant secrets on Render; the advisor's review caught that the new 5-second serving timeout also applied to uploads (fixed with a 60-second upload timeout). The push deployed with `/health` still `hybrid`, now reading vectors from Qdrant (the logs showed the requests to the cluster, then "dense retrieval ready"). The owner then set `RETRIEVAL=dense`, and `/health` reports `dense`. The first live question took 436 ms for retrieval on Render's tenth of a CPU, including the round trip from Oregon to Seoul, and the answer streamed with citations.
