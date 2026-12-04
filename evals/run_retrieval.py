@@ -26,7 +26,7 @@ from evals.metrics.stats import bootstrap_ci
 
 DEFAULT_ITEMS = Path("evals/golden/v0/items.jsonl")
 METRICS = ("recall", "mrr", "ndcg", "all_gold")
-SYSTEMS = ("bm25", "dense", "hybrid", "qdrant-dense", "qdrant-ours", "qdrant-hybrid")
+SYSTEMS = ("bm25", "dense", "hybrid", "served", "qdrant-dense", "qdrant-ours", "qdrant-hybrid")
 
 
 def _question_metrics(m: list[int | None], n_needed: int, k_values: Iterable[int]) -> dict[str, float]:
@@ -131,10 +131,10 @@ def served_systems(settings, names: Iterable[str]) -> dict[str, Any]:
             raise RuntimeError(f"Qdrant unavailable in {describe_target(settings)}: {e}. Build it with: python -m rag.qdrant_index") from e
     embedder = Embedder(cache_dir=settings.model_cache_dir) if dense is not None else None
 
-    def _hybrid(store, name):
-        retriever = HybridRetriever(bm25, store, lambda: embedder, min_dense_score=settings.min_dense_score)
+    def _hybrid(store, name, fuse=True):
+        retriever = HybridRetriever(bm25, store, lambda: embedder, fuse=fuse, min_dense_score=settings.min_dense_score)
         retriever.load()
-        if retriever.status()["retrieval"] != "hybrid":
+        if retriever.status()["retrieval"] != ("hybrid" if fuse else "dense"):
             raise RuntimeError(f"{name} retrieval did not start: {retriever.status()}")
         return retriever
 
@@ -145,6 +145,11 @@ def served_systems(settings, names: Iterable[str]) -> dict[str, Any]:
             systems[name] = DenseRetriever(dense, embedder)
         elif name == "hybrid":
             systems[name] = _hybrid(dense, name)
+        elif name == "served":
+            # What the backend serves (RETRIEVAL=dense, P1e part 3): dense alone with the BM25
+            # fallback, built by the same class. Over the numpy vectors here, because CI has no
+            # Qdrant secrets; Qdrant Cloud and numpy rank identically on all dev questions.
+            systems[name] = _hybrid(dense, name, fuse=False)
         elif name == "qdrant-dense":
             systems[name] = DenseRetriever(qindex, embedder)
         elif name == "qdrant-ours":

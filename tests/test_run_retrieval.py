@@ -154,3 +154,23 @@ def test_results_record_the_qdrant_target(tmp_path, monkeypatch):
     with mock.patch.dict(os.environ):  # load_dotenv sets variables monkeypatch never saw
         assert main(["--items", str(path), "--systems", "qdrant-dense", "--out", str(out), "--env-file", str(env)]) == 0
     assert json.loads(out.read_text(encoding="utf-8"))["settings"]["qdrant_target"] == "local somewhere"
+
+
+def test_served_is_a_known_system():
+    from evals.run_retrieval import SYSTEMS
+
+    assert "served" in SYSTEMS
+
+
+@pytest.mark.model
+def test_served_is_dense_alone_with_the_bm25_fallback():
+    """CI gates `served`: the backend's own factory (dense alone, BM25 below the threshold),
+    over the numpy vectors because CI has no Qdrant secrets (cloud and numpy rank identically)."""
+    from evals.run_retrieval import served_systems
+    from rag.config import Settings
+
+    s = served_systems(Settings(), ["dense", "served"])
+    assert s["served"].status() == {"retrieval": "dense"}
+    for q in ("how do I enable CORS for my frontend", "run work after returning a response"):
+        assert [h.chunk.id for h in s["served"].search(q, 4)] == [h.chunk.id for h in s["dense"].search(q, 4)]
+    assert s["served"].search("Path parameters", 1)
