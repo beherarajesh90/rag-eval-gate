@@ -281,3 +281,10 @@ def test_search_needs_load_and_parity(client):
     assert h.status()["retrieval"] != "qdrant-hybrid"
     with pytest.raises(RuntimeError, match="not loaded"):
         h.search("cors", 3)
+
+
+def test_open_client_timeout_override_for_uploads(monkeypatch):
+    calls = []
+    monkeypatch.setattr(qs, "_client_class", lambda: (lambda *a, **kw: calls.append(kw) or "client"))
+    qs.open_client(Settings(qdrant_url="https://abc.cloud.qdrant.io:6333"), timeout=qs.UPLOAD_TIMEOUT)
+    assert calls[0]["timeout"] == qs.UPLOAD_TIMEOUT == 60

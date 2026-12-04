@@ -21,13 +21,16 @@ def _client_class() -> Any:
     return QdrantClient
 
 
-def open_client(settings: Settings) -> Any:
+UPLOAD_TIMEOUT = 60  # seconds: uploads send 256-point batches; serving keeps settings.qdrant_timeout
+
+
+def open_client(settings: Settings, timeout: int | None = None) -> Any:
     """Qdrant Cloud or a server when QDRANT_URL is set, else the local folder (or ":memory:").
     A local folder takes a single-process lock; a second opener gets qdrant-client's
     RuntimeError ("... already accessed by another instance of Qdrant client")."""
     client_class = _client_class()
     if settings.qdrant_url:
-        return client_class(url=settings.qdrant_url, api_key=settings.qdrant_api_key or None, timeout=settings.qdrant_timeout)
+        return client_class(url=settings.qdrant_url, api_key=settings.qdrant_api_key or None, timeout=timeout or settings.qdrant_timeout)
     if settings.qdrant_path == ":memory:":
         return client_class(":memory:")
     return client_class(path=settings.qdrant_path)

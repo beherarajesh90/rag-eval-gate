@@ -38,7 +38,7 @@ def main(argv: list[str] | None = None, *, client: Any = None, sparse_embedder: 
     from rag.build_chunks import read_chunks
     from rag.config import Settings
     from rag.dense import DenseIndex, DenseUnavailable
-    from rag.qdrant_store import QdrantIndex, collection_name, describe_target, open_client
+    from rag.qdrant_store import QdrantIndex, collection_name, describe_target, UPLOAD_TIMEOUT, open_client
 
     settings = Settings.from_env()
     chunks = read_chunks(Path(settings.chunks_path))
@@ -47,7 +47,7 @@ def main(argv: list[str] | None = None, *, client: Any = None, sparse_embedder: 
     target = describe_target(settings)
     owned = client is None
     try:
-        client = client or open_client(settings)
+        client = client or open_client(settings, timeout=UPLOAD_TIMEOUT)
     except RuntimeError as e:  # e.g. the local folder is locked by another process
         print(f"cannot open {target}: {e}", file=sys.stderr)
         return 1
