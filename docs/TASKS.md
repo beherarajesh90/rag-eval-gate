@@ -29,8 +29,8 @@ Check items off as they land. Do not start a phase until the previous one is dep
 
 ## P1e: Vector store and model bake-off (D17)
 - [x] Qdrant backend behind the retriever interface, in-process for tests and CI (`rag/qdrant_store.py`, `python -m rag.qdrant_index`); parity with numpy exact on dev
-- [ ] Dense, sparse and fused bake-off on dev; winner by the D17 rule
-- [ ] Second-stage rerank rows (ColBERT, cross-encoder); benchmark CPU p50/p95
+- [x] Dense, sparse and fused bake-off on dev; winner by the D17 rule (`python -m evals.bakeoff`; bge-small, bm25s, dense alone; confirmed once on test)
+- [x] Second-stage rerank rows (ColBERT, cross-encoder); benchmark CPU p50/p95 (neither separated; cross-encoder about 53 s per query on one thread)
 - [ ] Hash-keyed index artifact shared by CI and the Docker image
 - [ ] Qdrant Cloud cluster (owner creates the account) and daily keep-alive
 - [ ] Hosting: serve from Qdrant Cloud (install the `qdrant` extra in the image, `QDRANT_URL` and `QDRANT_API_KEY` as Render secrets) and remove the numpy `DenseIndex` from the serving path (owner's request, 2026-12-03)

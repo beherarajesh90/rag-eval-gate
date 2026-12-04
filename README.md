@@ -7,7 +7,7 @@ Retrieval-augmented question answering over the FastAPI documentation, with numb
 
 ## Status
 
-P0, the walking skeleton, is deployed end to end on free tiers: FastAPI docs only, one LLM call per question, streamed answers with citations. P1 added loaders, chunking strategies and hybrid retrieval (BM25 plus dense, live). P1d added a golden question set, retrieval metrics with confidence intervals, a chunking ablation, and a retrieval check on every pull request.
+P0, the walking skeleton, is deployed end to end on free tiers: FastAPI docs only, one LLM call per question, streamed answers with citations. P1 added loaders, chunking strategies and hybrid retrieval (BM25 plus dense, live). P1d added a golden question set, retrieval metrics with confidence intervals, a chunking ablation, and a retrieval check on every pull request. P1e added a Qdrant backend (in-process for tests and CI) and a staged embedding bake-off across CPU, GPU and hosted models.
 
 ## Results
 
@@ -36,6 +36,17 @@ Chunking ablation, **dev split** (47 answerable questions), each config rebuilt 
 | recursive 512 | hybrid | 533 | 0.830 [0.723, 0.936] | 0.753 [0.638, 0.855] | +0.000 [−0.085, +0.085] |
 
 On recall@4, no chunking config beats the served heading chunker, and recursive at 256 is measurably worse. Recursive at 512 ranks better with hybrid (MRR@10 +0.085 [−0.004, +0.179], nDCG@10 +0.071 [−0.007, +0.153]), close to but not yet separated from heading; P1e retests it on dev. Three of the four span configs (overlap 32) raise BM25 recall@4 from 0.660 to 0.745 (paired +0.085 [0.000, +0.191]), also not separated. The full table, with dense and BM25 rows for every config, is in `evals/results/ablation-dev.json`.
+
+Model bake-off, **dev split**, chosen with a rule fixed before the run (a candidate is beaten only when a paired interval excludes 0; the cheapest unbeaten one wins). Details and trade-offs: `docs/DECISIONS.md`, "P1e bake-off findings".
+
+| stage | candidates | winner | best other on recall@4 (paired vs winner) |
+|---|---|---|---|
+| dense | bge-small, granite-small-r2, nomic-v1.5, Qwen3-0.6B (CPU and GPU), embeddinggemma, Qwen3-4B | **bge-small** (served) | granite-small-r2 0.872 vs 0.830, +0.043 [0.000, +0.106] |
+| sparse | bm25s, Qdrant/bm25, SPLADE++, miniCOIL | **bm25s** (served) | SPLADE++ 0.745 vs 0.660, +0.085 [−0.021, +0.191] |
+| fusion | dense alone, dense + bm25s (RRF) | **dense alone** | equal recall; dense alone ranks higher (MRR@10 0.750 vs 0.667) |
+| rerank | none, ColBERT, bge-reranker-v2-m3 | **none** | cross-encoder 0.872 vs 0.830, +0.043 [−0.043, +0.128], about 53 s per query on one CPU thread |
+
+On the held-out test split, run once, the chosen pipeline (dense alone) scores recall@4 0.865 against 0.838 for the served hybrid, a difference of +0.027 [−0.081, +0.162]: not shown better. Hybrid still finds both pages of more multi-hop questions (3 of 6 against 0 of 6 in the top 10). Hosted embedding rows (OpenRouter, OpenAI) were not run, because no key was set. Reproduce: `python -m evals.bakeoff --split dev` (downloads about 8 GB of models; the Ollama rows need a local Ollama server).
 
 Reproduce: `python -m evals.run_retrieval --split test` and `python -m evals.ablate --split dev` (the ablation needs `python -m rag.fetch_docs` first). Every pull request runs `.github/workflows/retrieval-check.yml`: the full golden set, no LLM and no secrets, and it fails only when a metric drops by more than 0.05 and the paired interval of the drop excludes 0 (`python -m evals.ci_gate`).
 

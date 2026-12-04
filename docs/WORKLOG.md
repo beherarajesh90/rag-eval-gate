@@ -118,7 +118,7 @@ Constraints held throughout:
 
 ---
 
-## P1e part 2: Embedding bake-off (2026-12-03, in progress)
+## P1e part 2: Embedding bake-off (2026-12-03 to 12-04)
 
 **Goal.** Choose the dense model, sparse model, fusion and reranker by measurement on the golden set, not by leaderboard reputation.
 
@@ -137,26 +137,28 @@ Constraints held throughout:
 - **The plan would have broken if BM25 won the sparse stage.** BM25 lives outside the store, so the fusion stage could not run. Caught at plan review and redesigned before any code: fusion compares "dense only" with "dense + sparse winner", and Qdrant's own fusion becomes a consistency check.
 - **Ollama put Qwen3 0.6B partly on the CPU** (28% CPU, 72% GPU) because its default 32k context needs 6 GB. Chunks are at most about 600 tokens, so a 2,048-token context loses nothing and keeps every model fully on the GPU. Models are also unloaded between candidates.
 - **The first full run was killed for low system memory.** The cause was a 0.6B model embedding with fastembed's default batch of 256 texts on all cores. Batches are now 16 and corpus threads capped at 4. The cache was filled one model per process, and the cache meant nothing already embedded was lost.
+- **The rerank stage ran all night.** The cross-encoder needs about 53 s per query on one CPU thread for 20 candidates, and the runner timed it three times over every question, twice. The overnight session ended before it finished. Latency for rerankers is now one pass over 20 questions; quality is still scored on every question.
+- **Ollama was not running after the laptop restarted**, so the GPU rows read "not run" in the morning run. Because a model that fails is recorded as "not run" instead of crashing the run, nothing else was lost. Only the dense stage was re-run, which the cache made fast, and merged after checking the golden and chunk digests matched and the winner did not change.
 - **Qwen3 0.6B on CPU is slow:** about 0.45 chunks per second, so 50 minutes for the corpus, and 357 ms per query against 19 ms for bge-small. That cost is itself a result.
 
-**Results so far (dev, dense stage; intervals overlap, so no winner is significant yet).**
+**Results (dev picks each stage; test run once at the end).**
 
-| model | runtime | recall@4 | MRR@10 | query p50 |
-|---|---|---|---|---|
-| bge-small (live) | CPU | 0.830 | 0.750 | 19 ms |
-| granite-small-r2 | CPU | 0.872 | 0.716 | 18 ms |
-| nomic-v1.5 | CPU | 0.830 | 0.696 | 75 ms |
-| Qwen3-0.6B | CPU | 0.766 | 0.667 | 357 ms |
-| embeddinggemma | GPU | 0.851 | 0.741 | 23 ms |
-| Qwen3-0.6B | GPU | 0.766 | 0.648 | 28 ms |
-| Qwen3-4B | GPU | 0.830 | 0.745 | 48 ms |
+| stage | winner | closest challenger (paired recall@4 difference) |
+|---|---|---|
+| dense | bge-small, the model already served | granite-small-r2, +0.043 [0.000, +0.106] |
+| sparse | bm25s, already served | SPLADE++, +0.085 [−0.021, +0.191] |
+| fusion | dense alone | dense + bm25s: equal recall, lower MRR |
+| rerank | none | cross-encoder, +0.043 [−0.043, +0.128] at about 53 s per query |
 
-- **Consistency check:** the bake-off's bge-small row ranks the same chunks as the earlier runner on all 52 dev questions, so the new harness measures the same thing.
-- **Same model, two runtimes:** Qwen3 0.6B gives the same recall@4 in fastembed and Ollama, and MRR@10 differs slightly (0.667 against 0.648).
+- **Nothing beat the cheap models.** Bigger dense models (Qwen3-4B on the GPU, embeddinggemma) and learned sparse models (SPLADE++, miniCOIL) were not measurably better on this golden set. Qwen3-0.6B was the weakest.
+- **On test, run once,** dense alone scores recall@4 0.865 against 0.838 for the served hybrid: +0.027 [−0.081, +0.162], not shown better. Hybrid still finds both pages of more multi-hop questions (3 of 6 against 0 of 6 in the top 10). The hosting step will serve dense alone per the rule, with that trade-off written down.
+- **No similarity threshold can detect unanswerable questions**: for every model, the top cosine of unanswerable questions overlaps that of answerable ones. Abstention has to come from the generator.
+- **Consistency checks passed:** the bake-off reproduces the earlier runner's dense and hybrid rankings on all 52 dev questions.
 
 **Interview points.**
 - Write the selection rule before the results.
 - The bigger model is not automatically better: Qwen3-0.6B is the worst here, and slow on CPU.
 - Make every expensive step resumable with a cache keyed on everything that changes the output.
+- A negative result is a result: the evidence says the simple served setup is good enough, and the expensive options are documented with their costs.
+- Fix the decision rule before running, and say plainly when a result is "not separated" instead of picking the highest number.
 
-*Next: sparse, fusion and rerank stages; one confirmation run on the test split; findings in `docs/DECISIONS.md`.*
