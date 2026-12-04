@@ -15,6 +15,8 @@ from dataclasses import dataclass, field
 # When BM25 finds nothing, dense results count only if the top cosine reaches this (see Settings).
 MIN_DENSE_SCORE = 0.64
 
+RETRIEVAL_MODES = ("bm25", "hybrid", "dense")
+
 @dataclass(frozen=True)
 class Settings:
     groq_api_key: str = field(default="", repr=False)  # never shown in logs or tracebacks
@@ -30,7 +32,7 @@ class Settings:
     allowed_origin: str = "http://localhost:3000"
     index_dir: str = "index/bm25"
     chunks_path: str = "data/chunks.jsonl"
-    # "hybrid" (BM25 + dense with RRF) or "bm25" (dense off).
+    # "hybrid" (BM25 + dense with RRF), "dense" (dense alone, BM25 as the fallback) or "bm25".
     retrieval: str = "hybrid"
     dense_dir: str = "data/dense"
     model_cache_dir: str = "models"
@@ -43,6 +45,10 @@ class Settings:
     qdrant_url: str = ""
     qdrant_api_key: str = field(default="", repr=False)  # never shown in logs or tracebacks
     qdrant_path: str = ".qdrant"
+    # True only when QDRANT_PATH came from the environment: the server never opens the default folder.
+    qdrant_path_explicit: bool = False
+    # Seconds for each call to a remote Qdrant, so a hung cluster falls back to BM25 in time.
+    qdrant_timeout: int = 5
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
@@ -54,6 +60,9 @@ class Settings:
             value = (e.get(name) or "").strip()
             return value or default
 
+        retrieval = get("RETRIEVAL", d.retrieval).lower()
+        if retrieval not in RETRIEVAL_MODES:
+            raise ValueError(f"RETRIEVAL must be one of {RETRIEVAL_MODES}, not {retrieval!r}")
         return cls(
             groq_api_key=get("GROQ_API_KEY", d.groq_api_key),
             generator_model=get("GENERATOR_MODEL", d.generator_model),
@@ -66,13 +75,15 @@ class Settings:
             allowed_origin=get("ALLOWED_ORIGIN", d.allowed_origin),
             index_dir=get("INDEX_DIR", d.index_dir),
             chunks_path=get("CHUNKS_PATH", d.chunks_path),
-            retrieval=get("RETRIEVAL", d.retrieval).lower(),
+            retrieval=retrieval,
             dense_dir=get("DENSE_DIR", d.dense_dir),
             model_cache_dir=get("MODEL_CACHE_DIR", d.model_cache_dir),
             min_dense_score=float(get("MIN_DENSE_SCORE", str(d.min_dense_score))),
             qdrant_url=get("QDRANT_URL", d.qdrant_url),
             qdrant_api_key=get("QDRANT_API_KEY", d.qdrant_api_key),
             qdrant_path=get("QDRANT_PATH", d.qdrant_path),
+            qdrant_path_explicit=bool((e.get("QDRANT_PATH") or "").strip()),
+            qdrant_timeout=int(get("QDRANT_TIMEOUT", str(d.qdrant_timeout))),
         )
 
     @property

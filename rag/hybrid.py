@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 from collections.abc import Callable
 from typing import Any
 
@@ -94,6 +95,13 @@ class HybridRetriever:
         return {"retrieval": "bm25", "dense": self._state, "reason": self._reason}
 
     def search(self, query: str, k: int, project: str | None = None) -> list[Hit]:
+        began = time.perf_counter()
+        hits = self._search(query, k, project)
+        # Server-side latency without the question text (Render logs; no demo quota spent).
+        log.info("retrieval %s %.1f ms, %d hits", self.status()["retrieval"], (time.perf_counter() - began) * 1000, len(hits))
+        return hits
+
+    def _search(self, query: str, k: int, project: str | None = None) -> list[Hit]:
         lexical = self._bm25.search(query, max(k, self._candidates), project)
         if not lexical and not tokenize_query(query):
             return []  # nothing searchable ("how?", "q"): dense alone would match noise

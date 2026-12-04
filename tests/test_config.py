@@ -75,3 +75,19 @@ def test_qdrant_settings_from_env_and_key_hidden():
     assert (s.qdrant_url, s.qdrant_api_key, s.qdrant_path) == ("https://abc.cloud.qdrant.io:6333", "secret", "x")
     assert "secret" not in repr(s)
     assert Settings.from_env({}).qdrant_path == ".qdrant" and Settings().qdrant_url == ""
+
+
+def test_retrieval_mode_is_validated():
+    assert Settings.from_env({"RETRIEVAL": "Dense"}).retrieval == "dense"
+    with pytest.raises(ValueError, match="RETRIEVAL"):
+        Settings.from_env({"RETRIEVAL": "nonsense"})
+
+
+def test_qdrant_path_explicit_only_when_set():
+    assert Settings.from_env({}).qdrant_path_explicit is False
+    assert Settings.from_env({"QDRANT_PATH": "/tmp/q"}).qdrant_path_explicit is True
+
+
+def test_qdrant_timeout_default_and_env():
+    assert Settings.from_env({}).qdrant_timeout == 5
+    assert Settings.from_env({"QDRANT_TIMEOUT": "9"}).qdrant_timeout == 9

@@ -236,6 +236,14 @@ def _serving_env(tmp_path, monkeypatch, retrieval: str):
     BM25Index.build(chunks).save(tmp_path / "bm25")
     rows = np.eye(3, DIM, dtype=np.float32)
     write_vectors(tmp_path / "dense", rows, chunks, MODEL_NAME, "0.9.1")
+    if retrieval != "bm25":  # the server reads dense vectors from Qdrant only (P1e part 3)
+        from rag.config import Settings
+        from rag.qdrant_store import QdrantIndex, open_client
+
+        client = open_client(Settings(qdrant_path=str(tmp_path / "q")))
+        QdrantIndex.build(client, chunks, rows)
+        client.close()
+        monkeypatch.setenv("QDRANT_PATH", str(tmp_path / "q"))
     for name, value in {
         "GROQ_API_KEY": "test-key",
         "INDEX_DIR": str(tmp_path / "bm25"),

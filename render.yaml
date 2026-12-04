@@ -31,5 +31,11 @@ services:
         value: "5"
       - key: TRUSTED_PROXY_HOPS
         value: "2"
+      # Dense vectors come from Qdrant Cloud. RETRIEVAL (hybrid by default; dense in production)
+      # is set in the dashboard, not here, so a blueprint sync never changes it.
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
       - key: GENERATOR_MODEL
         value: openai/gpt-oss-120b

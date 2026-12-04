@@ -10,7 +10,7 @@ def test_open_client_with_url_passes_url_and_key(monkeypatch):
     calls = []
     monkeypatch.setattr(qs, "_client_class", lambda: (lambda *a, **kw: calls.append((a, kw)) or "client"))
     assert qs.open_client(Settings(qdrant_url="https://abc.cloud.qdrant.io:6333", qdrant_api_key="secret")) == "client"
-    assert calls == [((), {"url": "https://abc.cloud.qdrant.io:6333", "api_key": "secret"})]
+    assert calls == [((), {"url": "https://abc.cloud.qdrant.io:6333", "api_key": "secret", "timeout": 5})]
 
 
 def test_open_client_local_path_and_memory(tmp_path):

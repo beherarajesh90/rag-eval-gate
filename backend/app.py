@@ -117,26 +117,36 @@ def build_app() -> FastAPI:
     settings = Settings.from_env()
     llm = GroqClient(api_key=settings.require_llm_key(), model=settings.generator_model)
     bm25 = BM25Index.load(Path(settings.index_dir))
-    if settings.retrieval != "hybrid":
+    if settings.retrieval == "bm25":
         return create_app(settings, bm25, llm)
-    return create_app(settings, _hybrid(settings, bm25), llm)
+    return create_app(settings, _retriever(settings, bm25), llm)
 
 
-def _hybrid(settings: Settings, bm25):
-    """BM25 plus dense; the model loads in the background and BM25 serves meanwhile."""
+def _retriever(settings: Settings, bm25, load_embedder=None):
+    """Dense from Qdrant (Cloud when QDRANT_URL is set), fused with BM25 (`hybrid`) or alone
+    (`dense`). The store opens and the model loads in the background; BM25 serves meanwhile
+    and whenever dense is unavailable. The committed vectors are read only for the parity
+    check of point 0: the numpy matrix is never searched here (P1e part 3)."""
     import rag.embed
-    from rag.dense import DenseIndex
+    from rag.dense import DenseIndex, DenseUnavailable
     from rag.hybrid import HybridRetriever
 
-    try:
-        dense = DenseIndex.load(Path(settings.dense_dir), bm25.chunks)
-    except Exception as e:  # DenseUnavailable, or anything unforeseen: BM25 still serves
-        log.warning("dense retrieval off: %s", e)
-        dense = None
+    def open_store():
+        if not settings.qdrant_url and not settings.qdrant_path_explicit:
+            raise DenseUnavailable("QDRANT_URL is not set")
+        import numpy as np
+
+        from rag.qdrant_store import QdrantIndex, open_client
+
+        committed = DenseIndex.load(Path(settings.dense_dir), bm25.chunks)
+        vectors = np.stack([committed.vector(i) for i in range(len(committed))])
+        return QdrantIndex.open(open_client(settings), bm25.chunks, vectors)
+
     retriever = HybridRetriever(
         bm25,
-        dense,
-        lambda: rag.embed.Embedder(cache_dir=settings.model_cache_dir),
+        open_store,
+        load_embedder or (lambda: rag.embed.Embedder(cache_dir=settings.model_cache_dir)),
+        fuse=settings.retrieval == "hybrid",
         min_dense_score=settings.min_dense_score,
     )
     retriever.start()

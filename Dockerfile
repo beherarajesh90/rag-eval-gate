@@ -14,7 +14,8 @@ COPY --chown=user pyproject.toml constraints.txt ./
 COPY --chown=user rag ./rag
 COPY --chown=user backend ./backend
 COPY --chown=user data ./data
-RUN pip install -c constraints.txt .
+# The qdrant extra: dense vectors are served from Qdrant Cloud (P1e part 3).
+RUN pip install -c constraints.txt ".[qdrant]"
 
 # Build the index as the runtime user so it is readable at runtime. Needs no API key.
 USER user

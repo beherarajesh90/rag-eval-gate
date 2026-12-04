@@ -27,7 +27,7 @@ def open_client(settings: Settings) -> Any:
     RuntimeError ("... already accessed by another instance of Qdrant client")."""
     client_class = _client_class()
     if settings.qdrant_url:
-        return client_class(url=settings.qdrant_url, api_key=settings.qdrant_api_key or None)
+        return client_class(url=settings.qdrant_url, api_key=settings.qdrant_api_key or None, timeout=settings.qdrant_timeout)
     if settings.qdrant_path == ":memory:":
         return client_class(":memory:")
     return client_class(path=settings.qdrant_path)
