@@ -1,0 +1,889 @@
+{
+ "golden_digest": "22230a60459d7cb461acef94b51d81cd5afdc4de0b54d6bb4d6c5ffc0684a147",
+ "chunks_digest": "837d7f3ac48f95e356805b89a161492c0c0f8261056eb600c4ee87c7f6f316ad",
+ "served_system": "served",
+ "served_label": "dense alone (bge-small) from Qdrant Cloud, BM25 as the fallback",
+ "retrieval": {
+  "test": {
+   "n": 37,
+   "systems": {
+    "bm25": {
+     "recall@4": [
+      0.73,
+      0.595,
+      0.865
+     ],
+     "mrr@10": [
+      0.631,
+      0.497,
+      0.768
+     ],
+     "ndcg@10": [
+      0.67,
+      0.545,
+      0.795
+     ]
+    },
+    "dense": {
+     "recall@4": [
+      0.865,
+      0.757,
+      0.973
+     ],
+     "mrr@10": [
+      0.751,
+      0.636,
+      0.858
+     ],
+     "ndcg@10": [
+      0.753,
+      0.645,
+      0.855
+     ]
+    },
+    "hybrid": {
+     "recall@4": [
+      0.838,
+      0.703,
+      0.946
+     ],
+     "mrr@10": [
+      0.693,
+      0.568,
+      0.815
+     ],
+     "ndcg@10": [
+      0.732,
+      0.622,
+      0.84
+     ]
+    },
+    "served": {
+     "recall@4": [
+      0.865,
+      0.757,
+      0.973
+     ],
+     "mrr@10": [
+      0.751,
+      0.636,
+      0.858
+     ],
+     "ndcg@10": [
+      0.753,
+      0.645,
+      0.855
+     ]
+    }
+   }
+  },
+  "dev": {
+   "n": 47,
+   "systems": {
+    "bm25": {
+     "recall@4": [
+      0.66,
+      0.532,
+      0.787
+     ],
+     "mrr@10": [
+      0.567,
+      0.446,
+      0.685
+     ],
+     "ndcg@10": [
+      0.583,
+      0.47,
+      0.69
+     ]
+    },
+    "dense": {
+     "recall@4": [
+      0.83,
+      0.723,
+      0.936
+     ],
+     "mrr@10": [
+      0.75,
+      0.64,
+      0.858
+     ],
+     "ndcg@10": [
+      0.75,
+      0.643,
+      0.851
+     ]
+    },
+    "hybrid": {
+     "recall@4": [
+      0.83,
+      0.723,
+      0.936
+     ],
+     "mrr@10": [
+      0.667,
+      0.559,
+      0.77
+     ],
+     "ndcg@10": [
+      0.698,
+      0.598,
+      0.792
+     ]
+    },
+    "served": {
+     "recall@4": [
+      0.83,
+      0.723,
+      0.936
+     ],
+     "mrr@10": [
+      0.75,
+      0.64,
+      0.858
+     ],
+     "ndcg@10": [
+      0.75,
+      0.643,
+      0.851
+     ]
+    }
+   }
+  }
+ },
+ "bakeoff": {
+  "stages": [
+   {
+    "stage": "dense",
+    "winner": "bge-small",
+    "cpu_winner": "bge-small",
+    "rows": [
+     {
+      "name": "bge-small",
+      "status": "ok",
+      "recall@4": [
+       0.83,
+       0.723,
+       0.936
+      ],
+      "mrr@10": [
+       0.75,
+       0.64,
+       0.858
+      ],
+      "vs_winner": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "latency_p50_ms": 21.5,
+      "runtime": "cpu-1-thread"
+     },
+     {
+      "name": "granite-small-r2",
+      "status": "ok",
+      "recall@4": [
+       0.872,
+       0.787,
+       0.957
+      ],
+      "mrr@10": [
+       0.716,
+       0.612,
+       0.815
+      ],
+      "vs_winner": [
+       0.043,
+       0.0,
+       0.106
+      ],
+      "latency_p50_ms": 19.5,
+      "runtime": "cpu-1-thread"
+     },
+     {
+      "name": "nomic-v1.5",
+      "status": "ok",
+      "recall@4": [
+       0.83,
+       0.723,
+       0.936
+      ],
+      "mrr@10": [
+       0.696,
+       0.585,
+       0.812
+      ],
+      "vs_winner": [
+       0.0,
+       -0.085,
+       0.085
+      ],
+      "latency_p50_ms": 80.2,
+      "runtime": "cpu-1-thread"
+     },
+     {
+      "name": "qwen3-0.6b",
+      "status": "ok",
+      "recall@4": [
+       0.766,
+       0.638,
+       0.872
+      ],
+      "mrr@10": [
+       0.667,
+       0.556,
+       0.777
+      ],
+      "vs_winner": [
+       -0.064,
+       -0.191,
+       0.064
+      ],
+      "latency_p50_ms": 369.0,
+      "runtime": "cpu-1-thread"
+     },
+     {
+      "name": "qwen3-0.6b-ollama",
+      "status": "ok",
+      "recall@4": [
+       0.766,
+       0.638,
+       0.872
+      ],
+      "mrr@10": [
+       0.648,
+       0.538,
+       0.759
+      ],
+      "vs_winner": [
+       -0.064,
+       -0.191,
+       0.064
+      ],
+      "latency_p50_ms": 30.6,
+      "runtime": "ollama-gpu"
+     },
+     {
+      "name": "embeddinggemma",
+      "status": "ok",
+      "recall@4": [
+       0.851,
+       0.745,
+       0.936
+      ],
+      "mrr@10": [
+       0.741,
+       0.641,
+       0.833
+      ],
+      "vs_winner": [
+       0.021,
+       -0.064,
+       0.128
+      ],
+      "latency_p50_ms": 23.8,
+      "runtime": "ollama-gpu"
+     },
+     {
+      "name": "qwen3-4b",
+      "status": "ok",
+      "recall@4": [
+       0.83,
+       0.723,
+       0.915
+      ],
+      "mrr@10": [
+       0.745,
+       0.641,
+       0.845
+      ],
+      "vs_winner": [
+       0.0,
+       -0.106,
+       0.106
+      ],
+      "latency_p50_ms": 49.6,
+      "runtime": "ollama-gpu"
+     },
+     {
+      "name": "nemotron-1b",
+      "status": "not run",
+      "reason": "RuntimeError: nvidia/nemotron-3.5-embed-1b:free: HTTP 422: HTTP 422: input rejected by content safety screening"
+     },
+     {
+      "name": "openai-3-small",
+      "status": "not run",
+      "reason": "OPENAI_API_KEY is not set"
+     }
+    ]
+   },
+   {
+    "stage": "sparse",
+    "winner": "bm25s",
+    "cpu_winner": "bm25s",
+    "rows": [
+     {
+      "name": "bm25s",
+      "status": "ok",
+      "recall@4": [
+       0.66,
+       0.532,
+       0.787
+      ],
+      "mrr@10": [
+       0.567,
+       0.446,
+       0.685
+      ],
+      "vs_winner": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "latency_p50_ms": 0.1,
+      "runtime": "cpu-1-thread"
+     },
+     {
+      "name": "qdrant-bm25",
+      "status": "ok",
+      "recall@4": [
+       0.66,
+       0.532,
+       0.787
+      ],
+      "mrr@10": [
+       0.514,
+       0.399,
+       0.631
+      ],
+      "vs_winner": [
+       0.0,
+       -0.085,
+       0.085
+      ],
+      "latency_p50_ms": 12.8,
+      "runtime": "cpu-1-thread"
+     },
+     {
+      "name": "splade-pp",
+      "status": "ok",
+      "recall@4": [
+       0.745,
+       0.617,
+       0.851
+      ],
+      "mrr@10": [
+       0.658,
+       0.538,
+       0.772
+      ],
+      "vs_winner": [
+       0.085,
+       -0.021,
+       0.191
+      ],
+      "latency_p50_ms": 99.1,
+      "runtime": "cpu-1-thread"
+     },
+     {
+      "name": "minicoil",
+      "status": "ok",
+      "recall@4": [
+       0.702,
+       0.574,
+       0.83
+      ],
+      "mrr@10": [
+       0.573,
+       0.453,
+       0.686
+      ],
+      "vs_winner": [
+       0.043,
+       -0.043,
+       0.128
+      ],
+      "latency_p50_ms": 49.7,
+      "runtime": "cpu-1-thread"
+     }
+    ]
+   },
+   {
+    "stage": "fusion",
+    "winner": "dense-only",
+    "cpu_winner": null,
+    "rows": [
+     {
+      "name": "dense-only",
+      "status": "ok",
+      "recall@4": [
+       0.83,
+       0.723,
+       0.936
+      ],
+      "mrr@10": [
+       0.75,
+       0.64,
+       0.858
+      ],
+      "vs_winner": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "latency_p50_ms": 20.7,
+      "runtime": "cpu-1-thread"
+     },
+     {
+      "name": "fused",
+      "status": "ok",
+      "recall@4": [
+       0.83,
+       0.723,
+       0.936
+      ],
+      "mrr@10": [
+       0.667,
+       0.559,
+       0.77
+      ],
+      "vs_winner": [
+       0.0,
+       -0.085,
+       0.085
+      ],
+      "latency_p50_ms": 20.1,
+      "runtime": "cpu-1-thread"
+     }
+    ]
+   },
+   {
+    "stage": "rerank",
+    "winner": "none",
+    "cpu_winner": null,
+    "rows": [
+     {
+      "name": "none",
+      "status": "ok",
+      "recall@4": [
+       0.83,
+       0.723,
+       0.936
+      ],
+      "mrr@10": [
+       0.75,
+       0.64,
+       0.858
+      ],
+      "vs_winner": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "latency_p50_ms": 16.6,
+      "runtime": "cpu-1-thread"
+     },
+     {
+      "name": "colbert",
+      "status": "ok",
+      "recall@4": [
+       0.809,
+       0.702,
+       0.915
+      ],
+      "mrr@10": [
+       0.711,
+       0.602,
+       0.816
+      ],
+      "vs_winner": [
+       -0.021,
+       -0.106,
+       0.064
+      ],
+      "latency_p50_ms": 164.8,
+      "runtime": "cpu-1-thread"
+     },
+     {
+      "name": "cross-encoder",
+      "status": "ok",
+      "recall@4": [
+       0.872,
+       0.766,
+       0.957
+      ],
+      "mrr@10": [
+       0.744,
+       0.641,
+       0.843
+      ],
+      "vs_winner": [
+       0.043,
+       -0.043,
+       0.128
+      ],
+      "latency_p50_ms": 52441.0,
+      "runtime": "cpu-1-thread"
+     }
+    ]
+   }
+  ],
+  "confirm": {
+   "pipeline": {
+    "dense": "bge-small",
+    "sparse": "bm25s",
+    "fusion": "dense-only",
+    "rerank": "none"
+   },
+   "chosen": {
+    "recall@4": [
+     0.865,
+     0.757,
+     0.973
+    ],
+    "mrr@10": [
+     0.751,
+     0.636,
+     0.858
+    ],
+    "ndcg@10": [
+     0.753,
+     0.645,
+     0.855
+    ]
+   },
+   "served_before": {
+    "recall@4": [
+     0.838,
+     0.703,
+     0.946
+    ],
+    "mrr@10": [
+     0.693,
+     0.568,
+     0.815
+    ],
+    "ndcg@10": [
+     0.732,
+     0.622,
+     0.84
+    ]
+   },
+   "vs_served": {
+    "recall@4": [
+     0.02702702702702703,
+     -0.08108108108108109,
+     0.16216216216216217
+    ],
+    "mrr@10": [
+     0.057432432432432436,
+     -0.03175675675675675,
+     0.14934121621621613
+    ],
+    "ndcg@10": [
+     0.020939140086174444,
+     -0.04760127078621196,
+     0.09302798828836253
+    ]
+   }
+  }
+ },
+ "ablation": [
+  {
+   "config": "heading",
+   "system": "bm25",
+   "chunks": 1193,
+   "recall@4": [
+    0.66,
+    0.532,
+    0.787
+   ],
+   "mrr@10": [
+    0.567,
+    0.446,
+    0.685
+   ],
+   "delta_recall@4": [
+    -0.17,
+    -0.298,
+    -0.064
+   ]
+  },
+  {
+   "config": "heading",
+   "system": "dense",
+   "chunks": 1193,
+   "recall@4": [
+    0.83,
+    0.723,
+    0.936
+   ],
+   "mrr@10": [
+    0.75,
+    0.64,
+    0.858
+   ],
+   "delta_recall@4": [
+    0.0,
+    -0.085,
+    0.085
+   ]
+  },
+  {
+   "config": "heading",
+   "system": "hybrid",
+   "chunks": 1193,
+   "recall@4": [
+    0.83,
+    0.723,
+    0.936
+   ],
+   "mrr@10": [
+    0.667,
+    0.559,
+    0.77
+   ],
+   "delta_recall@4": null
+  },
+  {
+   "config": "fixed-256",
+   "system": "bm25",
+   "chunks": 1043,
+   "recall@4": [
+    0.745,
+    0.617,
+    0.851
+   ],
+   "mrr@10": [
+    0.592,
+    0.474,
+    0.706
+   ],
+   "delta_recall@4": [
+    -0.085,
+    -0.17,
+    -0.021
+   ]
+  },
+  {
+   "config": "fixed-256",
+   "system": "dense",
+   "chunks": 1043,
+   "recall@4": [
+    0.83,
+    0.723,
+    0.936
+   ],
+   "mrr@10": [
+    0.716,
+    0.604,
+    0.817
+   ],
+   "delta_recall@4": [
+    0.0,
+    -0.106,
+    0.106
+   ]
+  },
+  {
+   "config": "fixed-256",
+   "system": "hybrid",
+   "chunks": 1043,
+   "recall@4": [
+    0.787,
+    0.681,
+    0.894
+   ],
+   "mrr@10": [
+    0.696,
+    0.582,
+    0.807
+   ],
+   "delta_recall@4": [
+    -0.043,
+    -0.106,
+    0.0
+   ]
+  },
+  {
+   "config": "fixed-512",
+   "system": "bm25",
+   "chunks": 523,
+   "recall@4": [
+    0.745,
+    0.617,
+    0.872
+   ],
+   "mrr@10": [
+    0.611,
+    0.495,
+    0.728
+   ],
+   "delta_recall@4": [
+    -0.085,
+    -0.191,
+    0.0
+   ]
+  },
+  {
+   "config": "fixed-512",
+   "system": "dense",
+   "chunks": 523,
+   "recall@4": [
+    0.851,
+    0.745,
+    0.936
+   ],
+   "mrr@10": [
+    0.706,
+    0.604,
+    0.802
+   ],
+   "delta_recall@4": [
+    0.021,
+    -0.106,
+    0.149
+   ]
+  },
+  {
+   "config": "fixed-512",
+   "system": "hybrid",
+   "chunks": 523,
+   "recall@4": [
+    0.83,
+    0.723,
+    0.936
+   ],
+   "mrr@10": [
+    0.716,
+    0.606,
+    0.823
+   ],
+   "delta_recall@4": [
+    0.0,
+    -0.085,
+    0.085
+   ]
+  },
+  {
+   "config": "recursive-256",
+   "system": "bm25",
+   "chunks": 1059,
+   "recall@4": [
+    0.681,
+    0.553,
+    0.809
+   ],
+   "mrr@10": [
+    0.573,
+    0.45,
+    0.693
+   ],
+   "delta_recall@4": [
+    -0.149,
+    -0.255,
+    -0.064
+   ]
+  },
+  {
+   "config": "recursive-256",
+   "system": "dense",
+   "chunks": 1059,
+   "recall@4": [
+    0.809,
+    0.702,
+    0.915
+   ],
+   "mrr@10": [
+    0.69,
+    0.581,
+    0.794
+   ],
+   "delta_recall@4": [
+    -0.021,
+    -0.149,
+    0.106
+   ]
+  },
+  {
+   "config": "recursive-256",
+   "system": "hybrid",
+   "chunks": 1059,
+   "recall@4": [
+    0.723,
+    0.596,
+    0.83
+   ],
+   "mrr@10": [
+    0.646,
+    0.53,
+    0.754
+   ],
+   "delta_recall@4": [
+    -0.106,
+    -0.191,
+    -0.021
+   ]
+  },
+  {
+   "config": "recursive-512",
+   "system": "bm25",
+   "chunks": 533,
+   "recall@4": [
+    0.745,
+    0.617,
+    0.851
+   ],
+   "mrr@10": [
+    0.623,
+    0.502,
+    0.74
+   ],
+   "delta_recall@4": [
+    -0.085,
+    -0.191,
+    0.0
+   ]
+  },
+  {
+   "config": "recursive-512",
+   "system": "dense",
+   "chunks": 533,
+   "recall@4": [
+    0.851,
+    0.745,
+    0.936
+   ],
+   "mrr@10": [
+    0.728,
+    0.616,
+    0.827
+   ],
+   "delta_recall@4": [
+    0.021,
+    -0.106,
+    0.149
+   ]
+  },
+  {
+   "config": "recursive-512",
+   "system": "hybrid",
+   "chunks": 533,
+   "recall@4": [
+    0.83,
+    0.723,
+    0.936
+   ],
+   "mrr@10": [
+    0.753,
+    0.638,
+    0.855
+   ],
+   "delta_recall@4": [
+    0.0,
+    -0.085,
+    0.085
+   ]
+  }
+ ]
+}

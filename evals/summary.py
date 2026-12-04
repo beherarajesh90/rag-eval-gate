@@ -1,0 +1,113 @@
+"""A small summary of the committed retrieval results, for the public /evals page (P5).
+
+The page fetches `evals/results/summary.json` from the repository, so it shows what is
+committed without reading megabytes of per-question results. Values are rounded to three
+decimals (latency to 0.1 ms); every metric is [mean, low, high] of a 95% bootstrap interval.
+
+Usage: python -m evals.summary          write evals/results/summary.json
+       python -m evals.summary --check  exit 1 if the committed file is stale (CI)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+RESULTS = Path(__file__).resolve().parent / "results"
+METRICS = ("recall@4", "mrr@10", "ndcg@10")
+STAGES = ("dense", "sparse", "fusion", "rerank")
+SERVED = "served"
+
+
+def _r(x: Any) -> Any:
+    if isinstance(x, list):
+        return [_r(v) for v in x]
+    return round(float(x), 3) if isinstance(x, (int, float)) else x
+
+
+def _metrics(agg: dict[str, Any], names: tuple[str, ...] = METRICS) -> dict[str, Any]:
+    return {m: _r(agg[m]) for m in names if m in agg}
+
+
+def _bakeoff_row(name: str, row: dict[str, Any], vs_winner: dict[str, Any]) -> dict[str, Any]:
+    if row.get("status") != "ok":
+        return {"name": name, "status": row.get("status", "not run"), "reason": row.get("reason", "")}
+    out = {"name": name, "status": "ok", **_metrics(row["evaluation"]["aggregate"]["dev"]["all"], ("recall@4", "mrr@10"))}
+    if name in vs_winner:
+        out["vs_winner"] = _r(vs_winner[name])
+    latency = row.get("latency_ms") or {}
+    if "p50" in latency:
+        out["latency_p50_ms"] = round(float(latency["p50"]), 1)
+        out["runtime"] = latency.get("runtime", "")
+    return out
+
+
+def build(baseline: dict, bakeoff_dev: dict, bakeoff_test: dict, ablation: dict) -> dict[str, Any]:
+    retrieval = {}
+    for split in ("test", "dev"):
+        systems = {n: s["aggregate"][split]["all"] for n, s in baseline["systems"].items() if split in s["aggregate"]}
+        if systems:
+            retrieval[split] = {"n": next(iter(systems.values()))["n"], "systems": {n: _metrics(a) for n, a in systems.items()}}
+    stages = []
+    for stage in STAGES:
+        st = bakeoff_dev.get("stages", {}).get(stage)
+        if not st or "rows" not in st:
+            continue
+        sel = st.get("selection") or {}
+        stages.append({
+            "stage": stage,
+            "winner": sel.get("winner"),
+            "cpu_winner": st.get("cpu_winner"),
+            "rows": [_bakeoff_row(n, r, sel.get("vs_winner", {})) for n, r in st["rows"].items()],
+        })
+    confirm = None
+    c = bakeoff_test.get("stages", {}).get("confirm")
+    if c:
+        confirm = {
+            "pipeline": c["pipeline"],
+            "chosen": _metrics(c["rows"]["chosen"]["evaluation"]["aggregate"]["test"]["all"]),
+            "served_before": _metrics(c["rows"]["served"]["evaluation"]["aggregate"]["test"]["all"]),
+            "vs_served": _r(c["vs_served"]),
+        }
+    abl = [
+        {"config": r["config"], "system": r["system"], "chunks": r["chunks"], **_metrics(r["aggregate"]["dev"]["all"], ("recall@4", "mrr@10")),
+         "delta_recall@4": _r((r.get("delta") or {}).get("recall@4"))}
+        for r in ablation.get("rows", [])
+    ]
+    return {
+        "golden_digest": baseline.get("golden_digest"),
+        "chunks_digest": baseline.get("chunks_digest"),
+        "served_system": SERVED,
+        "served_label": "dense alone (bge-small) from Qdrant Cloud, BM25 as the fallback",
+        "retrieval": retrieval,
+        "bakeoff": {"stages": stages, "confirm": confirm},
+        "ablation": abl,
+    }
+
+
+def build_from_files(results: Path = RESULTS) -> dict[str, Any]:
+    load = lambda name: json.loads((results / name).read_text(encoding="utf-8"))
+    return build(load("baseline.json"), load("bakeoff-dev.json"), load("bakeoff-test.json"), load("ablation-dev.json"))
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Write the results summary for the /evals page.")
+    parser.add_argument("--check", action="store_true", help="exit 1 if the committed summary is stale")
+    args = parser.parse_args(argv)
+    text = json.dumps(build_from_files(), indent=1) + "\n"
+    target = RESULTS / "summary.json"
+    if args.check:
+        if not target.exists() or target.read_text(encoding="utf-8") != text:
+            print("evals/results/summary.json is stale: run python -m evals.summary and commit it", file=sys.stderr)
+            return 1
+        return 0
+    target.write_text(text, encoding="utf-8", newline="\n")
+    print(f"wrote {target.relative_to(RESULTS.parents[1])} ({len(text)} bytes)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
