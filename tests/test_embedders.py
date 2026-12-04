@@ -202,3 +202,14 @@ def test_fastembed_embeds_in_small_batches():
 
     FastembedDense("m", model=Fake()).embed_documents(["a"])
     assert seen == [16]
+
+
+def test_hosted_error_names_the_providers_reason_without_the_key(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-test-SECRET")
+
+    def handler(request):
+        return httpx.Response(422, json={"error": {"message": "input rejected by content safety screening sk-test-SECRET", "code": 422}})
+
+    with pytest.raises(RuntimeError) as info:
+        _hosted(handler).embed_documents(["a"])
+    assert "content safety screening" in str(info.value) and "SECRET" not in str(info.value)

@@ -167,3 +167,19 @@ Constraints held throughout:
 - A negative result is a result: the evidence says the simple served setup is good enough, and the expensive options are documented with their costs.
 - Fix the decision rule before running, and say plainly when a result is "not separated" instead of picking the highest number.
 
+
+---
+
+## P1e: Qdrant Cloud and the hosted embedding row (2026-12-04)
+
+**What happened.** The owner created the Qdrant Cloud free cluster and put the URL and keys in the git-ignored `.env` themselves, so no key ever passed through the chat. The same build command as the local folder uploaded the collection, and the same retrieval runner checked it.
+
+**Results.**
+- Cloud dense search ranks the same chunks as the local numpy search for all 52 dev questions, so switching the store changes nothing in quality.
+- Search from the laptop costs about 124 ms per query, nearly all of it network distance to Seoul. Region choice will matter more than the database.
+- Qdrant's server-side fusion orders results a little differently from its local-mode reimplementation. That is worth knowing but does not matter here, because dense alone is what will be served.
+- **OpenRouter's free Nemotron embedding refused a plain FastAPI docs page** ("input rejected by content safety screening") while accepting its neighbours. The adapter now reports the provider's own reason, without the key. A free endpoint that silently filters benign documents, and would filter user questions too, cannot serve this product, whatever its quality.
+
+**Interview points.**
+- Verify a managed service question by question against the local reference before pointing production at it.
+- Free hosted models carry hidden policies (content screening, rate limits) that a leaderboard never shows; the bake-off records them as results.

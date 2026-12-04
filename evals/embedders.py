@@ -142,18 +142,28 @@ class OpenAICompatDense:
         return f"OpenAICompatDense(model={self._model!r}, base_url={self._base!r})"
 
     def _post(self, batch: list[str]) -> list[list[float]]:
-        status = 0
+        status, reason = 0, ""
         for attempt in range(RETRIES):
             r = self._http.post(f"{self._base}/embeddings", json={"model": self._model, "input": batch}, headers={"Authorization": f"Bearer {self.__key}"})
             status = r.status_code
             if status == 200:
                 data = sorted(r.json()["data"], key=lambda d: d["index"])
                 return [d["embedding"] for d in data]
+            reason = self._reason(r)
             if status != 429 and status < 500:
                 break
             if attempt < RETRIES - 1:
                 self._sleep(2.0 ** (attempt + 1))
-        raise RuntimeError(f"{self._model}: HTTP {status}")
+        raise RuntimeError(f"{self._model}: HTTP {status}" + (f": {reason}" if reason else ""))
+
+    def _reason(self, response: Any) -> str:
+        """The provider's own error message (for example a content-screening refusal), short
+        and with the key removed in case a provider echoes the request."""
+        try:
+            message = str(response.json().get("error", {}).get("message", ""))
+        except Exception:
+            return ""
+        return message.replace(self.__key, "[key]")[:200]
 
     def _embed(self, texts: list[str]) -> np.ndarray:
         tokens = sum(len(t) for t in texts) // 4

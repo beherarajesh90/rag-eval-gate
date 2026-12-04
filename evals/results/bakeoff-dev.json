@@ -1919,8 +1919,8 @@
             ]
           },
           "latency_ms": {
-            "p50": 18.92665000013949,
-            "p95": 23.007149999784815,
+            "p50": 21.505749999960244,
+            "p95": 27.494724999996834,
             "n": 156,
             "runtime": "cpu-1-thread"
           }
@@ -3839,8 +3839,8 @@
             ]
           },
           "latency_ms": {
-            "p50": 17.495149999376736,
-            "p95": 22.269574999882025,
+            "p50": 19.53704999959882,
+            "p95": 26.52609999950073,
             "n": 156,
             "runtime": "cpu-1-thread"
           }
@@ -5759,8 +5759,8 @@
             ]
           },
           "latency_ms": {
-            "p50": 73.33729999982097,
-            "p95": 96.45242499982487,
+            "p50": 80.19524999963323,
+            "p95": 104.44057500080817,
             "n": 156,
             "runtime": "cpu-1-thread"
           }
@@ -7679,8 +7679,8 @@
             ]
           },
           "latency_ms": {
-            "p50": 371.89454999997906,
-            "p95": 549.4923500002642,
+            "p50": 369.0427499996076,
+            "p95": 480.97764999965875,
             "n": 156,
             "runtime": "cpu-1-thread"
           }
@@ -9599,8 +9599,8 @@
             ]
           },
           "latency_ms": {
-            "p50": 28.048500000295462,
-            "p95": 34.246374999838736,
+            "p50": 30.563499999516353,
+            "p95": 40.131525000106194,
             "n": 156,
             "runtime": "ollama-gpu"
           }
@@ -11519,8 +11519,8 @@
             ]
           },
           "latency_ms": {
-            "p50": 22.226100000352744,
-            "p95": 23.42492499974469,
+            "p50": 23.804200000085984,
+            "p95": 30.66842499993072,
             "n": 156,
             "runtime": "ollama-gpu"
           }
@@ -13439,15 +13439,15 @@
             ]
           },
           "latency_ms": {
-            "p50": 49.8742000004313,
-            "p95": 58.40824999972938,
+            "p50": 49.613949999184115,
+            "p95": 52.969649999795365,
             "n": 156,
             "runtime": "ollama-gpu"
           }
         },
         "nemotron-1b": {
           "status": "not run",
-          "reason": "OPENROUTER_API_KEY is not set"
+          "reason": "RuntimeError: nvidia/nemotron-3.5-embed-1b:free: HTTP 422: HTTP 422: input rejected by content safety screening"
         },
         "openai-3-small": {
           "status": "not run",
@@ -30792,6 +30792,7 @@
     "rrf_k": 60
   },
   "notes": [
-    "dense stage re-run with Ollama up (the full run started with Ollama down); same golden and chunk digests, same winner"
+    "dense stage re-run with Ollama up (the full run started with Ollama down); same golden and chunk digests, same winner",
+    "dense stage re-run 2026-12-04 with OPENROUTER_API_KEY set: nemotron-1b not run (OpenRouter content screening refused a FastAPI chunk); same digests, same winner"
   ]
 }

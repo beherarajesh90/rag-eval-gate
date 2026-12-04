@@ -33,7 +33,8 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Second-stage rerank rows (ColBERT, cross-encoder); benchmark CPU p50/p95 (neither separated; cross-encoder about 53 s per query on one thread)
 - [ ] Retest recursive 512 chunks against heading chunks with dense alone on dev (`python -m evals.ablate`); the bake-off held chunking fixed
 - [ ] Hash-keyed index artifact shared by CI and the Docker image
-- [ ] Qdrant Cloud cluster (owner creates the account) and daily keep-alive
+- [x] Qdrant Cloud cluster (owner created it 2026-12-04; collection uploaded, parity with numpy exact on dev)
+- [ ] Daily keep-alive job (GitHub Actions secrets `QDRANT_URL`, `QDRANT_API_KEY`, set by the owner)
 - [ ] Hosting: serve from Qdrant Cloud (install the `qdrant` extra in the image, `QDRANT_URL` and `QDRANT_API_KEY` as Render secrets) and remove the numpy `DenseIndex` from the serving path (owner's request, 2026-12-03)
 - [ ] Optional: a Qdrant server in Docker on the laptop (once Docker Desktop is installed) for the HNSW row
 
