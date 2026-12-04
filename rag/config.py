@@ -29,6 +29,7 @@ class Settings:
     per_ip_per_day: int = 10
     # Thumbs feedback has its own limits, so ratings never use the answer quota.
     feedback_per_minute: int = 10
+    feedback_per_ip_per_day: int = 20
     feedback_daily_cap: int = 200
     # Proxies that append to X-Forwarded-For after the real client (Render: 2). 0 = rightmost entry.
     trusted_proxy_hops: int = 0
@@ -75,6 +76,7 @@ class Settings:
             per_ip_per_minute=int(get("PER_IP_PER_MINUTE", str(d.per_ip_per_minute))),
             per_ip_per_day=int(get("PER_IP_PER_DAY", str(d.per_ip_per_day))),
             feedback_per_minute=int(get("FEEDBACK_PER_MINUTE", str(d.feedback_per_minute))),
+            feedback_per_ip_per_day=int(get("FEEDBACK_PER_IP_PER_DAY", str(d.feedback_per_ip_per_day))),
             feedback_daily_cap=int(get("FEEDBACK_DAILY_CAP", str(d.feedback_daily_cap))),
             trusted_proxy_hops=int(get("TRUSTED_PROXY_HOPS", str(d.trusted_proxy_hops))),
             allowed_origin=get("ALLOWED_ORIGIN", d.allowed_origin),

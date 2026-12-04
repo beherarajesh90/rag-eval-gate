@@ -34,6 +34,10 @@ def test_redacts_personal_data(text, gone, placeholder):
         "How does Depends(get_current_active_user) work with OAuth2PasswordBearer?",
         "Return status_code=201 and a list of 3 items, timeout 30 seconds",
         "pydantic_settings.BaseSettings with model_config = SettingsConfigDict(env_file='.env')",
+        "See docs_src/dependencies/tutorial011.py and docs_src/path_params/tutorial005.py",
+        "app.get(get_swagger_ui_oauth2_redirect_html) at /docs/oauth2-redirect",
+        "Filter items where created >= 2025-01-01 using a datetime query parameter",
+        "https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md",
     ],
 )
 def test_keeps_technical_text(text):

@@ -101,6 +101,31 @@ def test_feedback_daily_cap():
     assert client.post("/feedback", json={"answer_id": aid, "rating": "up"}).status_code == 429
 
 
+def test_unknown_ids_do_not_use_up_the_daily_cap():
+    client, _ = _app(replace(BASE, feedback_daily_cap=1, feedback_per_minute=100))
+    for _ in range(5):
+        assert client.post("/feedback", json={"answer_id": str(uuid.uuid4()), "rating": "up"}).status_code == 404
+    aid = _ask(client)["answer_id"]
+    assert client.post("/feedback", json={"answer_id": aid, "rating": "up"}).status_code == 204
+
+
+def test_one_client_cannot_drain_the_daily_total():
+    client, _ = _app(replace(BASE, feedback_per_ip_per_day=1, feedback_per_minute=100))
+    aid = _ask(client)["answer_id"]
+    a = {"X-Forwarded-For": "1.1.1.1"}
+    assert client.post("/feedback", json={"answer_id": aid, "rating": "up"}, headers=a).status_code == 204
+    assert client.post("/feedback", json={"answer_id": aid, "rating": "up"}, headers=a).status_code == 429
+    other = {"X-Forwarded-For": "2.2.2.2"}
+    assert client.post("/feedback", json={"answer_id": aid, "rating": "down"}, headers=other).status_code == 204
+
+
+def test_stored_answer_is_redacted_too():
+    client, store = _app(llm=FakeLLM(deltas=("Write to a@b.com ", "[1].")))
+    aid = _ask(client, "How?")["answer_id"]
+    client.post("/feedback", json={"answer_id": aid, "rating": "down"})
+    assert store.records[aid]["answer"] == "Write to [email] [1]."
+
+
 def test_store_failure_returns_503_and_queries_still_work():
     client, _ = _app(store=BrokenStore())
     aid = _ask(client)["answer_id"]

@@ -219,7 +219,7 @@ export default function Home() {
             </button>
             <span className={styles.feedbackNote} aria-live="polite">
               {rated === null &&
-                "Rating sends this question (emails and numbers removed) and the answer, so failures can become test cases."}
+                "Rating sends this question and the answer (emails, phone and card numbers removed), so failures can become test cases."}
               {rated === "sending" && "Sending…"}
               {(rated === "up" || rated === "down") && "Thanks, recorded."}
               {rated === "failed" && "Could not record the rating."}

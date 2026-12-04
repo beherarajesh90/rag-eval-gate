@@ -81,6 +81,7 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
     )
     per_ip = SlidingWindowLimiter(settings.per_ip_per_minute, 60)
     feedback_per_ip = SlidingWindowLimiter(settings.feedback_per_minute, 60)
+    feedback_per_ip_day = SlidingWindowLimiter(settings.feedback_per_ip_per_day, 24 * 60 * 60)
     feedback_daily = DailyCap(settings.feedback_daily_cap)
     answers = AnswerLog()
     store: FeedbackStore = feedback_store if feedback_store is not None else MemoryFeedbackStore()
@@ -125,7 +126,7 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
                         answer_id = str(uuid.uuid4())
                         answers.put(answer_id, {
                             "question": redact(question),
-                            "answer": "".join(parts),
+                            "answer": redact("".join(parts)),
                             "retrieved": list(sections.values()),
                             "cited": [sections[n] for n in cited if n in sections],
                             "retrieval": _retrieval_mode(index),
@@ -147,12 +148,14 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
     @app.post("/feedback", status_code=204)
     def feedback(body: FeedbackRequest, request: Request):
         key = client_key(request, settings.trusted_proxy_hops)
-        if not feedback_per_ip.allow(key) or not feedback_daily.take():
+        if not feedback_per_ip.allow(key):
             return JSONResponse(RATE_LIMITED, status_code=429, headers={"Retry-After": "60"})
         answer_id = str(body.answer_id)
         record = answers.get(answer_id)
-        if record is None:
+        if record is None:  # checked before the daily limits, so guessed ids cannot use them up
             raise HTTPException(404, "unknown or expired answer")
+        if not feedback_per_ip_day.allow(key) or not feedback_daily.take():
+            return JSONResponse(QUOTA_REACHED, status_code=429)
         try:
             store.add({"answer_id": answer_id, "rating": body.rating, **record,
                        "created_at": datetime.now(UTC).isoformat(timespec="seconds")})
