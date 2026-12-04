@@ -201,3 +201,10 @@ The owner created the free cluster (AWS `ap-northeast-2`, Seoul). `python -m rag
 - Qdrant's own server-side fusion (`qdrant-hybrid`) orders 25 of 52 questions differently from local mode, with the same top-10 set on 49; metrics are within 0.003. The local mode's fusion is a Python reimplementation, so the server is the reference. It is not on the serving path (the bake-off chose dense alone).
 - Search latency from the laptop in India, query embedding excluded: p50 123.8 ms, p95 124.9 ms over 52 queries, almost all network round trip. From Render the figure depends on the Render region; measure it there before switching.
 - qdrant-client warns that it cannot read the server version (the free cluster does not expose it to the key); results are unaffected.
+
+### P1e part 3: serving from Qdrant Cloud (2026-12-04)
+
+The backend now serves dense retrieval alone from Qdrant Cloud (`RETRIEVAL=dense`), with BM25 as the fallback, as the bake-off decided. The numpy matrix is no longer searched in serving; the committed vectors are read only to check that Qdrant's point 0 matches the committed row. `RETRIEVAL=hybrid` still works and also reads Qdrant.
+- Eval/deploy parity: the CI gate now runs a `served` system built by the same class and settings as the backend. CI has no Qdrant key (fork pull requests never will), so `served` searches the committed vectors there; this is sound because Qdrant Cloud and numpy rank identically on all dev questions. On the full golden set `served` ranks exactly as plain dense search: the BM25 fallback below `MIN_DENSE_SCORE` never triggers on a real question. The baseline was regenerated in its own commit; the bm25, dense and hybrid rows did not change.
+- Failure behaviour: the store opens in the background with a 5 s client timeout; a failed open leaves BM25 serving until the next restart (Render restarts idle services), and a failed query falls back to BM25 for that query.
+- Cost: about 36 MB more memory (qdrant-client), a network round trip per query (124 ms from India to the Seoul cluster), and a dependency on a free cluster that a daily job keeps awake.

@@ -183,3 +183,24 @@ Constraints held throughout:
 **Interview points.**
 - Verify a managed service question by question against the local reference before pointing production at it.
 - Free hosted models carry hidden policies (content screening, rate limits) that a leaderboard never shows; the bake-off records them as results.
+
+---
+
+## P1e part 3: Serving from Qdrant Cloud (2026-12-04)
+
+**Goal.** Put the bake-off's decision live: dense alone from Qdrant Cloud, BM25 as the fallback, and take the numpy search out of serving, as the owner asked.
+
+**Approach.**
+- `HybridRetriever` gained a dense-alone mode and can open its store in the background thread that already loads the model, because opening a cloud database is a network call that must never block startup.
+- The backend opens a store only when `QDRANT_URL` (or an explicit local path) is set, so a misconfigured server reports "QDRANT_URL is not set" and serves BM25 instead of silently creating an empty local database.
+- Every Qdrant call has a 5-second timeout, so a hung cluster degrades to BM25 instead of hanging requests.
+- **Eval/deploy parity was the advisor's main catch at plan review:** without it, every pull request would keep gating hybrid while dense alone was live. CI now gates a `served` system built by the same class and settings as the backend.
+- A daily GitHub Actions job pings the cluster so the free tier never suspends it.
+- The rollout order was planned so the live service never drops to BM25: secrets first, then the code (still defaulting to hybrid, now on Qdrant), then the switch to dense.
+
+**Measured.** Qdrant adds about 36 MB of memory (270 MB against 234 MB locally), well inside Render's 512 MB. The served system ranks exactly as plain dense search on all 94 golden questions.
+
+**Interview points.**
+- Make the thing CI measures the thing production runs, built by the same code path.
+- Plan the rollout order so there is no degraded window, and write the rollback down before deploying.
+- Degrade, don't fail: every remote dependency has a timeout and a fallback.

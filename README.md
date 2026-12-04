@@ -18,8 +18,8 @@ Held-out **test split** (37 answerable questions), as served:
 | system | recall@4 | MRR@10 | nDCG@10 | multi-hop: all gold in top 10 (6 questions) |
 |---|---|---|---|---|
 | BM25 | 0.730 [0.595, 0.865] | 0.631 [0.497, 0.768] | 0.670 [0.545, 0.795] | 0.50 [0.17, 0.83] |
-| dense (bge-small) | 0.865 [0.757, 0.973] | 0.751 [0.636, 0.858] | 0.753 [0.645, 0.855] | 0.00 |
-| **hybrid (served)** | **0.838 [0.703, 0.946]** | **0.693 [0.568, 0.815]** | **0.732 [0.622, 0.840]** | **0.50 [0.17, 0.83]** |
+| **dense alone (served since P1e part 3)** | **0.865 [0.757, 0.973]** | **0.751 [0.636, 0.858]** | **0.753 [0.645, 0.855]** | **0.00** |
+| hybrid (served until P1e part 3) | 0.838 [0.703, 0.946] | 0.693 [0.568, 0.815] | 0.732 [0.622, 0.840] | 0.50 [0.17, 0.83] |
 
 Hybrid finds more than BM25 (recall@4 +0.108, paired interval [+0.027, +0.216]). Dense alone and hybrid cannot be told apart on recall at this size; on the dev split dense ranks the right section higher (MRR@10 hybrid minus dense −0.083 [−0.155, −0.017]). On test, hybrid found all sections of 3 of 6 multi-hop questions and dense 0 of 6, too few to separate. The P1e bake-off below settles the fusion on dev: dense alone wins by the rule fixed before the run, and the test split confirms no measurable difference.
 
@@ -48,7 +48,7 @@ Model bake-off, **dev split**, chosen with a rule fixed before the run (a candid
 
 On the held-out test split, run once, the chosen pipeline (dense alone) scores recall@4 0.865 against 0.838 for the served hybrid, a difference of +0.027 [−0.081, +0.162]: not shown better. Hybrid still finds both pages of more multi-hop questions (3 of 6 against 0 of 6 in the top 10). Hosted embedding rows (OpenRouter, OpenAI) were not run, because no key was set. Reproduce: `python -m evals.bakeoff --split dev` (downloads about 8 GB of models; the Ollama rows need a local Ollama server).
 
-Reproduce: `python -m evals.run_retrieval --split test` and `python -m evals.ablate --split dev` (the ablation needs `python -m rag.fetch_docs` first). Every pull request runs `.github/workflows/retrieval-check.yml`: the full golden set, no LLM and no secrets, and it fails only when a metric drops by more than 0.05 and the paired interval of the drop excludes 0 (`python -m evals.ci_gate`).
+Reproduce: `python -m evals.run_retrieval --split test` and `python -m evals.ablate --split dev` (the ablation needs `python -m rag.fetch_docs` first). Every pull request runs `.github/workflows/retrieval-check.yml`: the full golden set, no LLM and no secrets, and it fails only when a metric drops by more than 0.05 and the paired interval of the drop excludes 0 (`python -m evals.ci_gate`). It gates the `served` system, built by the same class and settings as the live backend; CI has no Qdrant key, so it searches the committed vectors, which rank identically to Qdrant Cloud on every dev question.
 
 ## How it works
 
@@ -62,7 +62,7 @@ Reproduce: `python -m evals.run_retrieval --split test` and `python -m evals.abl
    | fixed | 24 | 16 | 3 |
    | recursive | 25 | 17 | 1 |
 
-4. **Retrieval** (`rag/bm25.py`, `rag/dense.py`, `rag/hybrid.py`): BM25 over chunk text plus its heading path, and dense search with bge-small (ONNX, vectors built offline), fused with reciprocal rank fusion. The model loads in the background; until it is ready, or if it fails, BM25 answers alone. In a spot check of 8 questions that avoid the docs' own words (anecdotal; the golden set in P1d measures properly), BM25 found the right page in its top 4 for 5 and hybrid for 8 (for the login question, any page under `tutorial/security/` counts):
+4. **Retrieval** (`rag/bm25.py`, `rag/hybrid.py`, `rag/qdrant_store.py`): dense search with bge-small (ONNX, vectors built offline) on **Qdrant Cloud**, with BM25 over chunk text plus its heading path as the fallback. The staged bake-off (P1e) chose dense alone over BM25 fused by reciprocal rank fusion (`RETRIEVAL=hybrid` still serves the fused version). The Qdrant connection opens and the model loads in the background; until both are ready, if either fails, or if a query to Qdrant fails or times out (5 s), BM25 answers. The P1c spot check below compared BM25 with hybrid. In a spot check of 8 questions that avoid the docs' own words (anecdotal; the golden set in P1d measures properly), BM25 found the right page in its top 4 for 5 and hybrid for 8 (for the login question, any page under `tutorial/security/` counts):
 
    | question | BM25 top 4 | hybrid top 4 |
    |---|---|---|
