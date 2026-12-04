@@ -155,6 +155,11 @@ Constraints held throughout:
 - **No similarity threshold can detect unanswerable questions**: for every model, the top cosine of unanswerable questions overlaps that of answerable ones. Abstention has to come from the generator.
 - **Consistency checks passed:** the bake-off reproduces the earlier runner's dense and hybrid rankings on all 52 dev questions.
 
+**Final review.** A fresh reviewer model read the whole branch and found no critical issue and three important ones, all fixed with a failing test or a check against the results file first:
+- A plain `--split test` run would have run a full selection on the held-out split and overwritten the published result. It now exits with an error; the test split runs only as the one confirmation.
+- The parity check had a hole: after re-chunking, the document it re-embeds can be a fresh cache miss, so a changed model is compared with itself while old cached question vectors are still scored. One cached question is now re-checked as well.
+- The decision record said no comparison came out "separated", but one did (SPLADE++ over `Qdrant/bm25`). It now names it and why it changes nothing. Latency figures in the docs were also corrected to match the results file.
+
 **Interview points.**
 - Write the selection rule before the results.
 - The bigger model is not automatically better: Qwen3-0.6B is the worst here, and slow on CPU.
