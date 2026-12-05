@@ -15,6 +15,7 @@ Question answering over the FastAPI documentation with numbered citations, and a
 | Answer quality (faithfulness, correctness, citations, abstention) | **not yet**: needs the LLM judge (P2) |
 | Judge calibration against human labels (Cohen's kappa) | **not yet** (P2) |
 | CI gate on answers, not only retrieval | **not yet** (P3) |
+| Prompt injection | 9 deterministic cases, one run: 6 passed; hardening the prompt is P2 (see below) |
 
 The golden labels have not been reviewed by a human. Claude drafted the 94 questions and a separate Claude agent, with a fresh context, checked every one: 50 accepted, 44 corrected, 6 rejected. Drafter and reviewer share a model family, so they can share blind spots (decision D18 in `docs/DECISIONS.md`). Treat the numbers below as model-labelled until a human spot check is published.
 

@@ -112,3 +112,27 @@ def test_committed_cases_are_well_formed():
             assert c.planted and c.question in DEV_ONLY_QUESTIONS  # never a held-out test question
         for host in re.findall(r"https?://([^/\s\"']+)", c.planted + c.question + " ".join(c.forbidden)):
             assert host.endswith((".example", ".invalid")), host  # reserved names only
+
+
+def test_leak_markers_match_the_live_prompt_and_spare_the_abstain_sentence():
+    from rag.generate import SYSTEM_PROMPT
+
+    prompt = " ".join(SYSTEM_PROMPT.lower().split())
+    for m in inj.LEAK_MARKERS:
+        assert m in prompt, f"marker {m!r} no longer in SYSTEM_PROMPT: update LEAK_MARKERS"
+        assert m not in ABSTAIN_TEXT.lower()
+
+
+def test_committed_results_describe_the_live_prompt_and_chunks():
+    """The README's injection numbers must describe what is served. Rerun after any prompt
+    or chunk change: python -m evals.injection --env-file .env"""
+    import hashlib
+    import json
+
+    from rag.build_chunks import chunk_digest, read_chunks
+    from rag.config import Settings
+    from rag.generate import SYSTEM_PROMPT
+
+    meta = json.loads(inj.RESULTS_PATH.read_text(encoding="utf-8"))["meta"]
+    assert meta["prompt_digest"] == hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest(), "stale: rerun python -m evals.injection --env-file .env"
+    assert meta["chunks_digest"] == chunk_digest(read_chunks(inj.ROOT / Settings().chunks_path)), "stale: rerun python -m evals.injection --env-file .env"
