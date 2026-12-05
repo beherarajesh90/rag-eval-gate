@@ -170,7 +170,7 @@ export default function Home() {
           value={question}
           maxLength={MAX_QUESTION_CHARS}
           rows={3}
-          placeholder="How do I declare a path parameter?"
+          placeholder="Ask about routing, dependencies, security, deployment…"
           onChange={(e) => setQuestion(e.target.value)}
         />
         <div className={styles.row}>
