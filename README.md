@@ -4,6 +4,7 @@ Question answering over the FastAPI documentation with numbered citations, and a
 
 - **Live demo:** https://rag-eval-gate-ivory.vercel.app (free tier; the backend sleeps when idle and takes about a minute to wake)
 - **Results page:** [`/evals`](https://rag-eval-gate-ivory.vercel.app/evals), built from the committed results at deploy time
+- **Ingestion Lab:** [`/lab`](https://rag-eval-gate-ivory.vercel.app/lab): upload a markdown, PDF or HTML file and see how it is loaded, chunked by each strategy, and searched (BM25, no language model)
 - **Backend API:** https://rag-eval-gate-h3ln.onrender.com (`GET /health`, `POST /query` streaming Server-Sent Events, `POST /feedback`)
 
 ## What is measured, and what is not yet
@@ -162,12 +163,12 @@ The local default is `RETRIEVAL=hybrid`; add `RETRIEVAL=dense` to `.env` to matc
 
 ## Roadmap
 
-- **Done:** walking skeleton (P0); loaders, chunking, hybrid and dense retrieval, golden v0, ablation, retrieval gate (P1); Qdrant Cloud and the model bake-off (P1e); `/evals`, streaming chat, thumbs feedback, PII redaction (P5); thumbs-down to golden-set candidates (P6); saved answers for the example questions (P4).
+- **Done:** walking skeleton (P0); loaders, chunking, hybrid and dense retrieval, golden v0, ablation, retrieval gate (P1); Qdrant Cloud and the model bake-off (P1e); `/evals`, streaming chat, thumbs feedback, PII redaction (P5); thumbs-down to golden-set candidates (P6); saved answers for the example questions (P4); the Ingestion Lab's load, chunk and retrieve steps (P1b).
 - **Next:**
   - P2: answer metrics, an LLM judge from a different provider than the generator, calibrated against human labels on a held-out split, plus bias tests and the closed-book row.
   - P3: the answer gate (a cached smoke set on pull requests, the full set nightly).
   - P4: Turnstile, tracing; P2 also hardens the prompt against the injection failures.
-- **Later:** an Ingestion Lab page for your own documents (P1b, P3b).
+- **Later:** the Lab's audit step (P3b), URL ingestion with SSRF checks, dense retrieval in the Lab.
 
 Checklist: `docs/TASKS.md`. Decisions and their trade-offs: `docs/DECISIONS.md`. Plan: `PLAN.md`.
 

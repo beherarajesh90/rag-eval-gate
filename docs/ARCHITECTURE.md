@@ -28,14 +28,14 @@ rag-eval-gate/
   rag/             fetch_docs, document + loaders/ (markdown, pdf, html), chunk, chunkers, chunk_stats, ingest,
                    build_chunks, bm25, sparse, embed, build_vectors, dense, fusion, hybrid,
                    qdrant_store, qdrant_index, qdrant_ping, generate, llm, pipeline, redact, config
-  backend/         app.py (FastAPI), limits.py, feedback.py
+  backend/         app.py (FastAPI), limits.py, feedback.py, lab.py (Ingestion Lab API)
   evals/
     golden/        schema.py, v0/items.jsonl (dev and test split in each item), worksheet.py
     metrics/       retrieval.py, stats.py (bootstrap, paired deltas)
     run_retrieval, ablate, bakeoff (+ embedders, embed_cache, bakeoff_store, select),
     ci_gate, summary, review, candidates, promote_failure
     results/       baseline.json, ablation-dev.json, bakeoff-dev.json, bakeoff-test.json, qdrant-dev.json
-  frontend/        Next.js: / (chat), /evals (results); src/data/evals-summary.json is generated
+  frontend/        Next.js: / (chat), /evals (results), /lab (Ingestion Lab); src/data/evals-summary.json is generated
   tests/           pytest suite (frontend tests live in frontend/src/lib/*.test.ts)
   .github/workflows/  retrieval-check.yml, qdrant-keepalive.yml
   Dockerfile, render.yaml, constraints.txt

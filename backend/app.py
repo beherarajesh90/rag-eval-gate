@@ -1,4 +1,4 @@
-"""FastAPI service: GET /health, POST /query (Server-Sent Events), POST /feedback.
+"""FastAPI service: GET /health, POST /query (Server-Sent Events), POST /feedback, /lab (backend/lab.py).
 
 Run: uvicorn backend.app:build_app --factory --host 0.0.0.0 --port 7860
 Importing this module has no side effects; `build_app` reads the environment.
@@ -22,6 +22,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict
 
 from backend.feedback import AnswerLog, FeedbackStore, MemoryFeedbackStore
+from backend.lab import LabSessions, lab_router
 from backend.limits import DailyCap, SlidingWindowLimiter
 from rag.config import Settings
 from rag.llm import LLMClient
@@ -71,7 +72,8 @@ def _sse(event: dict[str, Any]) -> str:
     return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
 
-def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_store: FeedbackStore | None = None) -> FastAPI:
+def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_store: FeedbackStore | None = None,
+               lab_sessions: LabSessions | None = None) -> FastAPI:
     app = FastAPI(title="rag-eval-gate", docs_url=None, redoc_url=None)
     app.add_middleware(
         CORSMiddleware,
@@ -87,10 +89,11 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
     store: FeedbackStore = feedback_store if feedback_store is not None else MemoryFeedbackStore()
     per_ip_day = SlidingWindowLimiter(settings.per_ip_per_day, 24 * 60 * 60)
     daily = DailyCap(settings.daily_cap)
+    app.include_router(lab_router(settings, lab_sessions or LabSessions(), lambda r: client_key(r, settings.trusted_proxy_hops)))
 
     @app.get("/")
     def root() -> dict[str, str]:
-        return {"service": "rag-eval-gate", "info": "RAG API over the FastAPI docs. POST /query, POST /feedback, GET /health."}
+        return {"service": "rag-eval-gate", "info": "RAG API over the FastAPI docs. POST /query, POST /feedback, GET /health, /lab/documents."}
 
     @app.get("/health")
     def health() -> dict[str, Any]:

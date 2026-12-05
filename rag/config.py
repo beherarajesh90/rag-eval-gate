@@ -31,6 +31,10 @@ class Settings:
     feedback_per_minute: int = 10
     feedback_per_ip_per_day: int = 20
     feedback_daily_cap: int = 200
+    # Ingestion Lab (P1b): uploads are tight; chunk and search calls follow every parameter change.
+    lab_uploads_per_minute: int = 5
+    lab_uploads_per_day: int = 50
+    lab_calls_per_minute: int = 60
     # Proxies that append to X-Forwarded-For after the real client (Render: 2). 0 = rightmost entry.
     trusted_proxy_hops: int = 0
     allowed_origin: str = "http://localhost:3000"
@@ -78,6 +82,9 @@ class Settings:
             feedback_per_minute=int(get("FEEDBACK_PER_MINUTE", str(d.feedback_per_minute))),
             feedback_per_ip_per_day=int(get("FEEDBACK_PER_IP_PER_DAY", str(d.feedback_per_ip_per_day))),
             feedback_daily_cap=int(get("FEEDBACK_DAILY_CAP", str(d.feedback_daily_cap))),
+            lab_uploads_per_minute=int(get("LAB_UPLOADS_PER_MINUTE", str(d.lab_uploads_per_minute))),
+            lab_uploads_per_day=int(get("LAB_UPLOADS_PER_DAY", str(d.lab_uploads_per_day))),
+            lab_calls_per_minute=int(get("LAB_CALLS_PER_MINUTE", str(d.lab_calls_per_minute))),
             trusted_proxy_hops=int(get("TRUSTED_PROXY_HOPS", str(d.trusted_proxy_hops))),
             allowed_origin=get("ALLOWED_ORIGIN", d.allowed_origin),
             index_dir=get("INDEX_DIR", d.index_dir),

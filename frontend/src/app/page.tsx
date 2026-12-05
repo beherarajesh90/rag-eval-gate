@@ -150,7 +150,8 @@ export default function Home() {
         <h1>Ask the FastAPI docs</h1>
         <p className={styles.sub}>
           Answers come only from the FastAPI documentation, with numbered citations. If the docs don&apos;t cover it,
-          the assistant says so. <Link href="/evals">How well does it retrieve?</Link>
+          the assistant says so. <Link href="/evals">How well does it retrieve?</Link>{" "}
+          <Link href="/lab">Try the Ingestion Lab on your own document.</Link>
         </p>
         <p className={styles.server} aria-live="polite">
           {server === "checking" && "Checking server…"}

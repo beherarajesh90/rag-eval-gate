@@ -16,6 +16,7 @@ dependencies = [
   "groq",
   "pypdf[crypto]",
   "beautifulsoup4",
+  "python-multipart",
   "fastembed",
   "python-dotenv",
 ]

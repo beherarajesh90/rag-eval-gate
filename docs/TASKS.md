@@ -39,11 +39,12 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] Optional: a Qdrant server in Docker on the laptop (once Docker Desktop is installed) for the HNSW row
 
 ## P1b: Ingestion Lab (D14)
-- [ ] Lab API: ingest upload or URL into an in-memory session; chunk per strategy; search per method
-- [ ] Limits: upload size, PDF pages, text length, parse time; session time limit and memory cap
+- [x] Lab API: upload into an in-memory session; chunk per strategy; BM25 search (`backend/lab.py`). URL ingestion and dense search not yet
+- [ ] Limits: upload size, PDF pages, text length, session time limit, session cap and per-client limits done; parse-time limit and a memory cap not yet (owner accepted the risk, D19)
 - [ ] URL fetch with SSRF checks on every redirect
 - [ ] Turnstile on lab ingest endpoints
-- [ ] Lab page: load, chunk and retrieve views; provider notice before upload
+- [x] Lab page `/lab`: load, chunk and retrieve views; notice before upload (no external provider is involved yet)
+- [ ] Dense (and hybrid) retrieval in the Lab, within the free CPU's latency
 
 ## P2: Generation, judge, calibration
 - [ ] Golden categories: version-pinned (multi-hop and unanswerable landed in golden v0; injection cases are in `evals/golden/injection.jsonl`)

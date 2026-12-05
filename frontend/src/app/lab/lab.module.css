@@ -1,0 +1,180 @@
+.main {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.main h1 {
+  font-size: 1.9rem;
+  margin: 0 0 8px;
+}
+
+.nav {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+}
+
+.sub {
+  margin: 0;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.notice {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid #0b7a5f;
+  background: #0b7a5f14;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.upload,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.upload button,
+.controls button,
+.more {
+  font: inherit;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: none;
+  background: #0b7a5f;
+  color: #fff;
+  cursor: pointer;
+}
+
+.upload button:disabled,
+.controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.controls select,
+.controls input {
+  font: inherit;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #8886;
+  background: transparent;
+  color: inherit;
+}
+
+.controls input[type="number"] {
+  width: 90px;
+}
+
+.question {
+  flex: 1;
+  min-width: 240px;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #8884;
+}
+
+.step h2 {
+  margin: 8px 0 0;
+  font-size: 1.25rem;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.muted {
+  opacity: 0.7;
+  font-size: 0.88rem;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.error {
+  margin: 0;
+  color: #c0392b;
+}
+
+.warn {
+  margin: 0;
+  color: #b9770e;
+}
+
+.sections {
+  margin: 8px 0;
+  padding-left: 20px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.text {
+  max-height: 360px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 0.82rem;
+  padding: 12px;
+  border-radius: 8px;
+  background: #8881;
+}
+
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card,
+.hit {
+  border: 1px solid #8884;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.hit {
+  border-color: #0b7a5f;
+}
+
+.card:nth-child(even) {
+  background: #8881;
+}
+
+.cardHead {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  opacity: 0.75;
+}
+
+.cardText {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.82rem;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.more {
+  align-self: flex-start;
+}

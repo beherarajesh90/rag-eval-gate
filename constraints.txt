@@ -48,6 +48,7 @@ pypdf==7.2.0
 PyStemmer==3.1.0
 pytest==9.2.0
 python-dotenv==1.2.4
+python-multipart==0.0.34
 PyYAML==6.0.4
 qdrant-client==1.20.0
 reportlab==5.1.3

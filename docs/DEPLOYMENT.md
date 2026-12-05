@@ -154,6 +154,15 @@ The Qdrant code is the same for the local folder and for Qdrant Cloud; the envir
    - Rollback: `RETRIEVAL=hybrid` if dense alone answers worse (still Qdrant); `RETRIEVAL=bm25` or reverting the commit if Qdrant itself fails.
 5. Keep-alive (done): `.github/workflows/qdrant-keepalive.yml` runs `python -m rag.qdrant_ping` daily (and on demand) on `master` with repository secrets `QDRANT_URL` and `QDRANT_API_KEY`; fork pull requests never see them. GitHub disables scheduled workflows after 60 days without repository activity; re-enable it in the Actions tab.
 
+## Ingestion Lab (P1b)
+
+`/lab` on the frontend calls three backend endpoints (`backend/lab.py`): `POST /lab/documents` (multipart field `file`), then `POST /lab/documents/{id}/chunks` and `POST /lab/documents/{id}/search`. No language model is called, so the Lab uses no Groq quota.
+- What is kept: the loaded document and up to four chunkings with their BM25 indexes, in this process's memory, for at most 60 minutes, at most 20 documents (oldest evicted first). A restart or the free instance sleeping drops them all; the page then asks for the file again.
+- What is written: nothing by this code. Starlette spools a multipart upload over 1 MB to a temporary file for the length of the request and deletes it when the request ends. Logs record the loader, byte and character counts, section count and time, never the file name or text (a test checks this).
+- Limits: 5 MB per file (rejected from `Content-Length` before the body is read), 50 PDF pages (counted before extraction), 300,000 characters of extracted text; per client, 5 uploads a minute and 50 a day (`LAB_UPLOADS_PER_MINUTE`, `LAB_UPLOADS_PER_DAY`) and 60 chunk or search calls a minute (`LAB_CALLS_PER_MINUTE`), all separate from the chat's limits.
+- Not yet (D19): Turnstile, a parse-time limit, a memory cap, URL ingestion (waits for SSRF checks), dense retrieval.
+- Needs `python-multipart` (pinned in `constraints.txt`): FastAPI cannot parse uploads without it.
+
 ## Stored feedback (P5)
 
 - **What:** only when a visitor clicks a thumb: the rating, the question after `rag/redact.py` (emails, phone numbers, long digit runs, public IPv4 addresses and key-shaped tokens replaced; best effort, names pass through), the answer (redacted the same way), the retrieved and cited sections, the retrieval mode, the model, the deployed commit (`RENDER_GIT_COMMIT`) and a UTC timestamp. No IP address, no cookie, no free text from the client: `/feedback` takes an answer id and a rating, and the server stores its own record of that answer. The page says what a rating sends.
