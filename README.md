@@ -71,7 +71,7 @@ Reproduce: `python -m rag.fetch_docs`, then `python -m evals.ablate --split dev`
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
   U[Browser] --> V["Vercel: Next.js chat and /evals"]
   V -->|POST /query, streamed| R["Render: FastAPI with rate limits, daily cap, CORS"]
   R -->|question embedded on Render with bge-small| Q[("Qdrant Cloud: 1193 chunks")]
