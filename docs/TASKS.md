@@ -31,7 +31,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Qdrant backend behind the retriever interface, in-process for tests and CI (`rag/qdrant_store.py`, `python -m rag.qdrant_index`); parity with numpy exact on dev
 - [x] Dense, sparse and fused bake-off on dev; winner by the D17 rule (`python -m evals.bakeoff`; bge-small, bm25s, dense alone; confirmed once on test)
 - [x] Second-stage rerank rows (ColBERT, cross-encoder); benchmark CPU p50/p95 (neither separated; cross-encoder about 53 s per query on one thread)
-- [ ] Retest recursive 512 chunks against heading chunks with dense alone on dev (`python -m evals.ablate`); the bake-off held chunking fixed
+- [x] Retest recursive 512 chunks against heading chunks with dense alone on dev: the ablation's dense rows already answer it (recall@4 +0.021 [−0.106, +0.149], MRR@10 0.728 against 0.750), so heading chunks stay
 - [ ] Hash-keyed index artifact shared by CI and the Docker image
 - [x] Qdrant Cloud cluster (owner created it 2026-12-04; collection uploaded, parity with numpy exact on dev)
 - [x] Daily keep-alive job (`.github/workflows/qdrant-keepalive.yml`; GitHub Actions secrets `QDRANT_URL`, `QDRANT_API_KEY`, set by the owner)
@@ -90,7 +90,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 
 ## P6: Feedback loop and write-up
 - [x] `evals/promote_failure.py`: thumbs-down ratings from `feedback-v1` become review candidates in `evals/golden/candidates.jsonl` (empty gold; the owner labels them)
-- [ ] README: results first, reproducible commands per number
-- [ ] Architecture diagram
-- [ ] "What failed and why" and contamination sections
+- [x] README: results first, reproducible commands per number
+- [x] Architecture diagram (Mermaid in the README; text diagram in `docs/ARCHITECTURE.md`)
+- [x] "What failed and why" and contamination sections
 - [ ] Optional blog post

@@ -2,46 +2,51 @@
 
 ## Components
 
-```
-                 Vercel (Next.js)                         Render web service (Docker, FastAPI)
-  user ───►  /  chat  ──── SSE stream ───────────►  /query  ──► safety ──► pipeline ──► LLM
-             /evals  ◄── results JSON (GitHub)         │          (rate limit,   │        (Groq)
-                                                       │           Turnstile,    │
-                                                       │           caps, PII)    ├─ BM25 (bm25s)
-                                                       ▼                         ├─ dense (bge-small, numpy)
-                                                   Langfuse (traces)             ├─ RRF fusion
-                                                                                 └─ (rerank: offline only, D15)
+As deployed (the README has the same picture as a diagram):
 
-  GitHub Actions: ci-smoke (PR) · nightly-eval (main) · deploy-space
-       └── evals/ → results/latest.json, history.jsonl  ──►  /evals page
 ```
+  Vercel (Next.js)              Render web service (Docker, FastAPI)
+  /        chat  ── SSE ──►  /query ──► limits (per client, per day, length) ──► retriever ──► Groq
+  /evals   static, built         │                                                  │
+           from evals-summary    │                                                  ├─ dense: bge-small (ONNX, on Render)
+           .json at deploy       │                                                  │         + Qdrant Cloud search
+                                 │                                                  └─ BM25 fallback (in process)
+                    ── POST ──►  /feedback ──► redact ──► Qdrant Cloud `feedback-v1`
+                                                               │
+                                       evals/promote_failure.py ◄┘  (local; drafts for the owner)
+
+  GitHub Actions: retrieval-check (every PR, no secrets) · qdrant-keepalive (daily)
+```
+
+Planned and not built yet: Turnstile, Langfuse tracing, the LLM judge, and the nightly answer evaluation (P2 to P4).
 
 ## Repo layout
 
 ```
 rag-eval-gate/
-  data/            fetch_docs.py (pinned SHAs), chunks.jsonl (generated), raw/ (gitignored)
-  rag/             document.py, loaders/ (markdown, pdf, html, registry), ingest.py,
-                   chunk.py, chunkers.py, chunk_stats.py, bm25.py, embed.py, build_vectors.py,
-                   dense.py, fusion.py, hybrid.py, generate.py,
-                   pipeline.py, build_index.py, config.py
-  backend/         app.py, safety.py, tracing.py, Dockerfile
+  data/            chunks.jsonl, dense/ (committed bge-small vectors), SOURCES.md; raw/ is git-ignored
+  rag/             fetch_docs, document + loaders/ (markdown, pdf, html), chunk, chunkers, chunk_stats, ingest,
+                   build_chunks, bm25, sparse, embed, build_vectors, dense, fusion, hybrid,
+                   qdrant_store, qdrant_index, qdrant_ping, generate, llm, pipeline, redact, config
+  backend/         app.py (FastAPI), limits.py, feedback.py
   evals/
-    golden/        v1.jsonl (dev), test.jsonl (held-out), unanswerable.jsonl, injection.jsonl
-    metrics/       retrieval.py, generation.py, stats.py
-    judge/         prompts/, judge.py, calibrate.py, bias_tests.py, human_labels.jsonl
-    ablate.py, run_eval.py, ci_gate.py, promote_failure.py
-    results/       baseline.json, latest.json, history.jsonl
-  frontend/        Next.js app: / (chat), /evals (dashboard)
-  .github/workflows/  ci-smoke.yml, nightly-eval.yml, deploy-space.yml
-  docs/            architecture, eval strategy, deployment, decisions, tasks
+    golden/        schema.py, v0/items.jsonl (dev and test split in each item), worksheet.py
+    metrics/       retrieval.py, stats.py (bootstrap, paired deltas)
+    run_retrieval, ablate, bakeoff (+ embedders, embed_cache, bakeoff_store, select),
+    ci_gate, summary, review, candidates, promote_failure
+    results/       baseline.json, ablation-dev.json, bakeoff-dev.json, bakeoff-test.json, qdrant-dev.json
+  frontend/        Next.js: / (chat), /evals (results); src/data/evals-summary.json is generated
+  tests/           pytest suite (frontend tests live in frontend/src/lib/*.test.ts)
+  .github/workflows/  retrieval-check.yml, qdrant-keepalive.yml
+  Dockerfile, render.yaml, constraints.txt
+  docs/            architecture, eval strategy, deployment, decisions, tasks, work log
 ```
 
 ## Retrieval pipeline
 
 1. Query arrives. (A `project` metadata filter was planned for three doc sets; the benchmark is FastAPI only since D16, so there is no filter.)
-2. BM25 (`bm25s`, `rag/bm25.py`) and dense search (`rag/dense.py`) each return their top 20 candidates. Dense search embeds the question with fastembed's ONNX `BAAI/bge-small-en-v1.5` (`rag/embed.py`, one thread, BGE's retrieval instruction prepended) and takes a numpy dot product against the committed corpus vectors in `data/dense/` (1193 x 384; an ANN library such as FAISS buys nothing at this size).
-3. Reciprocal Rank Fusion with k=60 merges the two lists (`rag/fusion.py`, `rag/hybrid.py`). If BM25 finds nothing, dense results are used only when the top cosine reaches `MIN_DENSE_SCORE` (0.64), so nonsense still abstains without an LLM call; a question with no searchable words left ("how?") returns nothing at once.
+2. Dense search (served since P1e part 3, `RETRIEVAL=dense`): the question is embedded on Render with fastembed's ONNX `BAAI/bge-small-en-v1.5` (`rag/embed.py`, one thread, BGE's retrieval instruction prepended) and searched on Qdrant Cloud (`rag/qdrant_store.py`; 1193 x 384 vectors, the same ones committed in `data/dense/`). The staged bake-off chose dense alone over fusion (`docs/DECISIONS.md`, "P1e bake-off findings").
+3. BM25 (`bm25s`, `rag/bm25.py`) answers while the model loads or the store opens, when either fails, and for any query whose Qdrant search fails or takes over 5 s. When the top dense cosine is below `MIN_DENSE_SCORE` (0.64), the BM25 results are used instead. When BM25 also finds nothing, the retriever returns nothing, so nonsense abstains without an LLM call. A question with no searchable words ("how?") returns nothing at once. `RETRIEVAL=hybrid` serves BM25 and dense fused by Reciprocal Rank Fusion with k=60 (`rag/fusion.py`, `rag/hybrid.py`), which was the live system until P1e part 3.
 4. No live reranker (D15): no cross-encoder fits Render free at usable latency. The ablation measures reranking offline.
 5. Generator receives numbered chunks, must cite as `[n]`, and must abstain when context does not support an answer.
 6. Response streams over SSE with a final message listing citations (source file, heading anchor, snippet).
@@ -78,19 +83,35 @@ Every chunk carries `start` and `end`, a span into `Document.text` in Python str
 
 Scoring rule for the ablation (P1d): a span-based chunk is a hit when its span overlaps the gold section's span, never by its `anchor`, which only names the section where the chunk starts.
 
+`python -m rag.ingest --compare` on the FastAPI "Bigger Applications" page (code included, size 256, overlap 32), from P1b:
+
+| strategy | chunks | chunks crossing a section | code blocks cut |
+|---|---|---|---|
+| heading | 31 | 0 | 1 |
+| fixed | 24 | 16 | 3 |
+| recursive | 25 | 17 | 1 |
+
+Before the golden set existed, a P1c spot check compared BM25 and hybrid on 8 questions that avoid the docs' own words. This check is anecdotal; P1d measures properly. BM25 found the right page in its top 4 for 5 of the 8 questions, and hybrid for all 8. For the login question, any page under `tutorial/security/` counts. Three of them:
+
+| question | BM25 top 4 | hybrid top 4 |
+|---|---|---|
+| let my API accept calls from a web page on another domain | no CORS page | CORS page 3rd |
+| do some work after the reply has already been sent | no | background tasks 2nd |
+| check that a number in the URL is positive | no | numeric path validations 1st |
+
 ### Serving dense retrieval
 
-- Corpus vectors are built offline (`python -m rag.build_vectors`: 714 s and a 1252 MB peak for 1193 chunks locally) and committed with `meta.json` (model, fastembed version, count, chunk digest). The server loads them only if every field matches the served chunks.
+- Corpus vectors are built offline (`python -m rag.build_vectors`: 714 s and a 1252 MB peak for 1193 chunks locally) and committed with `meta.json` (model, fastembed version, count, chunk digest). `python -m rag.qdrant_index` uploads them to Qdrant (Cloud with `--env-file .env`) and checks the count and the ranking against exact numpy search.
 - The Docker build downloads the model into the image; the runtime sets `HF_HUB_OFFLINE=1` and `OMP_NUM_THREADS=1`.
-- The model loads in a background thread. Until it is ready, if it fails, if its embedding of chunk 0 differs from the committed row (cosine below 0.99, a guard against a changed model download), or if a query embedding fails, BM25 answers alone. `/health` reports `"retrieval": "hybrid"`, or `"bm25"` with `dense` (`loading` or `off`) and a reason. Query-time embedding failures are counted in `/health` as `query_embed_failures`. A damaged or mismatched `data/dense` turns dense off; it never stops the server. `RETRIEVAL=bm25` turns dense off.
+- The model loads and the Qdrant client opens in a background thread (5 s client timeout). The server compares Qdrant's point 0 with the committed row before trusting the store, and checks its own embedding of chunk 0 against the committed vector (cosine 0.99 or more), as a guard against a changed model download. The committed matrix is read only for these checks; it is never searched in serving.
+- Until both are ready, if either fails, or if a query to Qdrant fails, BM25 answers. `/health` reports `"retrieval": "dense"` (or `"hybrid"` under `RETRIEVAL=hybrid`), or `"bm25"` with the dense state (`loading` or `off`) and a reason. Query-time failures are counted as `query_embed_failures`. A failed open leaves BM25 serving until the next restart; it never stops the server. `RETRIEVAL=bm25` turns dense off.
 
 ## Data and index
 
 - Source: the FastAPI docs under `docs/en`, at the pinned commit recorded in `data/SOURCES.md` (D16).
-- Chunking: heading-aware for the live demo; the ablation compares all strategies (see "Chunking strategies") at 256, 512 and 1024 tokens, with and without overlap for fixed and recursive.
-- Code includes: resolve `{* ../../docs_src/... *}` style directives so code-heavy answers have context. Decide after inspecting raw files in P0.
-- API reference pages built by mkdocstrings may be empty stubs in raw markdown; ingest docstrings from source or exclude those pages (decide in P0).
-- Index artifact is keyed by hash(chunks, embedding model, chunk config). CI builds it once; the Docker image uses the same artifact, so the numbers on `/evals` describe exactly what is deployed.
+- Chunking: heading-aware for the live demo. The ablation compares fixed and recursive chunks at 256 and 512 tokens against it (see "Chunking strategies").
+- Code includes: `{* ../../docs_src/... *}` directives are resolved at chunking time, so code-heavy answers have the code (findings in `docs/DECISIONS.md`, "Task 2 ingestion findings").
+- Eval/deploy parity today: CI and the backend read the same committed `data/chunks.jsonl` and `data/dense/` vectors, and the CI gate scores a `served` system built by the same class and settings as the backend. Both digests are printed on `/evals`. Planned, not built: a single hash-keyed index artifact shared by CI and the Docker image (`docs/TASKS.md`, P1e).
 
 ## Gold labels
 
@@ -100,12 +121,12 @@ Gold is stored at section level (source file plus heading anchor), not chunk id.
 
 | Role | Default | Notes |
 |---|---|---|
-| Embeddings | `bge-small-en-v1.5` | Local, CPU |
-| Reranker | `bge-reranker-base` | Local, CPU, latency-checked |
-| Generator | Groq open-weight model | Verify current model name at build time |
-| Judge | Gemini free-tier model | Must be a different provider from the generator |
+| Embeddings | `BAAI/bge-small-en-v1.5` (fastembed ONNX) | Chosen by the P1e bake-off; CPU on Render |
+| Reranker | none live (D15) | `bge-reranker-v2-m3` and ColBERT measured offline; neither separated |
+| Generator | Groq `openai/gpt-oss-120b` | Pinned in `rag/config.py` |
+| Judge (P2, not built) | Gemini free-tier model | Must be a different provider from the generator |
 | Reference judge (optional, offline) | Paid Anthropic/OpenAI model | Comparison only, never ground truth |
 
 ## Observability
 
-Langfuse Cloud free. One span per stage (filter, bm25, dense, fuse, rerank, generate) with latency and token cost. User queries are PII-redacted before they reach logs or traces. BYOK headers are stripped before logging.
+Today: Render logs record retrieval mode, latency and hit count per query, without the question text. Planned (P4): Langfuse Cloud free, one span per stage (filter, bm25, dense, fuse, rerank, generate) with latency and token cost. User queries are PII-redacted before they reach logs or traces. BYOK headers are stripped before logging.

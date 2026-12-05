@@ -1,81 +1,123 @@
 # rag-eval-gate
 
-Retrieval-augmented question answering over the FastAPI documentation, with numbered citations and an honest "I can't answer that" when the docs don't cover a question. The goal of the project is the evaluation around it: a human-calibrated LLM judge and a CI gate that blocks quality regressions. Those arrive in later phases (see Roadmap).
+Question answering over the FastAPI documentation with numbered citations, and an "I can't answer that" when the docs don't cover a question. The answering is the small part. The point of the project is the measurement around it. Every retrieval choice was made by a rule fixed before the run, on a dev split, and checked once on a held-out test split. Every quality metric comes with a 95% bootstrap interval. A pull request that makes retrieval measurably worse fails CI.
 
-- **Live demo:** https://rag-eval-gate-ivory.vercel.app
-- **Backend API:** https://rag-eval-gate-h3ln.onrender.com (`GET /health`, `POST /query`). The free instance sleeps when idle; the first request can take about a minute.
+- **Live demo:** https://rag-eval-gate-ivory.vercel.app (free tier; the backend sleeps when idle and takes about a minute to wake)
+- **Results page:** [`/evals`](https://rag-eval-gate-ivory.vercel.app/evals), built from the committed results at deploy time
+- **Backend API:** https://rag-eval-gate-h3ln.onrender.com (`GET /health`, `POST /query` streaming Server-Sent Events, `POST /feedback`)
 
-## Status
+## What is measured, and what is not yet
 
-P0, the walking skeleton, is deployed end to end on free tiers: FastAPI docs only, one LLM call per question, streamed answers with citations. P1 added loaders, chunking strategies and hybrid retrieval (BM25 plus dense, live). P1d added a golden question set, retrieval metrics with confidence intervals, a chunking ablation, and a retrieval check on every pull request. P1e added a Qdrant backend (in-process for tests and CI) and a staged embedding bake-off across CPU, GPU and hosted models.
+| | status |
+|---|---|
+| Retrieval quality (recall, MRR, nDCG, with intervals) | measured on 94 golden questions, gated in CI |
+| Model and chunking choices | chosen by a staged bake-off and an ablation on dev, confirmed once on test |
+| Answer quality (faithfulness, correctness, citations, abstention) | **not yet**: needs the LLM judge (P2) |
+| Judge calibration against human labels (Cohen's kappa) | **not yet** (P2) |
+| CI gate on answers, not only retrieval | **not yet** (P3) |
+
+The golden labels have not been reviewed by a human. Claude drafted the 94 questions and a separate Claude agent, with a fresh context, checked every one: 50 accepted, 44 corrected, 6 rejected. Drafter and reviewer share a model family, so they can share blind spots (decision D18 in `docs/DECISIONS.md`). Treat the numbers below as model-labelled until a human spot check is published.
 
 ## Results
 
-Retrieval on **golden v0, 94 reviewed questions** (84 answerable: 70 single-hop, 14 multi-hop; 10 unanswerable). Claude drafted the questions in session, and a fresh-context Claude opus agent reviewed every one: 50 accepted unchanged, 44 corrected (27 got extra acceptable sections, 17 a fixed question or gold), 6 rejected. **No human has reviewed these labels yet** (D18). Gold is a docs section (page plus heading anchor); intervals are 95% bootstrap intervals, and differences between systems are paired by question. Details: `docs/EVAL_STRATEGY.md`.
-
-Held-out **test split** (37 answerable questions), as served:
+Retrieval on the held-out **test split** (37 answerable questions; gold is a docs section, page plus heading anchor):
 
 | system | recall@4 | MRR@10 | nDCG@10 | multi-hop: all gold in top 10 (6 questions) |
 |---|---|---|---|---|
 | BM25 | 0.730 [0.595, 0.865] | 0.631 [0.497, 0.768] | 0.670 [0.545, 0.795] | 0.50 [0.17, 0.83] |
-| **dense alone (served since P1e part 3)** | **0.865 [0.757, 0.973]** | **0.751 [0.636, 0.858]** | **0.753 [0.645, 0.855]** | **0.00** |
-| hybrid (served until P1e part 3) | 0.838 [0.703, 0.946] | 0.693 [0.568, 0.815] | 0.732 [0.622, 0.840] | 0.50 [0.17, 0.83] |
+| hybrid (BM25 + dense, RRF) | 0.838 [0.703, 0.946] | 0.693 [0.568, 0.815] | 0.732 [0.622, 0.840] | 0.50 [0.17, 0.83] |
+| **dense alone (served)** | **0.865 [0.757, 0.973]** | **0.751 [0.636, 0.858]** | **0.753 [0.645, 0.855]** | **0.00** |
 
-Hybrid finds more than BM25 (recall@4 +0.108, paired interval [+0.027, +0.216]). Dense alone and hybrid cannot be told apart on recall at this size; on the dev split dense ranks the right section higher (MRR@10 hybrid minus dense −0.083 [−0.155, −0.017]). On test, hybrid found all sections of 3 of 6 multi-hop questions and dense 0 of 6, too few to separate. The P1e bake-off below settles the fusion on dev: dense alone wins by the rule fixed before the run, and the test split confirms no measurable difference.
+How to read the table:
+- Differences between systems are paired by question (same seed, same resamples). A difference counts only when its interval excludes 0.
+- The served system ranks the right section higher than BM25: MRR@10 +0.120 [+0.022, +0.224]. Its recall@4 gain, +0.135 [0.000, +0.270], touches 0, so it is not shown.
+- Hybrid against BM25 is separated on recall@4: +0.108 [+0.027, +0.216].
+- Served against hybrid is not separated on any metric: recall@4 +0.027 [−0.081, +0.162].
+- Questions worded like the docs are easy; paraphrases are not. On the 19 test questions that reuse the docs' wording, the served system's recall@4 is 1.00. On the 18 paraphrased ones it is 0.72 [0.50, 0.89], and BM25's is 0.56 [0.33, 0.78]. These are different questions, so the gap is not a paired test.
+- The cost of serving dense alone is multi-hop recall. Hybrid finds both needed pages for 3 of 6 multi-hop questions in its top 10; dense alone finds them for none. Six questions are too few to separate. This is the open trade-off.
 
-Chunking ablation, **dev split** (47 answerable questions), each config rebuilt from the raw docs and scored by span overlap:
+Reproduce: `python -m evals.run_retrieval --split test --systems bm25,dense,hybrid,served`. It needs no keys; the first run downloads the bge-small model. It reads the committed chunks and vectors, which rank the same as the live Qdrant Cloud collection on every dev question.
 
-| config | system | chunks | recall@4 | MRR@10 | recall@4 vs heading/hybrid (paired) |
-|---|---|---|---|---|---|
-| heading (served) | hybrid | 1193 | 0.830 [0.723, 0.936] | 0.667 [0.559, 0.770] | baseline |
-| heading | dense | 1193 | 0.830 [0.723, 0.936] | 0.750 [0.640, 0.858] | +0.000 [−0.085, +0.085] |
-| heading | BM25 | 1193 | 0.660 [0.532, 0.787] | 0.567 [0.446, 0.685] | −0.170 [−0.298, −0.064] |
-| fixed 256 | hybrid | 1043 | 0.787 [0.681, 0.894] | 0.696 [0.582, 0.807] | −0.043 [−0.106, +0.000] |
-| fixed 512 | hybrid | 523 | 0.830 [0.723, 0.936] | 0.716 [0.606, 0.823] | +0.000 [−0.085, +0.085] |
-| recursive 256 | hybrid | 1059 | 0.723 [0.596, 0.830] | 0.646 [0.530, 0.754] | −0.106 [−0.191, −0.021] |
-| recursive 512 | hybrid | 533 | 0.830 [0.723, 0.936] | 0.753 [0.638, 0.855] | +0.000 [−0.085, +0.085] |
+### How the served pipeline was chosen
 
-On recall@4, no chunking config beats the served heading chunker, and recursive at 256 is measurably worse. Recursive at 512 ranks better with hybrid (MRR@10 +0.085 [−0.004, +0.179], nDCG@10 +0.071 [−0.007, +0.153]), close to but not yet separated from heading. The P1e bake-off kept heading chunks fixed, so the retest of recursive 512 with dense alone is still open (`docs/TASKS.md`). Three of the four span configs (overlap 32) raise BM25 recall@4 from 0.660 to 0.745 (paired +0.085 [0.000, +0.191]), also not separated. The full table, with dense and BM25 rows for every config, is in `evals/results/ablation-dev.json`.
+A staged bake-off on the **dev split** (47 answerable questions). The rule was fixed before the run: a candidate is beaten only when another candidate's paired recall@4 interval excludes 0, and the cheapest unbeaten candidate wins.
 
-Model bake-off, **dev split**, chosen with a rule fixed before the run (a candidate is beaten only when a paired interval excludes 0; the cheapest unbeaten one wins). Details and trade-offs: `docs/DECISIONS.md`, "P1e bake-off findings".
-
-| stage | candidates | winner | best other on recall@4 (paired vs winner) |
+| stage | candidates | winner | closest challenger on recall@4 (paired vs winner) |
 |---|---|---|---|
-| dense | bge-small, granite-small-r2, nomic-v1.5, Qwen3-0.6B (CPU and GPU), embeddinggemma, Qwen3-4B | **bge-small** (served) | granite-small-r2 0.872 vs 0.830, +0.043 [0.000, +0.106] |
-| sparse | bm25s, Qdrant/bm25, SPLADE++, miniCOIL | **bm25s** (served) | SPLADE++ 0.745 vs 0.660, +0.085 [−0.021, +0.191] |
-| fusion | dense alone, dense + bm25s (RRF) | **dense alone** | equal recall; dense alone ranks higher (MRR@10 0.750 vs 0.667) |
-| rerank | none, ColBERT, bge-reranker-v2-m3 | **none** | cross-encoder 0.872 vs 0.830, +0.043 [−0.043, +0.128], about 52 s per query on one CPU thread |
+| dense | bge-small, granite-small-r2, nomic-v1.5, Qwen3-0.6B (CPU and GPU), embeddinggemma, Qwen3-4B | **bge-small** | granite-small-r2: +0.043 [0.000, +0.106] |
+| sparse | bm25s, Qdrant/bm25, SPLADE++, miniCOIL | **bm25s** | SPLADE++: +0.085 [−0.021, +0.191], at 99 ms against 0.1 ms per query |
+| fusion | dense alone, dense + bm25s (RRF) | **dense alone** | equal recall; dense alone ranks higher (MRR@10 0.750 against 0.667) |
+| rerank | none, ColBERT, bge-reranker-v2-m3 | **none** | cross-encoder: +0.043 [−0.043, +0.128], at about 52 s per query on one CPU thread |
 
-On the held-out test split, run once, the chosen pipeline (dense alone) scores recall@4 0.865 against 0.838 for the served hybrid, a difference of +0.027 [−0.081, +0.162]: not shown better. Hybrid still finds both pages of more multi-hop questions (3 of 6 against 0 of 6 in the top 10). Hosted embedding rows (OpenRouter, OpenAI) were not run, because no key was set. Reproduce: `python -m evals.bakeoff --split dev` (downloads about 8 GB of models; the Ollama rows need a local Ollama server).
+The pick (bge-small, dense alone, no reranker) was then scored once on the test split. Reproduce:
+- dev stages: `python -m evals.bakeoff --split dev`. This downloads about 8 GB of models, and the Ollama rows need a local Ollama server.
+- test confirmation: `python -m evals.bakeoff --split test --confirm evals/results/bakeoff-dev.json`. The script refuses to run the test split without a dev result to confirm.
+- Results: `evals/results/bakeoff-dev.json` and `bakeoff-test.json`. Full findings: `docs/DECISIONS.md`, "P1e bake-off findings".
 
-These tables are on the live site at [`/evals`](https://rag-eval-gate-ivory.vercel.app/evals), built from `frontend/src/data/evals-summary.json`; after any results change, run `python -m evals.summary` and commit the file (a test fails when it is stale).
+Chunking was held fixed in the bake-off. A separate ablation on dev rebuilt the index for heading-aware, fixed and recursive chunks at 256 and 512 tokens. It scored each config with BM25, dense and hybrid, comparing each row with the same system on heading chunks. Results:
+- No config beats heading chunks for the served dense system. The best is recursive 512, at +0.021 [−0.106, +0.149] recall@4, with lower MRR@10 (0.728 against 0.750).
+- With hybrid, recursive 256 is measurably worse: −0.106 [−0.191, −0.021].
 
-Reproduce: `python -m evals.run_retrieval --split test` and `python -m evals.ablate --split dev` (the ablation needs `python -m rag.fetch_docs` first). Every pull request runs `.github/workflows/retrieval-check.yml`: the full golden set, no LLM and no secrets, and it fails only when a metric drops by more than 0.05 and the paired interval of the drop excludes 0 (`python -m evals.ci_gate`). It gates the `served` system, built by the same class and settings as the live backend; CI has no Qdrant key, so it searches the committed vectors, which rank identically to Qdrant Cloud on every dev question.
+Reproduce: `python -m rag.fetch_docs`, then `python -m evals.ablate --split dev`, which writes `evals/results/ablation-dev.json`. The full table is on [`/evals`](https://rag-eval-gate-ivory.vercel.app/evals).
 
-## How it works
+### The CI gate
 
-1. **Ingestion** (`rag/fetch_docs.py`, `rag/chunk.py`): FastAPI docs pinned to one commit, English pages only. A heading-aware markdown chunker resolves the docs' code-include directives and keeps each chunk's page anchor, so every citation links to the exact section on fastapi.tiangolo.com.
-2. **Loaders** (`rag/document.py`, `rag/loaders/`): markdown, PDF and HTML each load into one `Document` model (text plus sections with headings, anchors and character spans), so chunking and retrieval work the same for any input. Try it on any file: `python -m rag.ingest path/to/file.pdf` prints the sections, chunk sizes and what was dropped.
-3. **Chunking** (`rag/chunk.py`, `rag/chunkers.py`, `rag/chunk_stats.py`): four strategies behind one interface: heading-aware (what the live demo serves), fixed size with overlap, recursive (paragraph, then sentence, then word), and semantic (splits where the meaning of neighboring sentences changes, using the same bge-small model; `--compare --semantic`). Every chunk records its character span in the document, so chunk quality can be measured. Compare them on any file with `python -m rag.ingest path/to/file --compare`. On the FastAPI "Bigger Applications" page (code included, size 256, overlap 32):
+`.github/workflows/retrieval-check.yml` runs on every pull request:
+- It scores the full golden set with no LLM and no secrets, so fork pull requests run it too.
+- It fails only when the served system's metric drops by more than 0.05 **and** the paired interval of the drop excludes 0 (`python -m evals.ci_gate evals/results/baseline.json evals/results/latest.json --system served`). A threshold alone would flake on noise; a significance test alone would fail on tiny real drops.
+- The `served` system is built by the same class and settings as the live backend, so the gate checks what is deployed.
+- The baseline changes only in its own commit.
 
-   | strategy | chunks | chunks crossing a section | code blocks cut |
-   |---|---|---|---|
-   | heading | 31 | 0 | 1 |
-   | fixed | 24 | 16 | 3 |
-   | recursive | 25 | 17 | 1 |
+## Architecture
 
-4. **Retrieval** (`rag/bm25.py`, `rag/hybrid.py`, `rag/qdrant_store.py`): dense search with bge-small (ONNX, vectors built offline) on **Qdrant Cloud**, with BM25 over chunk text plus its heading path as the fallback. The staged bake-off (P1e) chose dense alone over BM25 fused by reciprocal rank fusion (`RETRIEVAL=hybrid` still serves the fused version). The Qdrant connection opens and the model loads in the background; until both are ready, if either fails, or if a query to Qdrant fails or times out (5 s), BM25 answers. The P1c spot check below compared BM25 with hybrid. In a spot check of 8 questions that avoid the docs' own words (anecdotal; the golden set in P1d measures properly), BM25 found the right page in its top 4 for 5 and hybrid for 8 (for the login question, any page under `tutorial/security/` counts):
+```mermaid
+flowchart LR
+  U[Browser] --> V["Vercel: Next.js chat and /evals"]
+  V -->|POST /query, streamed| R["Render: FastAPI with rate limits, daily cap, CORS"]
+  R -->|question embedded on Render with bge-small| Q[("Qdrant Cloud: 1193 chunks")]
+  R -.->|fallback when Qdrant fails| B["BM25 in process"]
+  R -->|numbered passages| G["Groq: gpt-oss-120b"]
+  V -->|POST /feedback: answer id and rating only| R
+  R -->|redacted question and answer| F[("Qdrant Cloud: feedback-v1")]
+  F --> P["promote_failure.py, run locally"]
+  P -->|owner writes the labels| GS["golden set"]
+  CI["GitHub Actions: retrieval-check on every PR"] --> GS
+  K["GitHub Actions: daily keep-alive"] --> Q
+```
 
-   | question | BM25 top 4 | hybrid top 4 |
-   |---|---|---|
-   | let my API accept calls from a web page on another domain | no CORS page | CORS page 3rd |
-   | do some work after the reply has already been sent | no | background tasks 2nd |
-   | check that a number in the URL is positive | no | numeric path validations 1st |
-5. **Generation** (`rag/generate.py`, `rag/llm.py`): Groq `openai/gpt-oss-120b`. The prompt allows only facts from the numbered passages, requires `[n]` citations, and defines one exact abstention sentence.
-6. **API** (`backend/app.py`): FastAPI streams Server-Sent Events (`citations`, `token`, `cited`, `done`, `error`). Per-client rate limit, global daily cap, input length limit, and CORS locked to the frontend origin.
-7. **Frontend** (`frontend/`): Next.js chat page that streams the answer, highlights the passages it cites, and shows a wake-up message while the free backend starts.
+1. **Ingestion:** `rag/fetch_docs.py` and `rag/chunk.py` take the FastAPI docs pinned to one commit, English pages only. A heading-aware chunker resolves the docs' code-include directives. It keeps each chunk's page anchor, so every citation links to the exact section on fastapi.tiangolo.com. Loaders for markdown, PDF and HTML share one `Document` model (`python -m rag.ingest file --compare` shows each chunking strategy on any file).
+2. **Retrieval:** dense search with bge-small on Qdrant Cloud. BM25 answers while the model loads, when Qdrant fails, or when a query times out (5 s).
+3. **Generation:** Groq `openai/gpt-oss-120b` with a prompt that allows only facts from the numbered passages, requires `[n]` citations, and defines one exact abstention sentence.
+4. **Serving:**
+   - The answer streams as `citations`, `token`, `cited`, `done` events. Limits are per client and per day, with a capped question length.
+   - On two warm requests from India to the Oregon instance (2026-12-05), the response headers took 0.6 to 0.9 s and the citations 0.8 to 1.3 s. The first answer token took 1.2 to 1.6 s and the whole answer 1.7 to 2.1 s.
+5. **Feedback loop:**
+   - The server gives each answer an id and keeps its own copy for 30 minutes. `POST /feedback` accepts only that id and a rating, so nobody can store their own text.
+   - Ratings go to Qdrant with emails, phone and card numbers, public IPs and key-shaped tokens removed (`rag/redact.py`).
+   - `python -m evals.promote_failure --env-file .env` turns thumbs-down answers into draft golden-set items with empty gold. The draft file stays local and is never committed; the owner writes the labels.
 
-Measured on the live service: first token in under 1 second; about 750 tokens per request.
+More detail: `docs/ARCHITECTURE.md`, `docs/EVAL_STRATEGY.md`, `docs/DEPLOYMENT.md`.
+
+## What failed, and what it changed
+
+- **The planned host stopped being free.** Creating the Hugging Face Docker Space returned HTTP 402: free Docker Spaces now need PRO. The backend moved to Render's free tier with the same Dockerfile. The cost is a one-minute cold start, which the frontend covers with a waking message (D13).
+- **The best reranker is unusable on free CPU.** The cross-encoder took about 52 s per query and did not separate from no reranker anyway. The live demo does not rerank (D15).
+- **A free hosted embedding refused benign docs.** OpenRouter's free Nemotron rejected an ordinary FastAPI chunk with "input rejected by content safety screening". It would screen user questions the same way, so it was dropped from the bake-off.
+- **No similarity cutoff can drive abstention.** For every embedding model, the top scores of unanswerable questions overlap those of answerable ones (bge-small: 0.711 to 0.826 against 0.658 to 0.918). Saying "I don't know" has to come from the generator. P2 measures whether it does.
+- **Local tests passed what the cloud refused.** qdrant-client's local mode filtered on an unindexed field; Qdrant Cloud returned HTTP 400. The feedback store now creates the index itself, and a test checks the call.
+- **Every frontend build had silently failed since the first deploy.** The site was still the first command-line deploy, because Vercel built from the repository root instead of `frontend/`. It was found when P5 needed a new page.
+- **A results page compared the wrong things.** The first `/evals` chunking column compared BM25 on new chunks against hybrid on old ones, so it measured a change of retrieval system as much as a change of chunking. Differences are now paired against the same system.
+
+Each one is written up with dates in `docs/WORKLOG.md`.
+
+## Contamination
+
+Every LLM has read the FastAPI docs, so an LLM can answer many of these questions without retrieval. Here is what that does and does not affect:
+- **Not affected directly:** every number published so far is a retrieval metric, computed with no LLM.
+- **Affected indirectly: question wording.** An LLM drafted the questions from the docs, so many reuse the docs' own words. That makes retrieval look easier than real user questions are. The test split shows the size of the effect: served recall@4 is 1.00 on doc-worded questions and 0.72 on paraphrases (see Results). The paraphrase number is the more realistic one.
+- **Affected: answer correctness.** It would look good even with bad retrieval. Answer metrics are not published yet.
+- **Planned guards (P2, not done):** a closed-book row (the generator with no passages) next to the retrieval rows, and questions about behavior that changed after the models' training cutoffs.
+- **In place today:** the bake-off chose on dev and touched test once, and the three example questions on the homepage are marked dev-only, so a visitor's thumbs-down on one can never enter the test split.
 
 ## Run locally
 
@@ -95,26 +137,25 @@ NEXT_PUBLIC_API_URL=http://localhost:7860 npm run dev
 npm test
 ```
 
-To rebuild the corpus from source: `python -m rag.fetch_docs` then `python -m rag.build_chunks`.
-
-Qdrant (P1e, installed by the `dev` extra): `python -m rag.qdrant_index` loads the committed chunks and vectors into a local Qdrant folder (`.qdrant/`, in-process, no server), then `python -m evals.run_retrieval --systems hybrid,qdrant-ours,qdrant-hybrid` scores the Qdrant systems. To use Qdrant Cloud or a Qdrant server instead, put `QDRANT_URL` and `QDRANT_API_KEY` in `.env` and add `--env-file .env` to both commands (scripts never read `.env` on their own); the results record which Qdrant answered under `settings.qdrant_target`. Steps: `docs/DEPLOYMENT.md`, "Switching to Qdrant Cloud".
+The local default is `RETRIEVAL=hybrid`; add `RETRIEVAL=dense` to `.env` to match the live demo. With neither `QDRANT_URL` nor `QDRANT_PATH` set, the backend answers with BM25 alone. For dense retrieval locally, run `python -m rag.qdrant_index` first: it loads the committed vectors into the in-process folder `.qdrant/` (no server). Then set `QDRANT_PATH=.qdrant` in `.env`, as `.env.example` does. To use Qdrant Cloud instead, set `QDRANT_URL` and `QDRANT_API_KEY`, and run the loader with `--env-file .env` (`docs/DEPLOYMENT.md`, "Switching to Qdrant Cloud"). To rebuild the corpus from source, run `python -m rag.fetch_docs` and then `python -m rag.build_chunks`.
 
 ## Deployment
 
-- Backend: Docker on a Render free web service, described by `render.yaml`. `GROQ_API_KEY` and `ALLOWED_ORIGIN` are set in the Render dashboard, never committed.
-- Frontend: Vercel Hobby, root directory `frontend`, with `NEXT_PUBLIC_API_URL` set to the backend URL before the first build.
-- Details, free-tier limits, and measurements: `docs/DEPLOYMENT.md`.
+- **Backend:** Docker on a Render free web service (`render.yaml`). `GROQ_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY` and `ALLOWED_ORIGIN` are set in the Render dashboard, never committed.
+- **Frontend:** Vercel Hobby, Root Directory `frontend`, with `NEXT_PUBLIC_API_URL` set to the backend URL.
+- **GitHub Actions:** the daily keep-alive job needs the repository secrets `QDRANT_URL` and `QDRANT_API_KEY`, so the free cluster is never idle long enough to be suspended.
+- Free-tier limits, measurements, what feedback stores and how to delete it: `docs/DEPLOYMENT.md`.
 
 ## Roadmap
 
-- **P1:** loaders for markdown, PDF and web pages; several chunking strategies; dense retrieval with rank fusion; reranking measured offline; a golden question set; an ablation table with confidence intervals.
-- **P1b:** an Ingestion Lab page: upload a document or paste a URL and see how it is loaded, chunked and retrieved, step by step.
-- **P2:** generation metrics, an LLM judge calibrated against human labels on a held-out split, bias tests.
-- **P3:** a CI gate that fails a pull request only on statistically significant regressions.
-- **P3b:** a lab audit that compares chunking strategies on your own document.
-- **P4–P6:** demo hardening, an `/evals` dashboard, and a feedback loop from flagged answers to new test cases.
+- **Done:** walking skeleton (P0); loaders, chunking, hybrid and dense retrieval, golden v0, ablation, retrieval gate (P1); Qdrant Cloud and the model bake-off (P1e); `/evals`, streaming chat, thumbs feedback, PII redaction (P5); thumbs-down to golden-set candidates (P6).
+- **Next:**
+  - P2: answer metrics, an LLM judge from a different provider than the generator, calibrated against human labels on a held-out split, plus bias tests and the closed-book row.
+  - P3: the answer gate (a cached smoke set on pull requests, the full set nightly).
+  - P4: cached answers for the example questions, prompt-injection tests, Turnstile, tracing.
+- **Later:** an Ingestion Lab page for your own documents (P1b, P3b).
 
-Design and planning documents: `PLAN.md`, `docs/ARCHITECTURE.md`, `docs/EVAL_STRATEGY.md`, `docs/DECISIONS.md`.
+Checklist: `docs/TASKS.md`. Decisions and their trade-offs: `docs/DECISIONS.md`. Plan: `PLAN.md`.
 
 ## License
 
