@@ -15,15 +15,10 @@ import {
 import type { Citation } from "@/lib/sse";
 import { showWakeNote, type AskStatus } from "@/lib/wake";
 import { normalizeCitations } from "@/lib/cite";
+import { EXAMPLES, findPreset, presetNote } from "@/lib/presets";
 import styles from "./page.module.css";
 
 type Server = "checking" | "ready" | "waking" | "unconfigured";
-
-const EXAMPLES = [
-  "How do I declare a path parameter?",
-  "How do I enable CORS?",
-  "How do I run background tasks after returning a response?",
-];
 
 const HEALTH_POLL_MS = 5000;
 const HEALTH_POLL_LIMIT = 36; // about 3 minutes
@@ -40,6 +35,7 @@ export default function Home() {
   const [waitedMs, setWaitedMs] = useState(0);
   const [answerId, setAnswerId] = useState<string | null>(null);
   const [rated, setRated] = useState<Rating | "sending" | "failed" | null>(null);
+  const [savedNote, setSavedNote] = useState<string | null>(null);
 
   // Tick while waiting for the first event, so a slow (sleeping) backend shows the wake note.
   useEffect(() => {
@@ -87,6 +83,19 @@ export default function Home() {
     setWaitedMs(0);
     setAnswerId(null);
     setRated(null);
+    setSavedNote(null);
+
+    // Example questions have saved answers: shown at once, no server call, no quota.
+    // The controller above was replaced first, so an earlier live stream can't write over it.
+    const preset = findPreset(q);
+    if (preset) {
+      setCitations(preset.citations);
+      setAnswer(preset.answer);
+      setCited(preset.cited);
+      setSavedNote(presetNote());
+      setStatus("done");
+      return;
+    }
     setStatus("waiting");
 
     await streamQuery(
@@ -196,6 +205,7 @@ export default function Home() {
         )}
         {answer && <pre className={styles.answer}>{normalizeCitations(answer)}</pre>}
         {error && <p className={styles.error}>{error}</p>}
+        {savedNote && <p className={styles.feedbackNote}>{savedNote}</p>}
         {status === "done" && answerId && (
           <div className={styles.feedback}>
             <span>Was this answer useful?</span>

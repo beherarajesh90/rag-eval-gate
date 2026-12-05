@@ -47,6 +47,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 
 ## P2: Generation, judge, calibration
 - [ ] Golden categories: version-pinned, injection (multi-hop and unanswerable landed in golden v0)
+- [ ] Known generation failure for the judge to catch: "How do I declare a path parameter?" retrieves a request-body passage, and the answer claims a path parameter can be a Pydantic model (2026-12-05, deterministic across reruns)
 - [ ] Closed-book row (no retrieval) in the ablation table
 - [ ] Pick the label-drafting model (different family from the judge)
 - [ ] Claude drafts about 150 questions; owner reviews every item; owner writes about 30 hard cases; dev/test split
@@ -74,7 +75,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 ## P4: Hardening and deploy
 - [x] Per-client and daily limits with friendly messages (shipped in P0, without slowapi)
 - [ ] Turnstile verification
-- [ ] Cached preset answers
+- [x] Cached preset answers: `python -m evals.presets --env-file .env` writes `frontend/src/data/preset-answers.json`; a test fails when chunks, prompt, model or context settings change
 - [x] PII redaction (`rag/redact.py`, best effort; moved up to P5 because feedback is the first place user text is stored)
 - [ ] BYOK header stripping
 - [ ] Langfuse spans per stage

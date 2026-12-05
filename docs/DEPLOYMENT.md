@@ -23,7 +23,7 @@ Alternatives considered at planning time: Render free web service (512 MB RAM is
 - [x] Per-client limits (in-process sliding windows, keyed on the real client IP behind Render's proxies): 5 per minute (429 `rate_limited`, Retry-After 60) and 10 per day.
 - [x] Global daily request cap (100 on Render) with a friendly "demo quota reached" message.
 - [ ] Turnstile token verified server-side on `/query`.
-- [ ] Preset example questions with precomputed, cached answers (zero quota use).
+- [x] Preset example questions with precomputed, cached answers (zero quota use): `frontend/src/data/preset-answers.json`.
 - [x] Cold-start UI: poll `/health`; show a "waking server, about a minute" note when a question has had no reply for 3 seconds.
 - [ ] Optional bring-your-own-key header; never logged, never sent to Langfuse.
 - [x] Maximum query length (500 characters) and output token cap (`max_completion_tokens=1024`, reasoning included).
@@ -49,7 +49,7 @@ Known limit: the daily cap counter lives in memory and resets when the service r
 
 ## Cold-start behavior
 
-The Render free service sleeps after 15 minutes without traffic. The frontend shows a wake-up state while polling `/health`. Planned for P4: preset answers served from static JSON, so first-time visitors see results immediately even while the backend is asleep.
+The Render free service sleeps after 15 minutes without traffic. The frontend shows a wake-up state while polling `/health`. The three example questions have saved answers in `frontend/src/data/preset-answers.json`, shown without a server call, so first-time visitors see a cited answer immediately even while the backend is asleep. Regenerate them with `python -m evals.presets --env-file .env` (needs `GROQ_API_KEY` and `QDRANT_URL`; it waits for dense retrieval and refuses to write errors, abstentions or uncited answers). `tests/test_presets.py` fails when the chunks, prompt, model, `TOP_K` or context budget change, so a pull request that changes them must regenerate; a fork pull request cannot, since it has no keys, and the owner regenerates after merging.
 
 ## Verified provider facts (2026-12-02)
 

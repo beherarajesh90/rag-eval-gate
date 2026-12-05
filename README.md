@@ -91,6 +91,7 @@ flowchart TD
 2. **Retrieval:** dense search with bge-small on Qdrant Cloud. BM25 answers while the model loads, when Qdrant fails, or when a query times out (5 s).
 3. **Generation:** Groq `openai/gpt-oss-120b` with a prompt that allows only facts from the numbered passages, requires `[n]` citations, and defines one exact abstention sentence.
 4. **Serving:**
+   - The three example buttons show saved answers made by the same pipeline (`python -m evals.presets`). They appear at once, use no quota, and work while the server sleeps; the page labels them as saved.
    - The answer streams as `citations`, `token`, `cited`, `done` events. Limits are per client and per day, with a capped question length.
    - On two warm requests from India to the Oregon instance (2026-12-05), the response headers took 0.6 to 0.9 s and the citations 0.8 to 1.3 s. The first answer token took 1.2 to 1.6 s and the whole answer 1.7 to 2.1 s.
 5. **Feedback loop:**
@@ -108,6 +109,7 @@ More detail: `docs/ARCHITECTURE.md`, `docs/EVAL_STRATEGY.md`, `docs/DEPLOYMENT.m
 - **No similarity cutoff can drive abstention.** For every embedding model, the top scores of unanswerable questions overlap those of answerable ones (bge-small: 0.711 to 0.826 against 0.658 to 0.918). Saying "I don't know" has to come from the generator. P2 measures whether it does.
 - **Local tests passed what the cloud refused.** qdrant-client's local mode filtered on an unindexed field; Qdrant Cloud returned HTTP 400. The feedback store now creates the index itself, and a test checks the call.
 - **Every frontend build had silently failed since the first deploy.** The site was still the first command-line deploy, because Vercel built from the repository root instead of `frontend/`. It was found when P5 needed a new page.
+- **A homepage example answered wrongly.** "How do I declare a path parameter?" retrieves a request-body passage, and the answer claims a path parameter can be a Pydantic model. It does this on every run. The example now shows a different dev-only question, and the failure is kept as a case for the P2 judge to catch.
 - **A results page compared the wrong things.** The first `/evals` chunking column compared BM25 on new chunks against hybrid on old ones, so it measured a change of retrieval system as much as a change of chunking. Differences are now paired against the same system.
 
 Each one is written up with dates in `docs/WORKLOG.md`.
@@ -150,11 +152,11 @@ The local default is `RETRIEVAL=hybrid`; add `RETRIEVAL=dense` to `.env` to matc
 
 ## Roadmap
 
-- **Done:** walking skeleton (P0); loaders, chunking, hybrid and dense retrieval, golden v0, ablation, retrieval gate (P1); Qdrant Cloud and the model bake-off (P1e); `/evals`, streaming chat, thumbs feedback, PII redaction (P5); thumbs-down to golden-set candidates (P6).
+- **Done:** walking skeleton (P0); loaders, chunking, hybrid and dense retrieval, golden v0, ablation, retrieval gate (P1); Qdrant Cloud and the model bake-off (P1e); `/evals`, streaming chat, thumbs feedback, PII redaction (P5); thumbs-down to golden-set candidates (P6); saved answers for the example questions (P4).
 - **Next:**
   - P2: answer metrics, an LLM judge from a different provider than the generator, calibrated against human labels on a held-out split, plus bias tests and the closed-book row.
   - P3: the answer gate (a cached smoke set on pull requests, the full set nightly).
-  - P4: cached answers for the example questions, prompt-injection tests, Turnstile, tracing.
+  - P4: prompt-injection tests, Turnstile, tracing.
 - **Later:** an Ingestion Lab page for your own documents (P1b, P3b).
 
 Checklist: `docs/TASKS.md`. Decisions and their trade-offs: `docs/DECISIONS.md`. Plan: `PLAN.md`.

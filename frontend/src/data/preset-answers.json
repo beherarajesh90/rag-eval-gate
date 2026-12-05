@@ -1,0 +1,127 @@
+{
+ "meta": {
+  "model": "openai/gpt-oss-120b",
+  "retrieval": "dense",
+  "top_k": 4,
+  "max_context_tokens": 2400,
+  "prompt_digest": "2aacac260cab0557bb24225dd6be5be4d5205c7ffda0ada20d66187a3dd60bf3",
+  "chunks_digest": "837d7f3ac48f95e356805b89a161492c0c0f8261056eb600c4ee87c7f6f316ad",
+  "generated_at": "2026-12-05",
+  "commit": "9e354690140b9197bd689b9fc8ff8971d31aec82"
+ },
+ "answers": [
+  {
+   "question": "How do I set the response status code?",
+   "citations": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/response-change-status-code.md",
+     "anchor": "response-change-status-code",
+     "snippet": "Response - Change Status Code\n\nYou probably read before that you can set a default [Response Status Code](../tutorial/response-status-code.md).\n\nBut in some cases you need to return a different status",
+     "url": "https://fastapi.tiangolo.com/advanced/response-change-status-code/#response-change-status-code"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/response-change-status-code.md",
+     "anchor": "use-a-response-parameter",
+     "snippet": "Use a `Response` parameter\n\nYou can declare a parameter of type `Response` in your *path operation function* (as you can do for cookies and headers).\n\nAnd then you can set the `status_code` in that *t",
+     "url": "https://fastapi.tiangolo.com/advanced/response-change-status-code/#use-a-response-parameter"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/response-status-code.md",
+     "anchor": "response-status-code",
+     "snippet": "Response Status Code\n\nThe same way you can specify a response model, you can also declare the HTTP status code used for the response with the parameter `status_code` in any of the *path operations*:\n\n",
+     "url": "https://fastapi.tiangolo.com/tutorial/response-status-code/#response-status-code"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/additional-status-codes.md",
+     "anchor": "additional-status-codes_1",
+     "snippet": "Additional status codes\n\nIf you want to return additional status codes apart from the main one, you can do that by returning a `Response` directly, like a `JSONResponse`, and set the additional status",
+     "url": "https://fastapi.tiangolo.com/advanced/additional-status-codes/#additional-status-codes_1"
+    }
+   ],
+   "answer": "You can set the status code in two ways:\n\n1. **Declare it on the decorator** – add the `status_code` argument to `@app.get()`, `@app.post()`, etc. FastAPI will return that code and document it in OpenAPI.  \n   ```python\n   @app.post(\"/items/\", status_code=201)\n   async def create_item(name: str):\n       return {\"name\": name}\n   ```  \n   ([3])\n\n2. **Use a `Response` parameter** – include `response: Response` in the path‑operation function (or a dependency) and assign `response.status_code` at runtime. This lets you change the code conditionally.  \n   ```python\n   @app.put(\"/get-or-create-task/{task_id}\", status_code=200)\n   def get_or_create_task(task_id: str, response: Response):\n       if task_id not in tasks:\n           tasks[task_id] = \"This didn't exist before\"\n           response.status_code = status.HTTP_201_CREATED\n       return tasks[task_id]\n   ```  \n   ([2])",
+   "cited": [
+    2,
+    3
+   ]
+  },
+  {
+   "question": "How do I enable CORS?",
+   "citations": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/cors.md",
+     "anchor": "use-corsmiddleware",
+     "snippet": "Use `CORSMiddleware`\n\nYou can configure it in your **FastAPI** application using the `CORSMiddleware`.\n\n* Import `CORSMiddleware`.\n* Create a list of allowed origins (as strings).\n* Add it as a \"middl",
+     "url": "https://fastapi.tiangolo.com/tutorial/cors/#use-corsmiddleware"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/cors.md",
+     "anchor": "use-corsmiddleware",
+     "snippet": "Use `CORSMiddleware`\n\n* `allow_origins` - A list of origins that should be permitted to make cross-origin requests. E.g. `['https://example.org', 'https://www.example.org']`. You can use `['*']` to al",
+     "url": "https://fastapi.tiangolo.com/tutorial/cors/#use-corsmiddleware"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/cors.md",
+     "anchor": "more-info",
+     "snippet": "More info\n\nFor more info about <abbr title=\"Cross-Origin Resource Sharing\">CORS</abbr>, check the [Mozilla CORS documentation](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS).\n\n/// note | Tech",
+     "url": "https://fastapi.tiangolo.com/tutorial/cors/#more-info"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/cors.md",
+     "anchor": "cors-preflight-requests",
+     "snippet": "CORS preflight requests\n\nThese are any `OPTIONS` request with `Origin` and `Access-Control-Request-Method` headers.\n\nIn this case the middleware will intercept the incoming request and respond with ap",
+     "url": "https://fastapi.tiangolo.com/tutorial/cors/#cors-preflight-requests"
+    }
+   ],
+   "answer": "Enable CORS by adding FastAPI’s `CORSMiddleware` to your app and configuring the allowed origins, methods, headers, etc.\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost.tiangolo.com\",\n    \"https://localhost.tiangolo.com\",\n    \"http://localhost\",\n    \"http://localhost:8080\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,          # list of permitted origins\n    allow_credentials=True,        # allow cookies/Authorization headers\n    allow_methods=[\"*\"],           # or a list like [\"GET\", \"POST\"]\n    allow_headers=[\"*\"],           # or a list of specific headers\n)\n```\n\nThe middleware must be added with `app.add_middleware`, specifying options such as `allow_origins`, `allow_methods`, `allow_headers`, and `allow_credentials` as needed [1][2].",
+   "cited": [
+    1,
+    2
+   ]
+  },
+  {
+   "question": "How do I run background tasks after returning a response?",
+   "citations": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/background-tasks.md",
+     "anchor": "background-tasks",
+     "snippet": "Background Tasks\n\nYou can define background tasks to be run *after* returning a response.\n\nThis is useful for operations that need to happen after a request, but that the client doesn't really have to",
+     "url": "https://fastapi.tiangolo.com/tutorial/background-tasks/#background-tasks"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/advanced-dependencies.md",
+     "anchor": "background-tasks-and-dependencies-with-yield-technical-details",
+     "snippet": "Background Tasks and Dependencies with `yield`, Technical Details\n\nBefore FastAPI 0.106.0, raising exceptions after `yield` was not possible, the exit code in dependencies with `yield` was executed *a",
+     "url": "https://fastapi.tiangolo.com/advanced/advanced-dependencies/#background-tasks-and-dependencies-with-yield-technical-details"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/background-tasks.md",
+     "anchor": "recap",
+     "snippet": "Recap\n\nImport and use `BackgroundTasks` with parameters in *path operation functions* and dependencies to add background tasks.",
+     "url": "https://fastapi.tiangolo.com/tutorial/background-tasks/#recap"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/background-tasks.md",
+     "anchor": "technical-details",
+     "snippet": "Technical Details\n\nThe class `BackgroundTasks` comes directly from [`starlette.background`](https://starlette.dev/background/).\n\nIt is imported/included directly into FastAPI so that you can import it",
+     "url": "https://fastapi.tiangolo.com/tutorial/background-tasks/#technical-details"
+    }
+   ],
+   "answer": "Use FastAPI’s `BackgroundTasks` parameter in a path‑operation function. Add the task with `background_tasks.add_task(your_func, *args, **kwargs)`. The function will be scheduled to run **after** FastAPI sends the response back to the client, letting you return immediately (e.g., a 202 “Accepted”) while the work continues in the background【1】.",
+   "cited": [
+    1
+   ]
+  }
+ ]
+}
