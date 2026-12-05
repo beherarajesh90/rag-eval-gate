@@ -68,3 +68,9 @@ def test_reads_thumbs_down_from_the_feedback_collection(tmp_path):
         assert [r["answer_id"] for r in got] == [down["answer_id"]]
     finally:
         client.close()
+
+
+def test_dev_only_questions_are_flagged():
+    """The homepage example buttons are dev-only questions; one must never enter the test split."""
+    out = pf.candidates([_rec(question="How do I enable CORS?"), _rec(question="Why is X slow?")], existing_ids=set(), golden_questions=set())
+    assert [c["dev_only"] for c in out] == [True, False]

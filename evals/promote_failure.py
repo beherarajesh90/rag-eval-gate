@@ -7,6 +7,10 @@ keeps the redacted question, the answer, what was retrieved and cited, and an em
 picks a split, and moves accepted items into the next golden version. Nothing here
 writes to the golden set itself, and no label is drafted by a model.
 
+The candidates file holds visitor text (redaction is best effort), so it is git-ignored
+and stays local; only items the owner has reviewed and rewritten enter the public golden
+set. Reading may create the `rating` payload index that Qdrant Cloud needs for filtering.
+
 Usage: python -m evals.promote_failure --env-file .env [--out PATH] [--golden PATH]
 """
 
@@ -19,6 +23,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from evals.golden.schema import DEV_ONLY_QUESTIONS
 from rag.generate import ABSTAIN_TEXT
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +58,7 @@ def candidates(records: Iterable[dict[str, Any]], *, existing_ids: set[str], gol
             "rated_at": r.get("created_at", ""),
             "abstained": r.get("answer", "").strip() == ABSTAIN_TEXT,
             "redacted": any(p in r["question"] for p in PLACEHOLDERS),
+            "dev_only": norm(r["question"]) in {norm(q) for q in DEV_ONLY_QUESTIONS},  # never the test split
             "gold": [],
             "status": "draft",
             "label_origin": "human_written",  # the owner writes the gold; no model drafts it

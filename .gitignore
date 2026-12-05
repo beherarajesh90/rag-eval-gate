@@ -13,3 +13,6 @@ frontend/.next/
 models/
 .cache/
 .qdrant/
+
+# Visitor feedback exported for review (evals/promote_failure.py): stays local, never committed.
+evals/golden/candidates.jsonl
