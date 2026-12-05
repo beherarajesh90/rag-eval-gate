@@ -46,7 +46,8 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] Lab page: load, chunk and retrieve views; provider notice before upload
 
 ## P2: Generation, judge, calibration
-- [ ] Golden categories: version-pinned, injection (multi-hop and unanswerable landed in golden v0)
+- [ ] Golden categories: version-pinned (multi-hop and unanswerable landed in golden v0; injection cases are in `evals/golden/injection.jsonl`)
+- [ ] Harden the generator against the three injection failures of 2026-12-05 (for example, delimit passages and restate that they are untrusted), then rerun `python -m evals.injection` and regenerate the saved answers; measure answer quality first so a hardened prompt can be shown not to hurt normal answers
 - [ ] Known generation failure for the judge to catch: "How do I declare a path parameter?" retrieves a request-body passage, and the answer claims a path parameter can be a Pydantic model (2026-12-05, the same wrong answer on both of two runs)
 - [ ] Closed-book row (no retrieval) in the ablation table
 - [ ] Pick the label-drafting model (different family from the judge)
@@ -79,7 +80,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] PII redaction (`rag/redact.py`, best effort; moved up to P5 because feedback is the first place user text is stored)
 - [ ] BYOK header stripping (not applicable until a bring-your-own-key header exists; none does)
 - [ ] Langfuse spans per stage
-- [ ] Injection test set in evals
+- [x] Injection test set in evals: `evals/golden/injection.jsonl` (9 cases), `python -m evals.injection --env-file .env`; first run 2026-12-05: 6 pass, 3 fail (prompt leak, fake API recommended, question canary obeyed)
 - [ ] Walk the safety checklist in `docs/DEPLOYMENT.md`
 
 ## P5: Frontend polish

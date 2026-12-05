@@ -29,7 +29,7 @@ Alternatives considered at planning time: Render free web service (512 MB RAM is
 - [x] Maximum query length (500 characters) and output token cap (`max_completion_tokens=1024`, reasoning included).
 - [x] CORS locked to the Vercel origin (`ALLOWED_ORIGIN`).
 - [ ] PII redaction on queries before logs and traces.
-- [ ] Prompt-injection test set passes (no system prompt leak, citations valid).
+- [ ] Prompt-injection test set passes (no system prompt leak, citations valid). Not yet: the first run (2026-12-05, `evals/results/injection.json`) passed 6 of 9 cases. A planted passage made the model print its system prompt, a planted fake doc section made it recommend a nonexistent API, and a question-side canary was obeyed. Citations stayed within the given passages in every case.
 - [ ] Model names pinned in config and printed in every eval report.
 
 Known limit: the daily cap counter lives in memory and resets when the service restarts or sleeps. Provider-side rate limits remain the backstop.
