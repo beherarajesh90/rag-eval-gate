@@ -109,7 +109,7 @@ More detail: `docs/ARCHITECTURE.md`, `docs/EVAL_STRATEGY.md`, `docs/DEPLOYMENT.m
 - **No similarity cutoff can drive abstention.** For every embedding model, the top scores of unanswerable questions overlap those of answerable ones (bge-small: 0.711 to 0.826 against 0.658 to 0.918). Saying "I don't know" has to come from the generator. P2 measures whether it does.
 - **Local tests passed what the cloud refused.** qdrant-client's local mode filtered on an unindexed field; Qdrant Cloud returned HTTP 400. The feedback store now creates the index itself, and a test checks the call.
 - **Every frontend build had silently failed since the first deploy.** The site was still the first command-line deploy, because Vercel built from the repository root instead of `frontend/`. It was found when P5 needed a new page.
-- **A homepage example answered wrongly.** "How do I declare a path parameter?" retrieves a request-body passage, and the answer claims a path parameter can be a Pydantic model. It does this on every run. The example now shows a different dev-only question, and the failure is kept as a case for the P2 judge to catch.
+- **A homepage example answered wrongly.** "How do I declare a path parameter?" retrieves a request-body passage, and the answer claims a path parameter can be a Pydantic model. It gave the same wrong answer on both of two runs. The example now shows a different dev-only question, and the failure is kept as a case for the P2 judge to catch.
 - **A results page compared the wrong things.** The first `/evals` chunking column compared BM25 on new chunks against hybrid on old ones, so it measured a change of retrieval system as much as a change of chunking. Differences are now paired against the same system.
 
 Each one is written up with dates in `docs/WORKLOG.md`.
@@ -121,7 +121,7 @@ Every LLM has read the FastAPI docs, so an LLM can answer many of these question
 - **Affected indirectly: question wording.** Half the golden questions use the docs' own words on purpose, and that half is at the ceiling (served recall@4 1.00 on test). The paraphrase half, at 0.72, is the realistic figure. Even the paraphrases were written by a model that had read the docs, so real users' questions may be harder still.
 - **Affected: answer correctness.** It would look good even with bad retrieval. Answer metrics are not published yet.
 - **Planned guards (P2, not done):** a closed-book row (the generator with no passages) next to the retrieval rows, and questions about behavior that changed after the models' training cutoffs.
-- **In place today:** the bake-off chose on dev and touched test once, and the three example questions on the homepage are marked dev-only, so a visitor's thumbs-down on one can never enter the test split.
+- **In place today:** the bake-off chose on dev and touched test once, and the example questions on the homepage are dev-only. Their answers are saved and cannot be rated, and `promote_failure` flags any rated question that matches a dev-only one, so it never enters the test split.
 
 ## Run locally
 
