@@ -232,3 +232,7 @@ Live check after the deploy (commit `7959f3c`): `/health` reports `dense`. One r
 The first run against the real cluster failed: Qdrant Cloud refuses to filter on a payload field that has no index, while the local mode used in tests neither checks nor reports indexes. Both the backend's feedback store and the script now make sure a keyword index on `rating` exists (created once, idempotent), and the test uses a stand-in client that records the index call, since local mode cannot show it. On the cloud the collection now reports the `rating` keyword index, and the script runs cleanly (no thumbs-down yet; the one rating so far is a thumbs-up).
 
 The Render plugin for Claude Code is now connected (after adding Git's folder to the Windows PATH so the plugin installer could clone it), so deploy status and logs can be read without the dashboard.
+
+## Keep-alive fix (2026-12-05)
+
+The daily `qdrant-keepalive` workflow ran on its schedule for the first time and failed with `QDRANT_URL is not set`. The two Qdrant secrets had been added to Render but never to the GitHub repository, so the job had nothing to connect with; the same ping run locally worked. The owner added `QDRANT_URL` and `QDRANT_API_KEY` as repository secrets and started the workflow by hand, and it succeeded (run 47527078940). The free cluster now gets a read every day even when nobody uses the demo, so it is not suspended for inactivity.
