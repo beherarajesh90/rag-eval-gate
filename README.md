@@ -33,10 +33,12 @@ How to read the table:
 - The served system ranks the right section higher than BM25: MRR@10 +0.120 [+0.022, +0.224]. Its recall@4 gain, +0.135 [0.000, +0.270], touches 0, so it is not shown.
 - Hybrid against BM25 is separated on recall@4: +0.108 [+0.027, +0.216].
 - Served against hybrid is not separated on any metric: recall@4 +0.027 [−0.081, +0.162].
-- Questions worded like the docs are easy; paraphrases are not. On the 19 test questions that reuse the docs' wording, the served system's recall@4 is 1.00. On the 18 paraphrased ones it is 0.72 [0.50, 0.89], and BM25's is 0.56 [0.33, 0.78]. These are different questions, so the gap is not a paired test.
+- The golden set is built in two halves by design: questions in the docs' own words, and paraphrases that avoid the gold section's distinctive terms. The doc-worded half is at the ceiling: the served system's recall@4 is 1.00 on all 19 test questions. On the 18 paraphrases it is 0.72 [0.50, 0.89], and BM25's is 0.56 [0.33, 0.78]. The paraphrase figure is the realistic one. The halves hold different questions, so the gap between them is not a paired test.
 - The cost of serving dense alone is multi-hop recall. Hybrid finds both needed pages for 3 of 6 multi-hop questions in its top 10; dense alone finds them for none. Six questions are too few to separate. This is the open trade-off.
 
-Reproduce: `python -m evals.run_retrieval --split test --systems bm25,dense,hybrid,served`. It needs no keys; the first run downloads the bge-small model. It reads the committed chunks and vectors, which rank the same as the live Qdrant Cloud collection on every dev question.
+Reproduce:
+- The table: `python -m evals.run_retrieval --split test --systems bm25,dense,hybrid,served`. It needs no keys; the first run downloads the bge-small model. It reads the committed chunks and vectors, which rank the same as the live Qdrant Cloud collection on every dev question.
+- The paired differences and the doc/paraphrase split: `python -m evals.summary`. It computes them from the committed `evals/results/baseline.json` (seed 0) into `frontend/src/data/evals-summary.json`, under `retrieval.test.paired` and `retrieval.test.by_phrasing`.
 
 ### How the served pipeline was chosen
 
@@ -73,14 +75,14 @@ Reproduce: `python -m rag.fetch_docs`, then `python -m evals.ablate --split dev`
 ```mermaid
 flowchart TD
   U[Browser] --> V["Vercel: Next.js chat and /evals"]
-  V -->|POST /query, streamed| R["Render: FastAPI with rate limits, daily cap, CORS"]
-  R -->|question embedded on Render with bge-small| Q[("Qdrant Cloud: 1193 chunks")]
-  R -.->|fallback when Qdrant fails| B["BM25 in process"]
-  R -->|numbered passages| G["Groq: gpt-oss-120b"]
-  V -->|POST /feedback: answer id and rating only| R
-  R -->|redacted question and answer| F[("Qdrant Cloud: feedback-v1")]
+  V -->|/query| R["Render: FastAPI with rate limits, daily cap, CORS"]
+  R -->|embed + search| Q[("Qdrant Cloud: 1193 chunks")]
+  R -.->|fallback| B["BM25 in process"]
+  R -->|passages| G["Groq: gpt-oss-120b"]
+  V -->|/feedback: id + rating| R
+  R -->|redacted record| F[("Qdrant Cloud: feedback-v1")]
   F --> P["promote_failure.py, run locally"]
-  P -->|owner writes the labels| GS["golden set"]
+  P -->|owner labels| GS["golden set"]
   CI["GitHub Actions: retrieval-check on every PR"] --> GS
   K["GitHub Actions: daily keep-alive"] --> Q
 ```
@@ -114,7 +116,7 @@ Each one is written up with dates in `docs/WORKLOG.md`.
 
 Every LLM has read the FastAPI docs, so an LLM can answer many of these questions without retrieval. Here is what that does and does not affect:
 - **Not affected directly:** every number published so far is a retrieval metric, computed with no LLM.
-- **Affected indirectly: question wording.** An LLM drafted the questions from the docs, so many reuse the docs' own words. That makes retrieval look easier than real user questions are. The test split shows the size of the effect: served recall@4 is 1.00 on doc-worded questions and 0.72 on paraphrases (see Results). The paraphrase number is the more realistic one.
+- **Affected indirectly: question wording.** Half the golden questions use the docs' own words on purpose, and that half is at the ceiling (served recall@4 1.00 on test). The paraphrase half, at 0.72, is the realistic figure. Even the paraphrases were written by a model that had read the docs, so real users' questions may be harder still.
 - **Affected: answer correctness.** It would look good even with bad retrieval. Answer metrics are not published yet.
 - **Planned guards (P2, not done):** a closed-book row (the generator with no passages) next to the retrieval rows, and questions about behavior that changed after the models' training cutoffs.
 - **In place today:** the bake-off chose on dev and touched test once, and the three example questions on the homepage are marked dev-only, so a visitor's thumbs-down on one can never enter the test split.

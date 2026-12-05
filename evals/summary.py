@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from evals.metrics.stats import paired_delta
+from evals.metrics.stats import bootstrap_ci, paired_delta
 
 RESULTS = Path(__file__).resolve().parent / "results"
 TARGET = RESULTS.parents[1] / "frontend" / "src" / "data" / "evals-summary.json"
@@ -69,6 +69,37 @@ def _same_system_delta(ref: dict[str, Any] | None, row: dict[str, Any], metric: 
     return _r(list(paired_delta([a[i] for i in ids], [b[i] for i in ids]))) if ids else None
 
 
+PAIRS = (("served", "bm25"), ("hybrid", "bm25"), ("served", "hybrid"))  # first minus second
+
+
+def _answerable(system: dict[str, Any], split: str) -> dict[str, dict[str, Any]]:
+    return {q["id"]: q for q in system.get("per_question", []) if q.get("split") == split and "recall@4" in q}
+
+
+def _paired_and_phrasing(systems: dict[str, Any], split: str) -> dict[str, Any]:
+    """Paired differences between systems and recall@4 by question wording (doc or paraphrase),
+    from the per-question rows; seed 0 like every other interval here. Empty without rows."""
+    rows = {n: _answerable(s, split) for n, s in systems.items()}
+    out: dict[str, Any] = {}
+    paired = {}
+    for a, b in PAIRS:
+        if rows.get(a) and rows.get(b):
+            ids = sorted(rows[a])
+            paired[f"{a}-{b}"] = {m: _r(list(paired_delta([rows[b][i][m] for i in ids], [rows[a][i][m] for i in ids])))
+                                  for m in METRICS}
+    if paired:
+        out["paired"] = paired
+    by: dict[str, Any] = {}
+    for name, qs in rows.items():
+        for phrasing in sorted({q["phrasing"] for q in qs.values() if "phrasing" in q}):
+            vals = [q["recall@4"] for q in qs.values() if q.get("phrasing") == phrasing]
+            entry = by.setdefault(phrasing, {"n": len(vals), "systems": {}})
+            entry["systems"][name] = _r(list(bootstrap_ci(vals)))
+    if by:
+        out["by_phrasing"] = by
+    return out
+
+
 def build(baseline: dict, bakeoff_dev: dict, bakeoff_test: dict, ablation: dict) -> dict[str, Any]:
     retrieval = {}
     for split in ("test", "dev"):
@@ -79,6 +110,7 @@ def build(baseline: dict, bakeoff_dev: dict, bakeoff_test: dict, ablation: dict)
                      if "all_gold@10" in s["aggregate"].get(split, {}).get("multi-hop", {})}
             if multi:
                 retrieval[split]["multi_hop"] = {"n": next(iter(multi.values()))["n"], "systems": {n: _r(a["all_gold@10"]) for n, a in multi.items()}}
+            retrieval[split].update(_paired_and_phrasing(baseline["systems"], split))
     stages = []
     for stage in STAGES:
         st = bakeoff_dev.get("stages", {}).get(stage)

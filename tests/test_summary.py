@@ -92,3 +92,25 @@ def test_summary_rounds_nested_deltas():
     baseline, dev, test, ablation = _tiny()
     test["stages"]["confirm"]["vs_served"] = {"recall@4": [0.027027027, -0.081081081, 0.162162162]}
     assert sm.build(baseline, dev, test, ablation)["bakeoff"]["confirm"]["vs_served"]["recall@4"] == [0.027, -0.081, 0.162]
+
+
+def test_summary_carries_paired_test_deltas_from_the_committed_baseline():
+    """The README's paired differences must come from a command (`python -m evals.summary`)."""
+    paired = sm.build_from_files()["retrieval"]["test"]["paired"]
+    assert paired["served-bm25"]["mrr@10"] == [0.12, 0.022, 0.224]
+    assert paired["served-bm25"]["recall@4"] == [0.135, 0.0, 0.27]
+    assert paired["hybrid-bm25"]["recall@4"] == [0.108, 0.027, 0.216]
+    assert paired["served-hybrid"]["recall@4"] == [0.027, -0.081, 0.162]
+
+
+def test_summary_splits_test_recall_by_question_wording():
+    by = sm.build_from_files()["retrieval"]["test"]["by_phrasing"]
+    assert by["doc"]["n"] == 19 and by["paraphrase"]["n"] == 18
+    assert by["doc"]["systems"]["served"] == [1.0, 1.0, 1.0]
+    assert by["paraphrase"]["systems"]["served"] == [0.722, 0.5, 0.889]
+    assert by["paraphrase"]["systems"]["bm25"] == [0.556, 0.333, 0.778]
+
+
+def test_summary_without_per_question_rows_has_no_paired_section():
+    s = sm.build(*_tiny())
+    assert "paired" not in s["retrieval"]["test"] and "by_phrasing" not in s["retrieval"]["test"]
