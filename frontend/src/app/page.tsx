@@ -202,7 +202,15 @@ export default function Home() {
         </div>
       </form>
 
-      <section className={styles.result} aria-live="polite">
+      {/* One short announcement per state; the streamed answer itself is not a live region,
+          because re-rendering markdown on every token would make screen readers re-read it. */}
+      <p className={styles.visuallyHidden} role="status">
+        {status === "waiting" && "Waiting for the answer…"}
+        {status === "streaming" && "Answering…"}
+        {status === "done" &&
+          `Answer ready${cited && cited.length > 0 ? `, ${cited.length} ${cited.length === 1 ? "source" : "sources"} cited` : ""}.`}
+      </p>
+      <section className={styles.result} aria-busy={busy}>
         {showWakeNote(status, waitedMs) && (
           <p className={styles.note}>Waiting for the server. A cold start can take about a minute.</p>
         )}

@@ -266,7 +266,8 @@ export default function Lab() {
               </ol>
               {chunking.chunks.length > shown && (
                 <button type="button" className={styles.more} onClick={() => setShown(shown + CARDS_STEP)}>
-                  Show {Math.min(CARDS_STEP, chunking.chunks.length - shown)} more of {chunking.chunks.length - shown}
+                  Show {Math.min(CARDS_STEP, chunking.chunks.length - shown)} more (
+                  {(chunking.chunks.length - shown).toLocaleString()} not shown yet)
                 </button>
               )}
             </>
@@ -307,7 +308,7 @@ export default function Lab() {
                 return (
                   <li key={h.n} className={styles.hit}>
                     <p className={styles.cardHead}>
-                      rank {h.rank} · score {h.score.toFixed(2)} · chunk #{h.n}
+                      rank {h.rank} · score {h.score < 0.01 ? "under 0.01" : h.score.toFixed(2)} · chunk #{h.n}
                       {c?.heading && ` · ${c.heading}`}
                     </p>
                     <pre className={styles.cardText}>{c?.text}</pre>
