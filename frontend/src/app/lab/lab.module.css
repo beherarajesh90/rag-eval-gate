@@ -21,14 +21,15 @@
 .sub {
   margin: 0;
   line-height: 1.5;
-  opacity: 0.85;
+  color: var(--muted);
 }
 
 .notice {
   margin: 12px 0 0;
   padding: 10px 12px;
-  border-left: 3px solid #0b7a5f;
-  background: #0b7a5f14;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--accent-soft);
   font-size: 0.9rem;
   line-height: 1.5;
 }
@@ -48,7 +49,7 @@
   padding: 8px 18px;
   border-radius: 8px;
   border: none;
-  background: #0b7a5f;
+  background: var(--accent);
   color: #fff;
   cursor: pointer;
 }
@@ -64,7 +65,7 @@
   font: inherit;
   padding: 6px 8px;
   border-radius: 6px;
-  border: 1px solid #8886;
+  border: 1px solid var(--border);
   background: transparent;
   color: inherit;
 }
@@ -75,7 +76,20 @@
 
 .question {
   flex: 1;
-  min-width: 240px;
+  min-width: min(240px, 100%);
+}
+
+.fieldLabel {
+  font-weight: 600;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .step {
@@ -83,7 +97,7 @@
   flex-direction: column;
   gap: 12px;
   padding-top: 8px;
-  border-top: 1px solid #8884;
+  border-top: 1px solid var(--border);
 }
 
 .step h2 {
@@ -100,24 +114,24 @@
 }
 
 .muted {
-  opacity: 0.7;
+  color: var(--muted);
   font-size: 0.88rem;
 }
 
 .hint {
   margin: 0;
   font-size: 0.9rem;
-  opacity: 0.8;
+  color: var(--muted);
 }
 
 .error {
   margin: 0;
-  color: #c0392b;
+  color: var(--danger);
 }
 
 .warn {
   margin: 0;
-  color: #b9770e;
+  color: var(--warn);
 }
 
 .sections {
@@ -134,7 +148,7 @@
   font-size: 0.82rem;
   padding: 12px;
   border-radius: 8px;
-  background: #8881;
+  background: var(--surface);
 }
 
 .cards {
@@ -148,23 +162,23 @@
 
 .card,
 .hit {
-  border: 1px solid #8884;
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
 }
 
 .hit {
-  border-color: #0b7a5f;
+  border-color: var(--accent-text);
 }
 
 .card:nth-child(even) {
-  background: #8881;
+  background: var(--surface);
 }
 
 .cardHead {
   margin: 0 0 6px;
   font-size: 0.82rem;
-  opacity: 0.75;
+  color: var(--muted);
 }
 
 .cardText {
@@ -177,4 +191,31 @@
 
 .more {
   align-self: flex-start;
+}
+
+.upload button:hover:not(:disabled),
+.controls button:hover:not(:disabled),
+.more:hover {
+  filter: brightness(1.1);
+}
+
+.upload input[type="file"] {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.upload input[type="file"]::file-selector-button {
+  font: inherit;
+  margin-right: 10px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.upload input[type="file"]::file-selector-button:hover {
+  border-color: var(--accent-text);
 }

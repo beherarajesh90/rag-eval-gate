@@ -207,28 +207,32 @@ export default function Home() {
           <p className={styles.note}>Waiting for the server. A cold start can take about a minute.</p>
         )}
         {answer && <Answer text={answer} citationNumbers={citations.map((c) => c.n)} />}
-        {error && <p className={styles.error}>{error}</p>}
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
         {savedNote && <p className={styles.feedbackNote}>{savedNote}</p>}
         {status === "done" && answerId && (
           <div className={styles.feedback}>
             <span>Was this answer useful?</span>
             <button
               type="button"
-              aria-label="Useful"
               disabled={rated !== null}
+              aria-pressed={rated === "up"}
               onClick={() => rate("up")}
               className={rated === "up" ? styles.chosen : undefined}
             >
-              👍
+              Useful
             </button>
             <button
               type="button"
-              aria-label="Not useful"
               disabled={rated !== null}
+              aria-pressed={rated === "down"}
               onClick={() => rate("down")}
               className={rated === "down" ? styles.chosen : undefined}
             >
-              👎
+              Not useful
             </button>
             <span className={styles.feedbackNote} aria-live="polite">
               {rated === null &&

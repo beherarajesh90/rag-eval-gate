@@ -35,7 +35,9 @@ type BakeoffRow = {
 
 function Verdict({ d }: { d: Interval }) {
   const v = deltaVerdict(d);
-  return <span className={v === "not separated" ? styles.muted : v === "better" ? styles.better : styles.worse}>{v}</span>;
+  return (
+    <span className={v === "not separated" ? styles.muted : v === "better" ? styles.better : styles.worse}>{v}</span>
+  );
 }
 
 export default function EvalsPage() {
@@ -94,8 +96,8 @@ export default function EvalsPage() {
             <h3>The trade-off: questions that need two pages</h3>
             <p className={styles.note}>
               Share of the {multiHop.n} multi-hop test questions with both needed sections in the top 10. Dense alone
-              finds none; keyword search finds them more often. Too few questions to separate, but the live system
-              gives this up.
+              finds none; keyword search finds them more often. Too few questions to separate, but the live system gives
+              this up.
             </p>
             <div className={styles.scroll}>
               <table className={styles.table}>
@@ -126,9 +128,9 @@ export default function EvalsPage() {
       <section>
         <h2>Model bake-off (dev questions)</h2>
         <p className={styles.note}>
-          Each stage compares candidates on {summary.retrieval.dev.n} dev questions. The cheapest candidate (local before hosted, then smallest model) that no other candidate beats with a
-          separated difference wins. Latency is the median per query on the runtime shown;
-          laptop GPU and CPU figures are not comparable.
+          Each stage compares candidates on {summary.retrieval.dev.n} dev questions. The cheapest candidate (local
+          before hosted, then smallest model) that no other candidate beats with a separated difference wins. Latency is
+          the median per query on the runtime shown; laptop GPU and CPU figures are not comparable.
         </p>
         {summary.bakeoff.stages.map((st) => (
           <div key={st.stage} className={styles.stage}>
@@ -183,8 +185,8 @@ export default function EvalsPage() {
         <section>
           <h2>Confirmation on test questions</h2>
           <p className={styles.note}>
-            The bake-off&apos;s pick ({confirm.pick}) against the system served before it
-            (hybrid: BM25 and dense fused), on the {test.n} test questions.
+            The bake-off&apos;s pick ({confirm.pick}) against the system served before it (hybrid: BM25 and dense
+            fused), on the {test.n} test questions.
           </p>
           <div className={styles.scroll}>
             <table className={styles.table}>

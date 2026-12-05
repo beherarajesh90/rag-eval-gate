@@ -100,7 +100,10 @@ export default function Lab() {
       </header>
 
       <form onSubmit={onUpload} className={styles.upload}>
-        <input type="file" accept={ACCEPT} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        <label htmlFor="lab-file" className={styles.fieldLabel}>
+          Document
+        </label>
+        <input id="lab-file" type="file" accept={ACCEPT} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         <button type="submit" disabled={!file || busy !== null}>
           {busy === "upload" ? "Uploading…" : "Upload"}
         </button>
@@ -108,7 +111,11 @@ export default function Lab() {
       {busy === "upload" && (
         <p className={styles.hint}>If the free server is asleep, the first request can take about a minute.</p>
       )}
-      {error && <p className={styles.error}>{error}</p>}
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
 
       {doc && (
         <section className={styles.step}>
@@ -271,7 +278,11 @@ export default function Lab() {
         <section className={styles.step}>
           <h2>3. Retrieve</h2>
           <form onSubmit={onSearch} className={styles.controls}>
+            <label htmlFor="lab-question" className={styles.visuallyHidden}>
+              Question
+            </label>
             <input
+              id="lab-question"
               className={styles.question}
               value={question}
               maxLength={500}

@@ -1,12 +1,38 @@
+/* Design tokens. Light and dark values are both checked for WCAG AA text contrast. */
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --muted: #5f5f5f; /* 6.4:1 on white */
+  --border: #d9d9d9;
+  --surface: #f4f5f4;
+  --accent: #0b7a5f; /* button fill; white text 5.4:1 */
+  --accent-text: #0b7a5f; /* accent as text or outline; 5.4:1 on white */
+  --accent-soft: rgba(11, 122, 95, 0.08);
+  --selection: rgba(11, 122, 95, 0.22);
+  --danger: #b42318;
+  --warn: #8a4b08;
+  --good: #15803d;
+  --bad: #b91c1c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --muted: #a6a6a6; /* 8.4:1 on #0a0a0a */
+    --border: #343434;
+    --surface: #161717;
+    --accent-text: #4cc9a2; /* 10:1 on #0a0a0a */
+    --accent-soft: rgba(76, 201, 162, 0.1);
+    --selection: rgba(76, 201, 162, 0.3);
+    --danger: #ff8a80;
+    --warn: #f5c060;
+    --good: #5ad08a;
+    --bad: #ff8a80;
+  }
+
+  html {
+    color-scheme: dark;
   }
 }
 
@@ -26,7 +52,7 @@ body {
   flex-direction: column;
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -39,11 +65,40 @@ body {
 
 a {
   color: inherit;
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+input,
+textarea {
+  caret-color: var(--accent-text);
+}
+
+code,
+pre {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* Comfortable touch targets on phones and tablets. */
+@media (pointer: coarse) {
+  button,
+  select,
+  input:not([type="file"]) {
+    min-height: 44px;
   }
 }
