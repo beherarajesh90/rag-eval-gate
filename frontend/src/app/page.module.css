@@ -105,14 +105,6 @@
   opacity: 0.75;
 }
 
-.answer {
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  font-family: inherit;
-  line-height: 1.6;
-  margin: 0;
-}
-
 .error {
   margin: 0;
   color: #c0392b;
@@ -142,6 +134,17 @@
 .cited {
   border-color: #0b7a5f;
   background: #0b7a5f14;
+}
+
+.citation,
+.cited {
+  scroll-margin-top: 16px;
+}
+
+.citation:target,
+.cited:target {
+  outline: 2px solid #0b7a5f;
+  outline-offset: 2px;
 }
 
 .citation a,

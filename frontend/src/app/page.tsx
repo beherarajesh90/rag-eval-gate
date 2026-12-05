@@ -14,7 +14,7 @@ import {
 } from "@/lib/api";
 import type { Citation } from "@/lib/sse";
 import { showWakeNote, type AskStatus } from "@/lib/wake";
-import { normalizeCitations } from "@/lib/cite";
+import { Answer } from "@/components/Answer";
 import { EXAMPLES, findPreset, presetNote } from "@/lib/presets";
 import styles from "./page.module.css";
 
@@ -84,6 +84,8 @@ export default function Home() {
     setAnswerId(null);
     setRated(null);
     setSavedNote(null);
+    // A citation jump from the previous answer would highlight the new answer's source.
+    if (window.location.hash.startsWith("#cite-")) history.replaceState(null, "", window.location.pathname);
 
     // Example questions have saved answers: shown at once, no server call, no quota.
     // The controller above was replaced first, so an earlier live stream can't write over it.
@@ -204,7 +206,7 @@ export default function Home() {
         {showWakeNote(status, waitedMs) && (
           <p className={styles.note}>Waiting for the server. A cold start can take about a minute.</p>
         )}
-        {answer && <pre className={styles.answer}>{normalizeCitations(answer)}</pre>}
+        {answer && <Answer text={answer} citationNumbers={citations.map((c) => c.n)} />}
         {error && <p className={styles.error}>{error}</p>}
         {savedNote && <p className={styles.feedbackNote}>{savedNote}</p>}
         {status === "done" && answerId && (
@@ -265,7 +267,7 @@ export default function Home() {
 
 function CitationItem({ c, highlighted }: { c: Citation; highlighted: boolean }) {
   return (
-    <li className={highlighted ? styles.cited : styles.citation}>
+    <li id={`cite-${c.n}`} className={highlighted ? styles.cited : styles.citation}>
       <a href={c.url} target="_blank" rel="noopener noreferrer">
         [{c.n}] {c.source.replace("docs/en/docs/", "")}#{c.anchor}
       </a>

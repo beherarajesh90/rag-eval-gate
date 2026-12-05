@@ -87,6 +87,8 @@ Check items off as they land. Do not start a phase until the previous one is dep
 ## P5: Frontend polish
 - [x] Streaming chat with citation panel (built in P0 and P4: streamed tokens, cited and also-retrieved passages)
 - [x] Cold-start wake-up UI (`/health` polling and the wake note)
+- [x] Answers rendered as markdown (react-markdown, no raw HTML, no images) with `[n]` markers linked to their source (`frontend/src/components/Answer.tsx`)
+- [ ] Design pass, mobile and accessibility checks; charts on `/evals`
 - [x] `/evals` (retrieval part): test-split table, bake-off with latency, test confirmation, chunking ablation; built from `frontend/src/data/evals-summary.json` (`python -m evals.summary`)
 - [ ] `/evals`: judge calibration (after P2), CI history (after P3), cost per query
 - [x] Thumbs feedback to `/feedback` (answer ids on `done`, ratings in Qdrant Cloud `feedback-v1`; plan `docs/superpowers/plans/2026-12-04-p5-feedback.md`)
