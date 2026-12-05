@@ -89,7 +89,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Thumbs feedback to `/feedback` (answer ids on `done`, ratings in Qdrant Cloud `feedback-v1`; plan `docs/superpowers/plans/2026-12-04-p5-feedback.md`)
 
 ## P6: Feedback loop and write-up
-- [ ] `evals/promote_failure.py`
+- [x] `evals/promote_failure.py`: thumbs-down ratings from `feedback-v1` become review candidates in `evals/golden/candidates.jsonl` (empty gold; the owner labels them)
 - [ ] README: results first, reproducible commands per number
 - [ ] Architecture diagram
 - [ ] "What failed and why" and contamination sections

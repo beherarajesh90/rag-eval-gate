@@ -61,10 +61,24 @@ class MemoryFeedbackStore:
         self.records[record["answer_id"]] = dict(record)
 
 
+FEEDBACK_COLLECTION = "feedback-v1"
+
+
+def ensure_collection(client: Any, name: str = FEEDBACK_COLLECTION) -> None:
+    """Create the payload-only collection if missing, and index `rating`: Qdrant Cloud
+    refuses a filter on an unindexed field (local mode does not check). Idempotent."""
+    from qdrant_client import models
+
+    if not client.collection_exists(name):
+        client.create_collection(name, vectors_config={})
+    if "rating" not in (client.get_collection(name).payload_schema or {}):
+        client.create_payload_index(name, "rating", models.PayloadSchemaType.KEYWORD)
+
+
 class QdrantFeedbackStore:
     """Payload-only points in `feedback-v1`; the client opens on first use (a network call)."""
 
-    COLLECTION = "feedback-v1"
+    COLLECTION = FEEDBACK_COLLECTION
 
     def __init__(self, open_client: Callable[[], Any]) -> None:
         self._open = open_client
@@ -75,8 +89,7 @@ class QdrantFeedbackStore:
         with self._lock:
             if self._client is None:
                 client = self._open()
-                if not client.collection_exists(self.COLLECTION):
-                    client.create_collection(self.COLLECTION, vectors_config={})
+                ensure_collection(client, self.COLLECTION)
                 self._client = client
             return self._client
 

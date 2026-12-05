@@ -163,3 +163,31 @@ def test_qdrant_store_creates_collection_and_upserts_by_answer_id(tmp_path):
         assert client.retrieve(QdrantFeedbackStore.COLLECTION, [aid])[0].payload["rating"] == "down"
     finally:
         client.close()
+
+
+def test_qdrant_store_indexes_rating_for_filtering():
+    """Qdrant Cloud refuses a filter on a field without a payload index (local mode neither
+    checks nor reports indexes, so a spy stands in for the server here)."""
+    from backend.feedback import ensure_collection
+
+    class Spy:
+        def __init__(self):
+            self.created, self.indexed = [], []
+
+        def collection_exists(self, name):
+            return bool(self.created)
+
+        def create_collection(self, name, vectors_config):
+            self.created.append(name)
+
+        def get_collection(self, name):
+            return type("Info", (), {"payload_schema": {"rating": "keyword"} if self.indexed else {}})()
+
+        def create_payload_index(self, name, field, schema):
+            self.indexed.append((name, field, str(schema)))
+
+    spy = Spy()
+    ensure_collection(spy)
+    ensure_collection(spy)  # idempotent: a second call creates nothing new
+    assert spy.created == ["feedback-v1"]
+    assert [(n, f) for n, f, _ in spy.indexed] == [("feedback-v1", "rating")] and "keyword" in spy.indexed[0][2].lower()
