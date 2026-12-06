@@ -70,12 +70,12 @@ Without a judge model, the served pipeline's answers to all 100 golden v0 questi
 
 | 90 answerable questions | answered | gold page in the 4 passages | answer cites a gold page |
 |---|---|---|---|
-| doc-style phrasing (45) | 1.00 [1.00, 1.00] | n/a | 0.91 [0.82, 0.98] |
-| paraphrased (45) | 0.78 [0.64, 0.89] | n/a | 0.44 [0.31, 0.60] |
+| doc-style phrasing (45) | 1.00 [1.00, 1.00] | 0.91 [0.82, 0.98] | 0.91 [0.82, 0.98] |
+| paraphrased (45) | 0.78 [0.64, 0.89] | 0.47 [0.33, 0.62] | 0.44 [0.31, 0.60] |
 | all (90) | 0.89 [0.82, 0.94] | 0.69 [0.60, 0.78] | 0.68 [0.58, 0.77] |
 
 - **Abstention works.** All 10 unanswerable questions got the exact "I can't answer that" sentence (10 of 10; too few to put an interval on).
-- **Every refusal of an answerable question was a retrieval miss.** The model declined 10 answerable questions, all paraphrased, and in every one the gold page was not among its four passages. It never refused with the right page in front of it.
+- **Refusals of answerable questions follow retrieval misses.** The model declined 10 answerable questions, all paraphrased. In 9 of them none of the gold pages was among its four passages. In the tenth (a multi-hop question, v0-081) one of the two needed pages was there and the model still declined, which is arguably the correct call with half the evidence. It never refused when all the needed pages were in front of it.
 - **When the right page is in front of it, the answer cites it:** 0.98 [0.95, 1.00] across the 62 questions where it was (the interval is narrow because nearly every case succeeds, which is not the same as a large sample).
 - **Citations are well formed.** Every `[n]` in every answer named a passage that was given.
 - **So answer quality here is limited by retrieval,** and mostly on paraphrased questions, the same split seen in the retrieval table above. What this does not show is whether the answers are *correct* or *faithful*: a cited page can still be misread, which is what the judge in P2 is for.

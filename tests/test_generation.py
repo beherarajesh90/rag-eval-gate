@@ -135,4 +135,5 @@ def test_summary_splits_answerable_results_by_phrasing():
                        row("paraphrase", True, False)])
     by = s["all"]["answerable"]["by_phrasing"]
     assert by["doc"]["n"] == 2 and by["doc"]["cites_gold"][0] == 1.0
+    assert by["doc"]["gold_in_context"][0] == 1.0 and by["paraphrase"]["gold_in_context"][0] == 0.5
     assert by["paraphrase"]["n"] == 2 and by["paraphrase"]["answered"][0] == 0.5 and by["paraphrase"]["cites_gold"][0] == 0.0
