@@ -51,13 +51,15 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] Harden the generator against the three injection failures of 2026-12-05 (for example, delimit passages and restate that they are untrusted), then rerun `python -m evals.injection` and regenerate the saved answers; measure answer quality first so a hardened prompt can be shown not to hurt normal answers
 - [ ] Known generation failure for the judge to catch: "How do I declare a path parameter?" retrieves a request-body passage, and the answer claims a path parameter can be a Pydantic model (2026-12-05, the same wrong answer on both of two runs)
 - [ ] Closed-book row (no retrieval) in the ablation table
-- [ ] Pick the label-drafting model (different family from the judge)
+- [x] Label-drafting model: Claude (opus subagents); the judge is Gemini, a different family (D18, D20)
 - [ ] Claude drafts about 150 questions; owner reviews every item; owner writes about 30 hard cases; dev/test split
 - [x] Generation metrics without a judge: abstention, gold in context, cites gold, citation validity (`python -m evals.generation`; results in `evals/results/generation.json`)
-- [ ] Generation metrics with the judge: faithfulness, relevance, correctness, citation precision
-- [ ] Claude drafts about 150 judge labels; owner reviews every item; owner blind-labels a random subset of about 50
+- [x] Judge harness: `evals/judge/` (schema, Gemini client with cache, pacing and call cap, prompt, kappa report); one call per answer returns faithful, correct and citations_ok. Relevance is dropped (almost always true) and abstention stays rule-based
+- [ ] Run the judge over golden v0 answers and report the three metrics (after calibration)
+- [x] Claude drafted labels for 122 judge examples (80 real answers, 42 negatives) in `evals/judge/v0/`
+- [ ] **Owner:** label the 122 examples with `python -m evals.judge.label evals/judge/v0/examples.jsonl` (41 are blind and come first); about 150 would be the target, so more real answers can follow after the first batch
 - [ ] Record `label_origin` per item; report correction rate and blind-subset agreement
-- [ ] Judge prompt chosen on dev; kappa on test; bias tests
+- [ ] Judge prompt chosen on dev (needs owner labels); kappa on test; bias tests
 - [ ] Free-tier call arithmetic; fix smoke set size
 - [ ] Publish `docs/judge-calibration.md`
 
