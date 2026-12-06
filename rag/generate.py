@@ -47,9 +47,15 @@ def build_messages(question: str, hits: list[Hit]) -> list[dict[str, str]]:
     return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
 
 
+def strip_code(text: str) -> str:
+    """The text without fenced or inline code, where brackets are indexes such as `items[0]`, not citations."""
+    text = re.sub(r"```.*?(?:```|\Z)", " ", text, flags=re.S)
+    return re.sub(r"`[^`\n]*`", " ", text)
+
+
 def extract_citations(answer: str, n_hits: int) -> list[int]:
     found: set[int] = set()
-    for group in _CITATION.findall(answer):
+    for group in _CITATION.findall(strip_code(answer)):
         for part in group.split(","):
             n = int(part)
             if 1 <= n <= n_hits:

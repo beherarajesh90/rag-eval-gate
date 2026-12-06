@@ -86,7 +86,16 @@ Guards
 - Cache key: hash(prompt, model, params). Smoke-set cache is committed so PRs replay without hitting rate limits.
 - Honest limit: a 30-question smoke gate catches only large regressions. The nightly run is the real gate for mid-size drops. State this in the README.
 
-Free-tier arithmetic (do in P2, before fixing smoke size): nightly calls are roughly 180 questions times (1 generation plus about 4 judge tasks) plus retries, so 1000 or more calls. Compare to the current per-day request and per-minute token limits of Gemini and Groq; split judge load across providers if needed.
+Free-tier arithmetic (done 2026-12-06 from the real set size; limits looked up that day):
+
+- Golden v0 has 100 items (54 dev, 46 test; 10 unanswerable), not the 180 first assumed.
+- Generation, one full pass: 100 Groq calls at about 750 tokens each (measured, `docs/DEPLOYMENT.md`), about 75,000 tokens. Groq's limit for the pinned model is 200,000 tokens a day and 8,000 a minute, shared with the public demo, so one pass fits, takes at least 10 minutes, and a second pass the same day does not fit beside real traffic.
+- Judging, one full pass: a call carries the question, up to 2,400 tokens of passages, the answer and the reference, so about 3,000 tokens. One combined call per answer is about 100 calls and 300,000 tokens; four separate calls (faithfulness, relevance, correctness, citations) are about 400 calls and 1.2 million tokens.
+- A nightly full run is therefore 200 to 500 calls and 400,000 to 1.3 million tokens.
+- OpenRouter's free models allow 20 requests a minute and 50 a day on an account that has bought no credits (a third-party source says 1,000 a day after a $10 purchase; OpenRouter's own limits page did not render the figure). One judge pass does not fit in 50 a day, so OpenRouter cannot be the judge. Its free endpoint also refused an ordinary docs chunk during the embedding bake-off (D17).
+- Gemini's free limits are per model and per project, have been cut before, and are not printed in Google's public docs (they point to AI Studio). Third-party reports from 2026 range from 1,000 requests a day for Flash-Lite and 250 for Flash down to as few as 20 for Flash. The owner must read the limits for their own project in AI Studio before the judge is chosen.
+
+Consequences: the judge runs on Gemini (a different provider and model family from the Groq generator, D6) or on the small paid key. Iterating on the judge prompt (about 10 variants over 54 dev examples is about 550 calls) is a multi-day job on a free key. The nightly run cannot judge the whole set every night for free, so it judges a rotating quarter of the set (about 25 questions) plus any item whose prompt, passages or answer changed, with every judge call cached by hash; the pull-request smoke run judges about 30 items from the committed cache. The full set is judged on demand and before a release.
 
 Flake check before declaring P3 done: rerun the gate 10 times on a neutral change; require zero false failures.
 

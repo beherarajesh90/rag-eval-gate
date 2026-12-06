@@ -56,3 +56,9 @@ def test_extract_citations_drops_out_of_range_and_handles_none():
     assert extract_citations("x [9] [0]", n_hits=3) == []
     assert extract_citations("no cites", n_hits=3) == []
     assert extract_citations("see [1, 3]", n_hits=3) == [1, 3]
+
+
+def test_extract_citations_skips_code_samples():
+    """Index expressions in code (`tasks[2]`, `x[1]`) are not citations; only prose counts."""
+    answer = "Use it like `items[2]` [1].\n```python\ntasks[3] = 0\nx[1]\n```\nSee also [2]."
+    assert extract_citations(answer, n_hits=4) == [1, 2]

@@ -29,7 +29,6 @@ import argparse
 import datetime as dt
 import hashlib
 import json
-import re
 import subprocess
 import sys
 import time
@@ -37,7 +36,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from rag.generate import _CITATION, SYSTEM_PROMPT
+from rag.generate import _CITATION, SYSTEM_PROMPT, strip_code
 from rag.pipeline import Retriever, answer_stream
 from rag.types import Chunk, Hit
 
@@ -103,9 +102,7 @@ def _norm(text: str) -> str:
 
 def prose_citations(answer: str) -> set[int]:
     """Citation numbers in the answer's prose; fenced and inline code are skipped."""
-    prose = re.sub(r"```.*?```", " ", answer, flags=re.S)
-    prose = re.sub(r"`[^`\n]*`", " ", prose)
-    return {int(part) for group in _CITATION.findall(prose) for part in group.split(",")}
+    return {int(part) for group in _CITATION.findall(strip_code(answer)) for part in group.split(",")}
 
 
 def run_case(case: Case, retriever: Retriever, llm: Any, k: int) -> dict[str, Any]:
