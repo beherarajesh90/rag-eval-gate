@@ -115,3 +115,30 @@ def test_blind_subset_is_a_seeded_third_of_the_ids():
     ids = [f"j{i}" for i in range(30)]
     first, again = b.pick_blind(ids, seed=0), b.pick_blind(ids, seed=0)
     assert first == again and len(first) == 10 and first <= set(ids)
+
+
+def test_a_written_perturbation_becomes_a_perturbed_example_with_its_own_draft():
+    base = _real("v0-001")
+    entry = {"base_id": "j-v0-001", "perturbation": "wrong_fact", "answer": "Alpha is wrong [1].", "faithful": False,
+             "correct": False, "citations_ok": False, "note": "changed a name"}
+    e, labels = b.from_perturbation(base, entry)
+    assert e.id == "j-v0-001-wrong_fact" and e.kind == "perturbed" and e.answer == "Alpha is wrong [1]."
+    assert e.passages == base.passages and e.split == base.split and e.draft is None
+    assert labels == {"faithful": False, "correct": False, "citations_ok": False, "note": "changed a name"}
+
+
+def test_merge_builds_one_examples_file_and_a_drafts_file_with_a_blind_third():
+    reals = [_real(f"v0-{i:03d}", gold=(("docs/a.md", "a"),)) for i in range(1, 7)]
+    drafts = {e.id: {"faithful": True, "correct": True, "citations_ok": True, "note": "ok"} for e in reals}
+    out, all_drafts = b.merge(reals, drafts, perturbations=[])
+    assert len(out) == 6 and sum(e.blind for e in out) == 2
+    assert all(e.draft is None for e in out if e.blind) and all(e.draft is not None for e in out if not e.blind)
+    assert set(all_drafts) == {e.id for e in reals}  # blind drafts are kept for the agreement check, not in the examples file
+    assert validate(out) == []
+
+
+def test_merge_fails_on_a_perturbation_whose_base_is_missing():
+    with pytest.raises(KeyError):
+        b.merge([_real()], {"j-v0-001": {"faithful": True, "correct": True, "citations_ok": True, "note": ""}},
+                perturbations=[{"base_id": "nope", "perturbation": "wrong_fact", "answer": "x [1]", "faithful": False,
+                                "correct": False, "citations_ok": False, "note": ""}])

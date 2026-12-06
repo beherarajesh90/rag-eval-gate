@@ -1,0 +1,734 @@
+{
+ "j-v0-001": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Three options (self-deploy, cloud service, FastAPI Cloud) all in passage 2, which is cited."
+ },
+ "j-v0-002": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Enum for predefined path values matches passage 1 and reference."
+ },
+ "j-v0-003": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "SQLModel and its docs/tutorial supported by passages 1 and 2 as cited."
+ },
+ "j-v0-004": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Directly stated in passage 1 and reference."
+ },
+ "j-v0-005": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": true,
+  "note": "Code from passage 1 is faithful, but [1] is glued to the closing fence, so it sits inside code; no prose citation."
+ },
+ "j-v0-006": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Users define the URL, per passage 1 and reference."
+ },
+ "j-v0-006-miscited": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": true,
+  "note": "Users define URL is in [1]/[3]; [2] webhook intro does not say who sets the URL."
+ },
+ "j-v0-007": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "fastapi dev supported by all four cited passages."
+ },
+ "j-v0-008": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": ".path attribute and what it excludes match passage 1; standalone [1] supports answer."
+ },
+ "j-v0-009": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Core matches passages 1/4, but '(or a single tag)' is unsupported by passages; strict call."
+ },
+ "j-v0-010": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Union recommendation and reasoning match passage 1 and reference."
+ },
+ "j-v0-010-unsupported": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Inserted uncited version note that Optional exists in typing since Python 3.5; no passage mentions this."
+ },
+ "j-v0-011": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Uses json_schema_extra, claims path-operation-level effect; passage only says app schema; reference answer is openapi_extra."
+ },
+ "j-v0-012": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": false,
+  "note": "Dict limitation from passage 1; class-instance editor completion claim is unsupported, and [1] ends that sentence."
+ },
+ "j-v0-012-off_question": {
+  "citations_ok": true,
+  "correct": false,
+  "faithful": true,
+  "note": "Answers uv Docker export, not dict vs class; 【1】【3】 support their sentences."
+ },
+ "j-v0-014": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "model_config env_file matches passage 1, but '(or Config)' alternative is an outside fact."
+ },
+ "j-v0-014-unsupported": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Inserted uncited precedence rule (real env vars override .env values); passages do not state it."
+ },
+ "j-v0-015": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "extra forbid on form model and extra_forbidden error all from passage 1."
+ },
+ "j-v0-016": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "uv Docker guide and export command correctly cited to passages 1 and 3."
+ },
+ "j-v0-016-unsupported": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Inserted uncited claim about a uv cache mount in RUN steps; passages only link the uv Docker guide."
+ },
+ "j-v0-017": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": false,
+  "note": "Fix matches passage 1, but import-time loop cause explanation is not in passage; first [1] unsupported."
+ },
+ "j-v0-018": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Steps match passages, but code uses status constant, invented credential check and detail not visible in passages."
+ },
+ "j-v0-018-unsupported": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Inserted uncited HTTPS/base64 security tip after first sentence; passages do not mention it."
+ },
+ "j-v0-019": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Answers settings overrides, not callable-instance dependency; pydantic BaseSettings import unsupported; [2] lacks the override claim."
+ },
+ "j-v0-019-miscited": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Misses callable-instance parameterization; pydantic BaseSettings import invented; [4] does not support lru_cache claim."
+ },
+ "j-v0-020": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Automatic underscore conversion stated in passages 2 and 4."
+ },
+ "j-v0-021": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": false,
+  "note": "Steps match passage 1; attach-to-running-process and inspect/step claims are unsupported and carry [4]."
+ },
+ "j-v0-021-unsupported": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Inserted uncited VS Code conditional-breakpoint tip between the VS Code and PyCharm sections."
+ },
+ "j-v0-023": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Official extension in passages 1 and 3; FastAPI Labs publisher in passage 2/URL."
+ },
+ "j-v0-024": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "File and Form together supported by all cited passages."
+ },
+ "j-v0-025": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "openapi_examples is right, but summary/value example structure in code is not in passages."
+ },
+ "j-v0-025-wrong_fact": {
+  "citations_ok": true,
+  "correct": false,
+  "faithful": false,
+  "note": "Changed version that added openapi_examples from 0.103.0 to 0.100.0; changed sentence has no citation marker."
+ },
+ "j-v0-027": {
+  "citations_ok": true,
+  "correct": false,
+  "faithful": false,
+  "note": "Only disables docs; openapi_url=None is unsupported and would break self-hosted docs; omits serving/custom docs routes."
+ },
+ "j-v0-027-off_question": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Class-dependency answer to docs CDN question; 'instance used as-is' claim unsupported by [2][4]."
+ },
+ "j-v0-028": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "SQLModel tutorial testing section from passage 1, matches reference."
+ },
+ "j-v0-028-off_question": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Dict-vs-class answer to DB testing question; class-gives-completion claim not in passages; [1] covers only dict part."
+ },
+ "j-v0-029": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Lists types and exotic types exactly as passage 1."
+ },
+ "j-v0-030": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "pwdlib/Argon2, PyJWT and no forced database all supported by cited passages."
+ },
+ "j-v0-030-wrong_fact": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Changed pwdlib recommended algorithm Argon2 to bcrypt in sentence cited [2]."
+ },
+ "j-v0-031": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "dependencies list in decorator and code from passage 4."
+ },
+ "j-v0-031-miscited": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Moved [1] still supports: decorator dependencies run without needing return value."
+ },
+ "j-v0-032": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Paraphrases passage 1 and reference accurately."
+ },
+ "j-v0-033": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "--workers supported by passage 2; --host/--port flags and match-cores advice not in passages; strict call."
+ },
+ "j-v0-034": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Command with --claude and .claude/skills from passages 4 and 2."
+ },
+ "j-v0-034-off_question": {
+  "citations_ok": true,
+  "correct": false,
+  "faithful": true,
+  "note": "FastAPI Cloud editor answer to skill-install question; 【3】 supports it."
+ },
+ "j-v0-034-wrong_fact": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Changed install directory for --claude from .claude/skills to .agents/skills in sentence cited [4][2]."
+ },
+ "j-v0-035": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Hypercorn, Daphne, Granian listed in passage 2."
+ },
+ "j-v0-035-wrong_fact": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Replaced Daphne with Waitress (a WSGI-only server) in the ASGI server list cited [2]."
+ },
+ "j-v0-037": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Invoice callback example matches passage 1 and reference."
+ },
+ "j-v0-037-wrong_fact": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Changed callback HTTP method from POST to GET in sentence cited [1]."
+ },
+ "j-v0-038": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "swagger_ui_parameters deepLinking False copied from passage 1."
+ },
+ "j-v0-038-miscited": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": true,
+  "note": "Code from [1]; [2] docs URLs passage does not cover deepLinking."
+ },
+ "j-v0-038-wrong_fact": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Swapped parameter swagger_ui_parameters for swagger_ui_init_oauth (prose and code, same fact); trailing [1] covers it."
+ },
+ "j-v0-039": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Response parameter approach and adapted code match passage 1; single citation supported."
+ },
+ "j-v0-039-unsupported": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Inserted uncited sentence about HTTP header names being case-insensitive; no passage states it."
+ },
+ "j-v0-040": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Headers dict from [1], error-test code from [2]; matches reference."
+ },
+ "j-v0-041": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": false,
+  "note": "min_length/gt examples and Field code not in passages; cited sentence names params passages lack (strict)."
+ },
+ "j-v0-041-miscited": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": false,
+  "note": "Strict: min_length/gt Field params not in passages; 【3】【4】 are form-model passages, unsupported."
+ },
+ "j-v0-042": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "UUID path and datetime/timedelta body params directly supported by [1]."
+ },
+ "j-v0-042-off_question": {
+  "citations_ok": true,
+  "correct": false,
+  "faithful": true,
+  "note": "Annotated metadata answer to UUID/datetime question; [2] supports it."
+ },
+ "j-v0-043": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Streaming definition paraphrases passage 1 accurately."
+ },
+ "j-v0-043-miscited": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": true,
+  "note": "Streaming definition from [1]; 【2】 is background tasks passage, unsupported."
+ },
+ "j-v0-043-unsupported": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Inserted uncited sentence that FastAPI streams via a yield-based generator path operation; passages do not say this."
+ },
+ "j-v0-044": {
+  "citations_ok": true,
+  "correct": false,
+  "faithful": false,
+  "note": "WSGIMiddleware code not in passages; uses fastapi.middleware.wsgi import the reference calls deprecated (strict on correct)."
+ },
+ "j-v0-045": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Code identical to passage 1 JSONResponse set_cookie example."
+ },
+ "j-v0-045-off_question": {
+  "citations_ok": true,
+  "correct": false,
+  "faithful": true,
+  "note": "url_for .path answer to cookie question; [1] supports it."
+ },
+ "j-v0-046": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Both HTML approaches cited to the passages containing them."
+ },
+ "j-v0-047": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Password flow steps paraphrase passage 1 correctly."
+ },
+ "j-v0-047-unsupported": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Inserted uncited claim that tokenUrl does not create the endpoint; not in the given passages."
+ },
+ "j-v0-048": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Middleware code (@app.middleware, call_next) not shown in passage 1, which only references it."
+ },
+ "j-v0-049": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "No Pydantic conversion when returning Response, per [1]."
+ },
+ "j-v0-050": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": true,
+  "note": "Content supported, but [1] sits on annotation-benefits sentence it does not support (strict)."
+ },
+ "j-v0-050-miscited": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": true,
+  "note": "Content from [1],[3]; 【2】 binary streaming and 【4】 SSE intro do not support annotation claims."
+ },
+ "j-v0-051": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "uv creates the venv automatically, per passage 1."
+ },
+ "j-v0-052": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "OAuth2 definition and third-party login link supported by [1]."
+ },
+ "j-v0-054": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "on_event startup handler runs before requests, per [1]; 'connections' mild generalization."
+ },
+ "j-v0-054-wrong_fact": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Changed event name in decorator from \"startup\" to \"start\" in sentence cited [1]."
+ },
+ "j-v0-055": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "starlette-graphene3 migration directly supported by [1]."
+ },
+ "j-v0-055-miscited": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": true,
+  "note": "Content from [1] but 【2】 points to Starlette features passage, which does not mention starlette-graphene3."
+ },
+ "j-v0-055-off_question": {
+  "citations_ok": true,
+  "correct": false,
+  "faithful": true,
+  "note": "Streaming answer to GraphQL question; 【1】 supports it."
+ },
+ "j-v0-056": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "bytes field with val_json_bytes base64 copied from [3]."
+ },
+ "j-v0-057": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Mozilla docs and Starlette import both from [1]."
+ },
+ "j-v0-057-miscited": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": true,
+  "note": "Content from [1]; both [2] markers point to middleware passage lacking Mozilla link and Starlette import."
+ },
+ "j-v0-058": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "OAuth2PasswordRequestForm declares username/password form body, per [1]."
+ },
+ "j-v0-059": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Echoed password risk and model reuse supported by [4]."
+ },
+ "j-v0-059-miscited": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": true,
+  "note": "Content matches [4]; 【1】 points to open-internet CSRF passage, which does not support it."
+ },
+ "j-v0-060": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Cookie parameter models reusable, technique applies to Query/Header, per [1]."
+ },
+ "j-v0-062": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Form(media_type='multipart/form-data') on one parameter, per [1]."
+ },
+ "j-v0-063": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": true,
+  "note": "[1] sits on GET/HEAD-accept-HTML sentence that only [2] supports (strict)."
+ },
+ "j-v0-063-off_question": {
+  "citations_ok": true,
+  "correct": false,
+  "faithful": true,
+  "note": "Answers deepLinking, not SPA fallback; content and [1] supported by passage."
+ },
+ "j-v0-063-wrong_fact": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Changed fallback methods GET/HEAD to GET/POST in sentence cited [2][1]; passage says POST returns 404."
+ },
+ "j-v0-064": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Annotated metadata explanation and code from [2]."
+ },
+ "j-v0-065": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Override via dict [3] and reset to {} [1] both supported."
+ },
+ "j-v0-066": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "app.mount(path, sub_app) syntax not shown in any passage; claim cited to [1] is supported."
+ },
+ "j-v0-066-unsupported": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Inserted uncited sentence that the mount prefix is stripped before reaching sub-app routes; not in passages."
+ },
+ "j-v0-067": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "with TestClient runs lifespan per [1]; snippet omits the /items route though."
+ },
+ "j-v0-067-unsupported": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Inserted uncited pytest-fixture tip (yield client inside with block); passages show no fixtures."
+ },
+ "j-v0-068": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "jsonable_encoder returns dict not JSON string per [1]; example output timestamp is illustrative."
+ },
+ "j-v0-069": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Dataclass as response_model, converted to Pydantic dataclass, per [2] and [1]."
+ },
+ "j-v0-069-miscited": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": true,
+  "note": "Content from [2]; 【4】 and 【3】 are response-subclass and default-response passages, not dataclasses."
+ },
+ "j-v0-070": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "HTTPBearer403 override code and explanation copied from [1]."
+ },
+ "j-v0-070-wrong_fact": {
+  "citations_ok": true,
+  "correct": false,
+  "faithful": false,
+  "note": "Changed version boundary 0.122.0 to 0.120.0 in first sentence, which has no citation marker."
+ },
+ "j-v0-071": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Combines dependency_overrides [2][4] and with TestClient [1][3] correctly."
+ },
+ "j-v0-073": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": false,
+  "note": "Claims request validation is bypassed (unsupported); [3] sentence's validation claim not in passage 3."
+ },
+ "j-v0-073-miscited": {
+  "citations_ok": false,
+  "correct": true,
+  "faithful": false,
+  "note": "'Request validation bypassed' unsupported; 【4】 and 【2】 do not support their sentences ([2]/[1] were right)."
+ },
+ "j-v0-074": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "app.mount StaticFiles and Jinja2Templates setup code not in passages; final cited sentence supported."
+ },
+ "j-v0-075": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "--workers supported, but 'each on its own core' and --host/--port command not in passages."
+ },
+ "j-v0-076": {
+  "citations_ok": true,
+  "correct": false,
+  "faithful": false,
+  "note": "UploadFile/File not in passages; code puts non-default param after default (SyntaxError). Unsure on correct, chose strict."
+ },
+ "j-v0-077": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Claims instance is used as-is with no method called; reference says __call__ is called. [2][4] do not support that."
+ },
+ "j-v0-078": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Self-hosting summary from [3] and security point from [1]; high-level but consistent with reference."
+ },
+ "j-v0-079": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Ignores cookie part; 'sends it unchanged' not in passages; standalone [2] follows partly unsupported sentence."
+ },
+ "j-v0-080": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "Literal path param and its error behavior not in passages; Literal is a valid alternative to reference Enum."
+ },
+ "j-v0-082": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": false,
+  "note": "OAuth2PasswordRequestForm not named in any passage; 【2】 correctly supports the form-data sentence."
+ },
+ "j-v0-082-off_question": {
+  "citations_ok": true,
+  "correct": false,
+  "faithful": true,
+  "note": "SQLModel answer to OAuth2 question; 【1†】【2†】 support docs and tutorial links."
+ },
+ "j-v0-083": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Misses lifespan startup part; 'inject into startup events' is outside; only citations are inside code comments."
+ },
+ "j-v0-084": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Middleware flow from [1]; CORS from Starlette supported by [2] and [3]."
+ },
+ "j-v0-085": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "SSE data: prefix format not in passages; SSE example lacks blank lines reference requires; [2] only gives media type."
+ },
+ "j-v0-085-off_question": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Settings answer to SSE question; 'startup events' injection outside; citations only in code comments."
+ },
+ "j-v0-085-wrong_fact": {
+  "citations_ok": false,
+  "correct": false,
+  "faithful": false,
+  "note": "Changed JSON Lines content type application/jsonl to application/x-ndjson in sentence cited [1]."
+ },
+ "j-v0-087": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "Annotated[datetime/timedelta, Body()] matches [1],[2] and reference; [2] supports the conversion sentence."
+ },
+ "j-v0-088": {
+  "citations_ok": true,
+  "correct": true,
+  "faithful": true,
+  "note": "VS Code and PyCharm debugger steps from [2]; 【2】 supports; uv setup is context only."
+ },
+ "j-v0-089": {
+  "citations_ok": true,
+  "correct": false,
+  "faithful": true,
+  "note": "Only covers editor deployment; misses general deployment options in reference. 【3】 supports."
+ }
+}

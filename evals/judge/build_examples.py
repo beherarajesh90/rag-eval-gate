@@ -109,6 +109,30 @@ def pick_blind(ids: Iterable[str], seed: int = 0) -> set[str]:
     return set(random.Random(seed).sample(ordered, round(len(ordered) / 3)))
 
 
+def from_perturbation(base: Example, entry: dict[str, Any]) -> tuple[Example, dict[str, Any]]:
+    """An answer Claude altered by hand (wrong_fact or unsupported) and its draft labels."""
+    kind = entry["perturbation"]
+    e = replace(base, id=f"{base.id}-{kind}", kind="perturbed", perturbation=kind, answer=entry["answer"], draft=None)
+    labels = {m: entry[m] for m in ("faithful", "correct", "citations_ok")} | {"note": entry.get("note", "")}
+    return e, labels
+
+
+def merge(pending: list[Example], drafts: dict[str, dict[str, Any]], perturbations: list[dict[str, Any]]) -> tuple[list[Example], dict[str, dict[str, Any]]]:
+    """Pending examples plus hand-written negatives, with drafts applied and a seeded third made blind.
+
+    Returns the examples for the labelling file and every draft (blind ones included), because the
+    blind drafts are needed later to report how often the owner's unprompted label matched them."""
+    by_id = {e.id: e for e in pending}
+    examples = list(pending)
+    all_drafts = dict(drafts)
+    for entry in perturbations:
+        e, labels = from_perturbation(by_id[entry["base_id"]], entry)
+        examples.append(e)
+        all_drafts[e.id] = labels
+    blind = pick_blind([e.id for e in examples])
+    return apply_drafts(examples, {k: {m: v[m] for m in ("faithful", "correct", "citations_ok")} for k, v in all_drafts.items()}, blind), all_drafts
+
+
 # ---- command line -------------------------------------------------------------------------------
 
 import argparse  # noqa: E402
@@ -145,10 +169,33 @@ def build_pending(rows_path: Path, items_path: Path, retriever: Any, chunks: lis
     return out
 
 
+def _merge_command(draft_files: list[Path], perturbations_file: Path | None) -> int:
+    from evals.judge.schema import read_examples, validate, write_examples
+
+    drafts: dict[str, dict[str, Any]] = {}
+    for f in draft_files:
+        drafts.update(json.loads(f.read_text(encoding="utf-8")))
+    perturbations = json.loads(perturbations_file.read_text(encoding="utf-8")) if perturbations_file else []
+    examples, all_drafts = merge(read_examples(V0 / "pending.jsonl"), drafts, perturbations)
+    problems = validate(examples)
+    if problems:
+        print("\n".join(problems))
+        return 1
+    write_examples(examples, V0 / "examples.jsonl")
+    (V0 / "drafts.json").write_text(json.dumps(all_drafts, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    print(f"{len(examples)} examples ({sum(e.blind for e in examples)} blind) -> {V0 / 'examples.jsonl'}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Write the judge examples that still need Claude's draft labels.")
+    parser = argparse.ArgumentParser(description="Build judge examples: `build` writes pending.jsonl, `merge` applies Claude's drafts.")
+    parser.add_argument("command", choices=("build", "merge"))
     parser.add_argument("--env-file", type=Path)
+    parser.add_argument("--drafts", type=Path, nargs="*", default=[], help="JSON files of draft labels (merge)")
+    parser.add_argument("--perturbations", type=Path, help="JSON list of hand-written negatives (merge)")
     args = parser.parse_args(argv)
+    if args.command == "merge":
+        return _merge_command(args.drafts, args.perturbations)
 
     from evals.run_retrieval import served_systems
     from rag.build_chunks import read_chunks

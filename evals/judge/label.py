@@ -1,0 +1,99 @@
+"""Label judge examples: one line per answer, for example `yyn`.
+
+Usage: python -m evals.judge.label evals/judge/v0/examples.jsonl
+
+The three letters answer, in order: faithful? correct? citations_ok? (y or n each). Blind examples
+come first and show no draft: label them from the text alone. For the rest, Enter accepts
+Claude's draft (shown with its note); type your own letters to correct it. `p` shows the full
+passages, `s` skips, `x` rejects an example that is broken, `q` quits. Every decision is
+written at once, so quitting loses nothing and a rerun resumes where you stopped.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections.abc import Callable
+from dataclasses import replace
+from pathlib import Path
+
+from evals.judge.schema import METRICS, Example, Labels, read_examples, write_examples
+
+PREVIEW = 500
+HELP = "faithful? correct? citations_ok?  e.g. yyn | Enter accepts draft | p full text | s skip | x reject | q quit: "
+HELP_BLIND = "faithful? correct? citations_ok?  e.g. yyn | p full text | s skip | x reject | q quit: "
+
+
+def _flags(labels: Labels) -> str:
+    return "".join("y" if getattr(labels, m) else "n" for m in METRICS)
+
+
+def _describe(e: Example, note: str, full: bool = False) -> str:
+    cut = (lambda t: t) if full else (lambda t: t[:PREVIEW] + ("..." if len(t) > PREVIEW else ""))
+    lines = [f"--- {e.id} [{e.split}, {e.kind}{' blind' if e.blind else ''}]", e.question, "", "Answer:", e.answer, "", "Passages given:"]
+    lines += [f"[{p.n}] ({p.source}#{p.anchor}) {cut(p.text)}" for p in e.passages]
+    lines += ["", "Reference sections:"] + [f"({p.source}#{p.anchor}) {cut(p.text)}" for p in e.reference]
+    if e.draft is not None:
+        lines += ["", f"Claude's draft: {_flags(e.draft)}" + (f"  ({note})" if note else "")]
+    return "\n".join(lines)
+
+
+def _parse(text: str) -> Labels | None:
+    text = text.strip().lower()
+    if len(text) != 3 or any(c not in "yn" for c in text):
+        return None
+    return Labels(**{m: c == "y" for m, c in zip(METRICS, text, strict=True)})
+
+
+def label(path: Path, *, ask: Callable[[str], str], show: Callable[[str], None], notes: dict[str, str]) -> int:
+    examples = read_examples(path)
+    order = sorted(range(len(examples)), key=lambda i: (not examples[i].blind, i))
+    left = lambda: sum(e.status == "draft" for e in examples)  # noqa: E731
+    show(f"{left()} to label ({sum(e.status == 'draft' and e.blind for e in examples)} blind, shown first)")
+    for idx in order:
+        e = examples[idx]
+        if e.status != "draft":
+            continue
+        show(_describe(e, notes.get(e.id, "")))
+        while True:
+            reply = ask(HELP_BLIND if e.blind else HELP).strip()
+            low = reply.lower()
+            if low == "q":
+                return left()
+            if low == "s":
+                break
+            if low == "p":
+                show(_describe(e, notes.get(e.id, ""), full=True))
+                continue
+            if low == "x":
+                examples[idx] = replace(e, status="rejected", reviewed_by="owner")
+            elif low == "" and e.draft is not None:
+                examples[idx] = replace(e, human=e.draft, status="accepted", label_origin="human_reviewed", reviewed_by="owner")
+            else:
+                labels = _parse(low)
+                if labels is None:
+                    show("needs y or n three times, for example yyn")
+                    continue
+                origin = "human_written" if e.blind else ("human_reviewed" if labels == e.draft else "human_corrected")
+                examples[idx] = replace(e, human=labels, status="accepted", label_origin=origin, reviewed_by="owner")
+            write_examples(examples, path)
+            break
+    return left()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m evals.judge.label", description="Label judge examples.")
+    parser.add_argument("examples", type=Path)
+    parser.add_argument("--drafts", type=Path, default=Path("evals/judge/v0/drafts.json"), help="Claude's draft notes")
+    args = parser.parse_args(argv)
+    notes = {}
+    if args.drafts.exists():
+        notes = {k: v.get("note", "") for k, v in json.loads(args.drafts.read_text(encoding="utf-8")).items()}
+    left = label(args.examples, ask=input, show=print, notes=notes)
+    print(f"{left} left to label")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
