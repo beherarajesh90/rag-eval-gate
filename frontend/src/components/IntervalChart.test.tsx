@@ -22,12 +22,13 @@ describe("IntervalChart", () => {
     expect(out).toContain('aria-label="bm25: 0.730, 95% interval 0.595 to 0.865"');
   });
 
-  it("prints a value only on the emphasised row and keeps the title as the caption", () => {
+  it("renders every row's value, hidden by CSS on gray rows until hover or focus, and keeps the caption", () => {
     const out = html();
     expect(out).toContain("<figcaption");
     expect(out).toContain("recall@4");
-    expect(out.match(/>0\.865</g)).toHaveLength(1);
-    expect(out).not.toContain(">0.730<");
+    expect(out).toContain(">0.865<");
+    expect(out).toContain(">0.730<");
+    expect(out.match(/<li[^>]*emphasis/g)).toHaveLength(1);
   });
 
   it("labels the axis ends", () => {

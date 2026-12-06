@@ -1,7 +1,7 @@
 /**
  * Dot-and-interval chart: one row per system, a dot at the mean and a line across its 95% interval,
  * on a shared 0 to 1 axis. One row can be emphasised (accent colour, bold, value printed); the others
- * stay gray and read from the tooltip or the table below. Plain HTML and CSS, so it scales with the
+ * stay gray and show their value on hover or focus (tap on a phone); the table below has every number. Plain HTML and CSS, so it scales with the
  * page and needs no script.
  */
 import { axisPercent } from "../lib/evals";
@@ -42,7 +42,7 @@ export function IntervalChart({ title, rows }: { title: string; rows: IntervalRo
                 />
                 <span className={styles.dot} style={{ left: `${pct(mean)}%` }} />
               </span>
-              <span className={styles.value}>{r.emphasis ? mean.toFixed(3) : ""}</span>
+              <span className={styles.value}>{mean.toFixed(3)}</span>
             </li>
           );
         })}
