@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deltaVerdict, fmtDelta, fmtInterval, retrievalRows } from "./evals";
+import { axisPercent, deltaVerdict, fmtDelta, fmtInterval, retrievalRows } from "./evals";
 
 describe("fmtInterval", () => {
   it("shows the mean then the 95% interval, three decimals", () => {
@@ -39,5 +39,13 @@ describe("retrievalRows", () => {
   it("keeps both rows when served differs from dense", () => {
     const rows = retrievalRows({ dense: m(0.86), served: m(0.8) }, "served");
     expect(rows.map((r) => r.label)).toEqual(["served", "dense"]);
+  });
+});
+
+describe("axisPercent", () => {
+  it("maps 0..1 to 0..100 and clamps outside values", () => {
+    expect(axisPercent(0.865)).toBeCloseTo(86.5);
+    expect(axisPercent(-0.2)).toBe(0);
+    expect(axisPercent(1.3)).toBe(100);
   });
 });

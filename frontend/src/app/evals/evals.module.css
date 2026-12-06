@@ -99,3 +99,9 @@
   color: var(--muted);
   line-height: 1.6;
 }
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  column-gap: 28px;
+}

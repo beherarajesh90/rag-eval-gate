@@ -53,3 +53,8 @@ function rank(name: string): number {
   const i = ORDER.indexOf(name);
   return i < 0 ? ORDER.length : i;
 }
+
+/** Position on a 0..1 axis as a percentage, kept inside the plot. */
+export function axisPercent(x: number): number {
+  return Math.min(100, Math.max(0, x * 100));
+}

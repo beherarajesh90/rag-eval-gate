@@ -1,0 +1,117 @@
+.figure {
+  --chart-accent: #0b7a5f;
+  --chart-muted: #8a8a8a;
+  margin: 12px 0 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .figure {
+    --chart-accent: #36b48d;
+    --chart-muted: #6b6b6b;
+  }
+}
+
+.title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.rows {
+  list-style: none;
+}
+
+.row,
+.axis {
+  display: grid;
+  grid-template-columns: minmax(112px, 34%) 1fr 3.2em;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.row {
+  min-height: 28px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.row:hover {
+  background: var(--surface);
+}
+
+.emphasis {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.name {
+  overflow-wrap: break-word;
+}
+
+.plot {
+  position: relative;
+  height: 28px;
+  border-right: 1px solid var(--border);
+  background-image: linear-gradient(to right, var(--border) 1px, transparent 1px);
+  background-size: 25% 100%;
+}
+
+.whisker {
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--chart-muted);
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--chart-muted);
+  box-shadow: 0 0 0 2px var(--background);
+}
+
+.emphasis .whisker,
+.emphasis .dot {
+  background: var(--chart-accent);
+}
+
+.emphasis .whisker {
+  height: 3px;
+  margin-top: -1.5px;
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.axis {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ticks {
+  position: relative;
+  height: 1.1em;
+}
+
+.ticks > span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.ticks > span:first-child {
+  transform: none;
+}
+
+.ticks > span:last-child {
+  transform: translateX(-100%);
+}

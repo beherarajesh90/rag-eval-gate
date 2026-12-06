@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import summary from "@/data/evals-summary.json";
 import { deltaVerdict, fmtDelta, fmtInterval, retrievalRows, type Interval, type Metrics } from "@/lib/evals";
+import { IntervalChart } from "@/components/IntervalChart";
 import styles from "./evals.module.css";
 
 export const metadata: Metadata = {
@@ -69,6 +70,15 @@ export default function EvalsPage() {
           {test.n} test questions, never used to pick a system. recall@4: share of questions with a correct section in
           the top 4 results (the answer model sees 4).
         </p>
+        <div className={styles.charts}>
+          {(["recall@4", "mrr@10"] as const).map((metric) => (
+            <IntervalChart
+              key={metric}
+              title={`${metric}, mean with 95% interval`}
+              rows={rows.map((r) => ({ label: r.label, value: r.metrics[metric], emphasis: r.served }))}
+            />
+          ))}
+        </div>
         <div className={styles.scroll}>
           <table className={styles.table}>
             <thead>
@@ -137,6 +147,14 @@ export default function EvalsPage() {
             <h3>
               {STAGE_TITLE[st.stage] ?? st.stage}: <span className={styles.winner}>{st.winner}</span>
             </h3>
+            <IntervalChart
+              title="recall@4 on dev questions, mean with 95% interval (winner in green)"
+              rows={(st.rows as BakeoffRow[]).flatMap((r) =>
+                r.status === "ok" && r["recall@4"]
+                  ? [{ label: r.name, value: r["recall@4"], emphasis: r.name === st.winner }]
+                  : [],
+              )}
+            />
             <div className={styles.scroll}>
               <table className={styles.table}>
                 <thead>
