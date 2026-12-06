@@ -113,6 +113,11 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             ctx = [r for r in answerable if r["scores"]["gold_in_context"] and r["scores"]["answered"]]
             block["answerable"]["cites_gold_given_context"] = _rate([r["scores"]["cites_gold"] for r in ctx]) if ctx else None
             block["answerable"]["n_gold_in_context"] = len(ctx)
+            block["answerable"]["by_phrasing"] = {
+                ph: {"n": len(rs), "answered": _rate([r["scores"]["answered"] for r in rs]),
+                     "cites_gold": _rate([r["scores"]["cites_gold"] for r in rs])}
+                for ph in ("doc", "paraphrase") if (rs := [r for r in answerable if r.get("phrasing") == ph])
+            }
         if unanswerable:
             block["unanswerable"]["abstained"] = _rate([r["scores"]["abstained"] for r in unanswerable])
         out[split] = block

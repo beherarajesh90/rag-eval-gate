@@ -124,3 +124,15 @@ def test_rescore_recomputes_scores_and_citations_from_the_saved_answer():
              "cited": [1, 2], "scores": {"cites_gold": False}}
     r = gen.rescore(_item(), saved)
     assert r["cited"] == [2] and r["scores"]["cites_gold"] and r["id"] == "q1"
+
+
+def test_summary_splits_answerable_results_by_phrasing():
+    def row(phrasing, answered, cites):
+        return {"split": "test", "category": "single-hop", "phrasing": phrasing,
+                "scores": {"answered": answered, "gold_in_context": answered, "cites_gold": cites, "valid_citations": True,
+                           "cited_any": answered, "abstained": not answered}}
+    s = gen.summarize([row("doc", True, True), row("doc", True, True), row("paraphrase", False, False),
+                       row("paraphrase", True, False)])
+    by = s["all"]["answerable"]["by_phrasing"]
+    assert by["doc"]["n"] == 2 and by["doc"]["cites_gold"][0] == 1.0
+    assert by["paraphrase"]["n"] == 2 and by["paraphrase"]["answered"][0] == 0.5 and by["paraphrase"]["cites_gold"][0] == 0.0
