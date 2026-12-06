@@ -95,6 +95,18 @@ Free-tier arithmetic (done 2026-12-06 from the real set size; limits looked up t
 - OpenRouter's free (`:free`) models allow 20 requests a minute, and 50 a day for an account that has bought fewer than 10 credits, or 1,000 a day once it has bought at least 10 ([OpenRouter limits](https://openrouter.ai/docs/api-reference/limits), [OpenRouter FAQ](https://openrouter.ai/docs/faq.md)). A third-party write-up says the threshold counts lifetime purchases, not the current balance ([TrueFoundry](https://www.truefoundry.com/blog/openrouter-rate-limits-your-free-tier-depends-on-what-youve-already-paid)); that claim is not in the official page I read. At 50 a day a judge pass cannot run. At 1,000 a day it fits (100 to 400 calls), but the model quality is unknown and upstream providers can still return 429. The free endpoint also refused an ordinary docs chunk during the embedding bake-off (D17).
 - Gemini's free limits are per model and per project, have been cut before, and Google's public page does not print them: it says to read them in AI Studio ([Gemini rate limits](https://ai.google.dev/gemini-api/docs/rate-limits)). Community figures conflict: a forum reply gives 1,500 requests a day for Gemini 2.5 Flash ([Google AI forum](https://discuss.ai.google.dev/t/gemini-api-rate-limits-free-tier/125968), not official), and other tables list older models. The owner must read the limits for their own project in AI Studio before the judge is chosen.
 
+Measured 2026-12-06 from the owner's AI Studio rate-limit page (project `rag-eval-gate`, free tier, read in Chrome):
+
+| model | requests/min | input tokens/min | requests/day |
+|---|---|---|---|
+| Gemini 3.5 Flash Lite, Gemini 3.1 Flash Lite | 15 | 250,000 | 500 |
+| Gemini 2.5 Flash Lite | 10 | 250,000 | 20 |
+| Gemini 3.8 Flash, 3.6 Flash, 3 Flash | 5 | 250,000 | 20 |
+| Gemma 4 26B, Gemma 4 31B | 30 | 16,000 | 14,400 |
+| Gemini 3.1 Pro | 0 | 0 | 0 |
+
+So the Flash-Lite models are the workable judge: 500 requests a day covers a whole judged pass of golden v0 (100 combined calls, or 400 one-task calls) with room for a retry, and 15 a minute at about 3,000 tokens a call is far under the token limit. The full Flash models allow 20 requests a day, which is enough only for a small reference comparison (the 20-item blind subset), never for a gate. Gemma has room in requests per day but only 16,000 input tokens a minute, about five judge calls a minute. The Pro model has no free quota. These figures can change; the page is the source, and each report records the model name and date.
+
 Consequences: the judge runs on Gemini (a different provider and model family from the Groq generator, D6), on OpenRouter free models after a one-time purchase of 10 credits, or on the small paid key. Which one is the owner's decision, because two of them need the owner's money or key. Iterating on the judge prompt (about 10 variants over 54 dev examples is about 550 calls) is a multi-day job on a free key. The nightly run cannot judge the whole set every night for free, so it judges a rotating quarter of the set (about 25 questions) plus any item whose prompt, passages or answer changed, with every judge call cached by hash; the pull-request smoke run judges about 30 items from the committed cache. The full set is judged on demand and before a release.
 
 Flake check before declaring P3 done: rerun the gate 10 times on a neutral change; require zero false failures.
