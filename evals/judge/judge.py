@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from evals.judge.gemini import JudgeClient, JudgeError
+from evals.judge.rubric import RUBRIC
 from evals.judge.schema import METRICS, Example, Labels
 
 PROMPT_TEMPLATE = """You are grading one answer from a documentation question-answering system. The system was given numbered passages and told to answer only from them and to cite them like [1].
@@ -29,11 +30,14 @@ Reference sections (the documentation that really answers the question):
 Answer to grade:
 {answer}
 
-Grade three things. Quote or name specific evidence in each list before you decide.
+Grade three things by these rules:
 
-1. unsupported_claims: list every factual claim in the answer, including statements made in code examples, that the given passages do not support. A claim is supported only if a passage says it or it follows directly from what a passage says. Set faithful to true only if the list is empty.
-2. correctness_problems: list every statement that contradicts the reference sections, and say if the answer does not address what the question asks or answers a different question. Leaving out detail is not a problem. Set correct to true only if the list is empty.
-3. citation_problems: for every [n] marker in the answer's prose (ignore brackets inside code, like items[0]), say whether passage n supports the sentence it is attached to, and list each marker that does not. If the prose has no [n] marker at all, list that as a problem. Set citations_ok to true only if the list is empty."""
+""" + RUBRIC + """
+
+Before each verdict, write the evidence in its list, then decide:
+1. unsupported_claims: every claim in the answer, code included, that the given passages do not support. Set faithful to true only if the list is empty.
+2. correctness_problems: every statement that contradicts the reference sections, and whether the answer fails to address the question or answers a different one. Set correct to true only if the list is empty.
+3. citation_problems: every [n] marker in the prose whose passage does not support its sentence, and a note if the prose has no [n] marker at all. Set citations_ok to true only if the list is empty."""
 
 PROMPT_DIGEST = hashlib.sha256(PROMPT_TEMPLATE.encode("utf-8")).hexdigest()
 

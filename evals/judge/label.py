@@ -13,25 +13,28 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import sys
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
+from evals.judge.rubric import RUBRIC
 from evals.judge.schema import METRICS, Example, Labels, read_examples, write_examples
 
 PREVIEW = 500
-HELP = "faithful? correct? citations_ok?  e.g. yyn | Enter accepts draft | p full text | s skip | x reject | q quit: "
-HELP_BLIND = "faithful? correct? citations_ok?  e.g. yyn | p full text | s skip | x reject | q quit: "
+HELP = "faithful? correct? citations_ok?  e.g. yyn | Enter accepts draft | p full text | h rules | s skip | x reject | q quit: "
+HELP_BLIND = "faithful? correct? citations_ok?  e.g. yyn | p full text | h rules | s skip | x reject | q quit: "
 
 
 def _flags(labels: Labels) -> str:
     return "".join("y" if getattr(labels, m) else "n" for m in METRICS)
 
 
-def _describe(e: Example, note: str, full: bool = False) -> str:
+def _describe(e: Example, note: str, position: str, full: bool = False) -> str:
     cut = (lambda t: t) if full else (lambda t: t[:PREVIEW] + ("..." if len(t) > PREVIEW else ""))
-    lines = [f"--- {e.id} [{e.split}, {e.kind}{' blind' if e.blind else ''}]", e.question, "", "Answer:", e.answer, "", "Passages given:"]
+    # Neutral header on purpose: no id and no kind, so nothing hints that an answer was altered.
+    lines = [f"--- {position}", e.question, "", "Answer:", e.answer, "", "Passages given:"]
     lines += [f"[{p.n}] ({p.source}#{p.anchor}) {cut(p.text)}" for p in e.passages]
     lines += ["", "Reference sections:"] + [f"({p.source}#{p.anchor}) {cut(p.text)}" for p in e.reference]
     if e.draft is not None:
@@ -48,14 +51,19 @@ def _parse(text: str) -> Labels | None:
 
 def label(path: Path, *, ask: Callable[[str], str], show: Callable[[str], None], notes: dict[str, str]) -> int:
     examples = read_examples(path)
-    order = sorted(range(len(examples)), key=lambda i: (not examples[i].blind, i))
+    # A seeded shuffle hides how the file was built; blind examples still come first.
+    shuffled = list(range(len(examples)))
+    random.Random(0).shuffle(shuffled)
+    order = sorted(shuffled, key=lambda i: not examples[i].blind)
     left = lambda: sum(e.status == "draft" for e in examples)  # noqa: E731
     show(f"{left()} to label ({sum(e.status == 'draft' and e.blind for e in examples)} blind, shown first)")
-    for idx in order:
+    show("The rules, as the judge gets them:\n" + RUBRIC)
+    for rank, idx in enumerate(order, start=1):
         e = examples[idx]
         if e.status != "draft":
             continue
-        show(_describe(e, notes.get(e.id, "")))
+        position = f"{rank} of {len(examples)}"
+        show(_describe(e, notes.get(e.id, ""), position))
         while True:
             reply = ask(HELP_BLIND if e.blind else HELP).strip()
             low = reply.lower()
@@ -64,7 +72,10 @@ def label(path: Path, *, ask: Callable[[str], str], show: Callable[[str], None],
             if low == "s":
                 break
             if low == "p":
-                show(_describe(e, notes.get(e.id, ""), full=True))
+                show(_describe(e, notes.get(e.id, ""), position, full=True))
+                continue
+            if low == "h":
+                show("The rules, as the judge gets them:\n" + RUBRIC)
                 continue
             if low == "x":
                 examples[idx] = replace(e, status="rejected", reviewed_by="owner")

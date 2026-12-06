@@ -64,3 +64,39 @@ def test_skip_leaves_the_example_for_later_and_x_rejects_it(tmp_path):
 def test_bad_input_asks_again_and_p_shows_the_full_passage(tmp_path):
     left, out, shown = _run(tmp_path, [_ex("a")], ["yy", "yyq", "p", "yyy"])
     assert left == 0 and "P" * 800 in shown and "R" * 800 in shown
+
+
+def _leaky(id, kind, perturbation):
+    return _ex(id, kind=kind, perturbation=perturbation, question="How do I do it?", answer="Do it like this [1].")
+
+
+def test_nothing_shown_reveals_the_kind_of_example_or_its_id(tmp_path):
+    examples = [_leaky("j-v0-001", "real", ""), _leaky("j-v0-001-wrong_fact", "perturbed", "wrong_fact"),
+                _leaky("j-v0-002-miscited", "perturbed", "miscited"), _leaky("j-v0-003-off_question", "perturbed", "off_question"),
+                _leaky("j-v0-004-unsupported", "perturbed", "unsupported")]
+    _, _, shown = _run(tmp_path, examples, ["yyy"] * 5)
+    low = shown.lower()
+    for word in ("perturbed", "wrong_fact", "unsupported", "miscited", "off_question", "j-v0-"):
+        assert word not in low, word
+
+
+def test_order_is_shuffled_but_stable_and_blind_ones_still_come_first(tmp_path):
+    examples = [_ex(f"j{i}", blind=i % 3 == 0, draft=Labels(True, True, True)) for i in range(12)]
+    _, _, shown1 = _run(tmp_path, examples, ["yyy"] * 12)
+    order1 = [line for line in shown1.splitlines() if line.startswith("Q ")]
+    blind_ids = [f"Q j{i}?" for i in range(12) if i % 3 == 0]
+    file_order = blind_ids + [f"Q j{i}?" for i in range(12) if i % 3 != 0]
+    assert order1 != file_order  # shuffled, not file order
+    assert set(order1[: len(blind_ids)]) == set(blind_ids)
+    (tmp_path / "again").mkdir()
+    _, _, shown2 = _run(tmp_path / "again", examples, ["yyy"] * 12)
+    assert [line for line in shown2.splitlines() if line.startswith("Q ")] == order1
+
+
+def test_the_label_rules_are_shown_at_the_start_and_on_request_and_match_the_judge_prompt(tmp_path):
+    from evals.judge.judge import PROMPT_TEMPLATE
+    from evals.judge.rubric import RUBRIC
+
+    _, _, shown = _run(tmp_path, [_ex("a")], ["h", "yyy"])
+    assert shown.count(RUBRIC) == 2  # once at the start, once for h
+    assert RUBRIC in PROMPT_TEMPLATE
