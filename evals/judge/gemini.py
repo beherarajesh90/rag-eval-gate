@@ -1,0 +1,140 @@
+"""Gemini over REST for the judge (P2b).
+
+The key goes in the `x-goog-api-key` header, never the URL, and never into an error message.
+Calls are paced (the Flash-Lite free tier allows 15 a minute and 500 a day, D20), capped per
+run, and cached by a hash of everything that shapes the reply, so a rerun costs nothing and a
+failed call is never remembered. Reasoning is not requested; the schema puts the evidence
+fields before each verdict so the model writes its working first.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any, Protocol
+
+import httpx
+
+API = "https://generativelanguage.googleapis.com/v1beta/models"
+
+
+class JudgeError(Exception):
+    """A failed judge call, with a message that is safe to print (no key, no document text)."""
+
+    def __init__(self, message: str, rate_limited: bool = False) -> None:
+        super().__init__(message)
+        self.rate_limited = rate_limited
+
+
+class BudgetExceeded(Exception):
+    """The run's cap on live calls was reached; stop cleanly and resume later."""
+
+
+class JudgeClient(Protocol):
+    def generate_json(self, prompt: str, schema: dict[str, Any]) -> dict[str, Any]: ...
+
+
+class JudgeCache:
+    """Append-only JSON lines keyed by request hash. Only successful replies are stored."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self._data: dict[str, dict[str, Any]] = {}
+        if path.exists():
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    row = json.loads(line)
+                    self._data[row["key"]] = row["value"]
+
+    def get(self, key: str) -> dict[str, Any] | None:
+        return self._data.get(key)
+
+    def put(self, key: str, value: dict[str, Any]) -> None:
+        self._data[key] = value
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps({"key": key, "value": value}, ensure_ascii=False) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+
+
+class GeminiClient:
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        http: httpx.Client | None = None,
+        cache: JudgeCache | None = None,
+        min_interval: float = 4.5,
+        max_calls: int | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self._key = api_key
+        self.model = model
+        self._http = http or httpx.Client(timeout=60.0)
+        self._cache = cache
+        self._min_interval = min_interval
+        self._max_calls = max_calls
+        self._sleep = sleep
+        self._clock = clock
+        self._last_call: float | None = None
+        self.live_calls = 0
+        self.cache_hits = 0
+        self.tokens_in = 0
+        self.tokens_out = 0
+
+    def _cache_key(self, prompt: str, schema: dict[str, Any]) -> str:
+        blob = json.dumps({"model": self.model, "prompt": prompt, "schema": schema, "temperature": 0}, sort_keys=True)
+        return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+    def generate_json(self, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        key = self._cache_key(prompt, schema)
+        if self._cache and (hit := self._cache.get(key)) is not None:
+            self.cache_hits += 1
+            return hit
+        if self._max_calls is not None and self.live_calls >= self._max_calls:
+            raise BudgetExceeded(f"call cap of {self._max_calls} reached")
+        if self._last_call is not None:
+            wait = self._min_interval - (self._clock() - self._last_call)
+            if wait > 0:
+                self._sleep(wait)
+        self._last_call = self._clock()
+        self.live_calls += 1
+        value = self._call(prompt, schema)
+        if self._cache:
+            self._cache.put(key, value)
+        return value
+
+    def _call(self, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        body = {
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0, "responseMimeType": "application/json", "responseSchema": schema},
+        }
+        try:
+            r = self._http.post(f"{API}/{self.model}:generateContent", headers={"x-goog-api-key": self._key}, json=body)
+        except httpx.HTTPError as exc:
+            raise JudgeError(f"Gemini request failed: {type(exc).__name__}") from None
+        if r.status_code != 200:
+            raise JudgeError(f"Gemini returned HTTP {r.status_code}", rate_limited=r.status_code == 429)
+        data = r.json()
+        usage = data.get("usageMetadata", {})
+        self.tokens_in += usage.get("promptTokenCount", 0)
+        self.tokens_out += usage.get("candidatesTokenCount", 0)
+        candidates = data.get("candidates") or []
+        if not candidates:
+            reason = data.get("promptFeedback", {}).get("blockReason", "unknown")
+            raise JudgeError(f"Gemini returned no candidates (blocked: {reason})")
+        parts = candidates[0].get("content", {}).get("parts") or []
+        text = "".join(p.get("text", "") for p in parts)
+        try:
+            value = json.loads(text)
+        except json.JSONDecodeError:
+            raise JudgeError("Gemini reply was not valid JSON") from None
+        if not isinstance(value, dict):
+            raise JudgeError("Gemini reply was not a JSON object")
+        return value
