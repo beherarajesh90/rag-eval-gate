@@ -13,7 +13,7 @@ Question answering over the FastAPI documentation with numbered citations, and a
 |---|---|
 | Retrieval quality (recall, MRR, nDCG, with intervals) | measured on 94 golden questions, gated in CI |
 | Model and chunking choices | chosen by a staged bake-off and an ablation on dev, confirmed once on test |
-| Answer quality (faithfulness, correctness, citations, abstention) | **not yet**: needs the LLM judge (P2) |
+| Answer quality (faithfulness, correctness, citations, abstention) | partly: abstention and whether answers cite the right page are measured without a judge (see below); faithfulness and correctness are **not yet**, they need the LLM judge (P2) |
 | Judge calibration against human labels (Cohen's kappa) | **not yet** (P2) |
 | CI gate on answers, not only retrieval | **not yet** (P3) |
 | Prompt injection | 9 deterministic cases, one run: 6 passed; hardening the prompt is P2 (see below) |
@@ -63,6 +63,24 @@ Chunking was held fixed in the bake-off. A separate ablation on dev rebuilt the 
 - With hybrid, recursive 256 is measurably worse: −0.106 [−0.191, −0.021].
 
 Reproduce: `python -m rag.fetch_docs`, then `python -m evals.ablate --split dev`, which writes `evals/results/ablation-dev.json`. The full table is on [`/evals`](https://rag-eval-gate-ivory.vercel.app/evals).
+
+### Does the answer use the right page?
+
+Without a judge model, the served pipeline's answers to all 100 golden v0 questions (2026-12-06, `evals/results/generation.json`) can still be checked by rule: did it abstain, were the gold sections among the four passages the model was given, and did the answer cite them. Intervals are 95% bootstrap intervals over questions. **No human has reviewed golden v0** (it is LLM-drafted and LLM-reviewed, D18), so read these as engineering measurements, not validated quality.
+
+| 90 answerable questions | answered | gold page in the 4 passages | answer cites a gold page |
+|---|---|---|---|
+| doc-style phrasing (45) | 1.00 [1.00, 1.00] | n/a | 0.91 [0.82, 0.98] |
+| paraphrased (45) | 0.78 [0.64, 0.89] | n/a | 0.44 [0.31, 0.60] |
+| all (90) | 0.89 [0.82, 0.94] | 0.69 [0.60, 0.78] | 0.68 [0.58, 0.77] |
+
+- **Abstention works.** All 10 unanswerable questions got the exact "I can't answer that" sentence (10 of 10; too few to put an interval on).
+- **Every refusal of an answerable question was a retrieval miss.** The model declined 10 answerable questions, all paraphrased, and in every one the gold page was not among its four passages. It never refused with the right page in front of it.
+- **When the right page is in front of it, the answer cites it:** 0.98 [0.95, 1.00] across the 62 questions where it was (the interval is narrow because nearly every case succeeds, which is not the same as a large sample).
+- **Citations are well formed.** Every `[n]` in every answer named a passage that was given.
+- **So answer quality here is limited by retrieval,** and mostly on paraphrased questions, the same split seen in the retrieval table above. What this does not show is whether the answers are *correct* or *faithful*: a cited page can still be misread, which is what the judge in P2 is for.
+
+Reproduce: `python -m evals.generation --env-file .env` (about 100 Groq calls, 30 to 40 minutes at the free-tier pace; it resumes after a rate limit).
 
 ### Prompt injection
 

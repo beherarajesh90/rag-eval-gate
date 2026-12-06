@@ -1,0 +1,4428 @@
+{
+ "meta": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "retrieval": "served (dense alone, committed vectors)",
+  "top_k": 4,
+  "prompt_digest": "2aacac260cab0557bb24225dd6be5be4d5205c7ffda0ada20d66187a3dd60bf3",
+  "chunks_digest": "837d7f3ac48f95e356805b89a161492c0c0f8261056eb600c4ee87c7f6f316ad",
+  "golden": "v0",
+  "label_review": "none by a human: golden v0 is LLM-drafted and LLM-reviewed (D18)",
+  "run_at": "2026-12-06",
+  "commit": "e444122aeff65a9ec63013867a1f02fbc901feb4"
+ },
+ "summary": {
+  "dev": {
+   "answerable": {
+    "n": 49,
+    "answered": [
+     0.898,
+     0.7959,
+     0.9796
+    ],
+    "gold_in_context": [
+     0.6939,
+     0.551,
+     0.8163
+    ],
+    "cites_gold": [
+     0.6939,
+     0.551,
+     0.8163
+    ],
+    "valid_citations": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cited_any": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cites_gold_given_context": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "n_gold_in_context": 34,
+    "by_phrasing": {
+     "doc": {
+      "n": 26,
+      "answered": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "cites_gold": [
+       0.9231,
+       0.8077,
+       1.0
+      ]
+     },
+     "paraphrase": {
+      "n": 23,
+      "answered": [
+       0.7826,
+       0.6087,
+       0.9565
+      ],
+      "cites_gold": [
+       0.4348,
+       0.2609,
+       0.6522
+      ]
+     }
+    }
+   },
+   "unanswerable": {
+    "n": 5,
+    "abstained": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "test": {
+   "answerable": {
+    "n": 41,
+    "answered": [
+     0.878,
+     0.7805,
+     0.9756
+    ],
+    "gold_in_context": [
+     0.6829,
+     0.5366,
+     0.8293
+    ],
+    "cites_gold": [
+     0.6585,
+     0.5122,
+     0.8049
+    ],
+    "valid_citations": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cited_any": [
+     0.9722,
+     0.9167,
+     1.0
+    ],
+    "cites_gold_given_context": [
+     0.9643,
+     0.8929,
+     1.0
+    ],
+    "n_gold_in_context": 28,
+    "by_phrasing": {
+     "doc": {
+      "n": 19,
+      "answered": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "cites_gold": [
+       0.8947,
+       0.7368,
+       1.0
+      ]
+     },
+     "paraphrase": {
+      "n": 22,
+      "answered": [
+       0.7727,
+       0.5909,
+       0.9091
+      ],
+      "cites_gold": [
+       0.4545,
+       0.2273,
+       0.6364
+      ]
+     }
+    }
+   },
+   "unanswerable": {
+    "n": 5,
+    "abstained": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "all": {
+   "answerable": {
+    "n": 90,
+    "answered": [
+     0.8889,
+     0.8222,
+     0.9444
+    ],
+    "gold_in_context": [
+     0.6889,
+     0.5997,
+     0.7778
+    ],
+    "cites_gold": [
+     0.6778,
+     0.5778,
+     0.7667
+    ],
+    "valid_citations": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cited_any": [
+     0.9875,
+     0.9625,
+     1.0
+    ],
+    "cites_gold_given_context": [
+     0.9839,
+     0.9516,
+     1.0
+    ],
+    "n_gold_in_context": 62,
+    "by_phrasing": {
+     "doc": {
+      "n": 45,
+      "answered": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "cites_gold": [
+       0.9111,
+       0.8222,
+       0.9778
+      ]
+     },
+     "paraphrase": {
+      "n": 45,
+      "answered": [
+       0.7778,
+       0.6444,
+       0.8889
+      ],
+      "cites_gold": [
+       0.4444,
+       0.3111,
+       0.6
+      ]
+     }
+    }
+   },
+   "unanswerable": {
+    "n": 10,
+    "abstained": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "items": [
+  {
+   "id": "v0-001",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "What are the main ways to deploy a FastAPI application?",
+   "status": "ok",
+   "answer": "The main ways to deploy a FastAPI application are:\n\n* Deploy a server yourself using your own tools.  \n* Use a cloud service that handles part of the deployment for you.  \n* Deploy to FastAPI Cloud, the service built by the FastAPI team.  \n\nThese options are described in the deployment strategies passage【2】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/deployment/index.md",
+     "anchor": "deployment"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/deployment/index.md",
+     "anchor": "deployment-strategies"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/deployment/concepts.md",
+     "anchor": "deployments-concepts"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/index.md",
+     "anchor": "deploy-your-app-optional"
+    }
+   ],
+   "cited": [
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-002",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How can I restrict a path parameter to a fixed set of allowed values?",
+   "status": "ok",
+   "answer": "You can limit a path parameter to a specific set of values by defining a standard Python `Enum` and using it as the type of the parameter. FastAPI will then accept only the enum members as valid values for that path parameter【1】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/path-params.md",
+     "anchor": "predefined-values"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/path-params-numeric-validations.md",
+     "anchor": "declare-metadata"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/path-params-numeric-validations.md",
+     "anchor": "order-the-parameters-as-you-need-tricks"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/path-params.md",
+     "anchor": "check-the-docs"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-003",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "Which library do the docs recommend for talking to a SQL database, and where can I learn more about it?",
+   "status": "ok",
+   "answer": "The docs recommend using **SQLModel** to talk to a SQL database. You can learn more about it in the SQLModel documentation (e.g., https://sqlmodel.tiangolo.com/) and the FastAPI‑SQLModel tutorial linked there【1†L2-L7】【2†L1-L4】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/sql-databases.md",
+     "anchor": "sql-relational-databases"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/sql-databases.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/how-to/testing-database.md",
+     "anchor": "testing-a-database"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/how-to/graphql.md",
+     "anchor": "learn-more"
+    }
+   ],
+   "cited": [
+    1,
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-004",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Can a dependency be declared with async def when the path operation function is a normal def?",
+   "status": "ok",
+   "answer": "Yes. You can declare a dependency with `async def` even when the path operation function is a regular `def` function — FastAPI will handle it correctly【1】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/dependencies/index.md",
+     "anchor": "to-async-or-not-to-async"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/async.md",
+     "anchor": "path-operation-functions"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/async.md",
+     "anchor": "other-utility-functions"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/async.md",
+     "anchor": "dependencies"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-005",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How do I declare query parameters using a Pydantic model?",
+   "status": "ok",
+   "answer": "Declare a Pydantic model with the desired fields, then use it as a parameter annotated with `Query`. FastAPI will extract each field from the request’s query string and give you an instance of the model.\n\n```python\nfrom typing import Annotated, Literal\nfrom fastapi import FastAPI, Query\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\nclass FilterParams(BaseModel):\n    limit: int = Field(100, gt=0, le=100)\n    offset: int = Field(0, ge=0)\n    order_by: Literal[\"created_at\", \"updated_at\"] = \"created_at\"\n    tags: list[str] = []\n\n@app.get(\"/items/\")\nasync def read_items(filter_query: Annotated[FilterParams, Query()]):\n    return filter_query\n```[1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/query-param-models.md",
+     "anchor": "query-parameters-with-a-pydantic-model"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/query-param-models.md",
+     "anchor": "summary"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/query-param-models.md",
+     "anchor": "query-parameter-models"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/request-form-models.md",
+     "anchor": "pydantic-models-for-forms"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-006",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "With webhooks, who decides the URL that the requests are sent to?",
+   "status": "ok",
+   "answer": "The URL where the webhook request is sent is defined by **your users** (e.g., they set it in a dashboard). [1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/openapi-webhooks.md",
+     "anchor": "webhooks-steps"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/openapi-webhooks.md",
+     "anchor": "openapi-webhooks"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/openapi-webhooks.md",
+     "anchor": "an-app-with-webhooks"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/openapi-webhooks.md",
+     "anchor": "documenting-webhooks-with-fastapi-and-openapi"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-007",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "What command starts a FastAPI app for development?",
+   "status": "ok",
+   "answer": "The development server is started with the **`fastapi dev`** command (e.g., `uv run fastapi dev`)【1†L1-L4】【2†L1-L9】【3†L1-L4】【4†L1-L3】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/ai-development.md",
+     "anchor": "run-your-app"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/index.md",
+     "anchor": "run-it"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/fastapi-cli.md",
+     "anchor": "fastapi-cli"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/fastapi-cli.md",
+     "anchor": "fastapi-dev"
+    }
+   ],
+   "cited": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-008",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "In a template, how do I render only the URL path for a link instead of the full URL?",
+   "status": "ok",
+   "answer": "Use the `.path` attribute of the value returned by `url_for()` in the template. It strips the scheme, host, query string and fragment, leaving only the URL path:\n\n```jinja\n<a href=\"{{ url_for('read_item', id=id).path }}\">Item ID: {{ id }}</a>\n```\n\nThis will render something like:\n\n```html\n<a href=\"/items/42\">\n```\n\n[1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/templates.md",
+     "anchor": "url-paths-in-templates"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/templates.md",
+     "anchor": "template-url-for-arguments"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/templates.md",
+     "anchor": "templates-and-static-files"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/frontend.md",
+     "anchor": "client-side-routing"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-009",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How can I add extra tags and responses to one path operation in an APIRouter that already has its own tags?",
+   "status": "ok",
+   "answer": "Add the extra `tags` and `responses` directly in the decorator of the specific path operation.  \nEven though the router already defines `tags=[\"items\"]`, you can pass another list of tags (or a single tag) and a `responses` dict when you declare the operation:\n\n```python\nrouter = APIRouter(\n    prefix=\"/items\",\n    tags=[\"items\"],                     # router‑level tags\n    dependencies=[Depends(get_token_header)],\n    responses={404: {\"description\": \"Not found\"}},\n)\n\n@router.put(\n    \"/{item_id}\",\n    tags=[\"custom\"],                    # extra tag for this operation\n    responses={403: {\"description\": \"Operation forbidden\"}},  # extra response\n)\nasync def update_item(item_id: str):\n    ...\n```\n\nThe operation will have the combined tags `[\"items\", \"custom\"]` and will include both the router‑level `404` response and the operation‑specific `403` response.  \n\n(See passages [1] and [4] for this pattern.)",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/bigger-applications.md",
+     "anchor": "add-some-custom-tags-responses-and-dependencies"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/bigger-applications.md",
+     "anchor": "another-module-with-apirouter"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/bigger-applications.md",
+     "anchor": "include-an-apirouter-with-a-custom-prefix-tags-responses-and-dependencies"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/bigger-applications.md",
+     "anchor": "another-module-with-apirouter"
+    }
+   ],
+   "cited": [
+    1,
+    4
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-010",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Should I write Optional[X] or Union[X, None] for a value that can be None?",
+   "status": "ok",
+   "answer": "Use `Union[X, None]`. The FastAPI docs note that `Union[SomeType, None]` and `Optional[SomeType]` are equivalent, but they recommend preferring `Union` because it makes it explicit that the value can be `None` rather than implying the parameter is optional [1].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/advanced-python-types.md",
+     "anchor": "using-union-or-optional"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/query-params-str-validations.md",
+     "anchor": "required-parameters-and-none"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/query-params.md",
+     "anchor": "optional-parameters"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/extra-models.md",
+     "anchor": "union-in-python-3-10"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-011",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I add my own fields to the generated API description of one specific endpoint?",
+   "status": "ok",
+   "answer": "Add custom fields to the OpenAPI description of a single endpoint by using the `json_schema_extra` argument on the parameter definition (e.g., `Body`, `Query`, `Field`, etc.). The extra keys you provide will be inserted into the generated schema for that endpoint.\n\n```python\nfrom fastapi import FastAPI, Body\n\napp = FastAPI()\n\n@app.post(\"/items/\")\nasync def create_item(\n    item: dict = Body(\n        ...,\n        json_schema_extra={\"x-my-custom-field\": \"my value\", \"x-other-info\": 123},\n    )\n):\n    return {\"msg\": \"ok\"}\n```\n\nThe `json_schema_extra` dict’s keys become part of the OpenAPI schema for that specific path operation. [1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/body-fields.md",
+     "anchor": "add-extra-information"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/schema-extra-example.md",
+     "anchor": "openapi-specific-examples"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/schema-extra-example.md",
+     "anchor": "field-additional-arguments"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/generate-clients.md",
+     "anchor": "custom-generate-unique-id-function"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-012",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Why is returning a dict from a dependency less convenient than returning a class instance?",
+   "status": "ok",
+   "answer": "Returning a plain `dict` gives the path‑operation function a generic mapping whose keys and value types aren’t known to the editor, so tools can’t provide good autocomplete or type‑checking. A class instance, on the other hand, has explicit attributes, letting editors offer completion and static analysis. [1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/dependencies/classes-as-dependencies.md",
+     "anchor": "a-dict-from-the-previous-example"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/dependencies/classes-as-dependencies.md",
+     "anchor": "shortcut"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/dependencies/classes-as-dependencies.md",
+     "anchor": "what-makes-a-dependency"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/dependencies/classes-as-dependencies.md",
+     "anchor": "classes-as-dependencies_1"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-013",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I apply the same dependency to every endpoint in my app at once, instead of declaring it on each one?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/dependencies/sub-dependencies.md",
+     "anchor": "using-the-same-dependency-multiple-times"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/advanced-dependencies.md",
+     "anchor": "share-the-limit-between-routes"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/advanced-dependencies.md",
+     "anchor": "limit-dependency-concurrency"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/testing-dependencies.md",
+     "anchor": "use-the-app-dependency-overrides-attribute"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-014",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How do I make my Pydantic settings class load its values from a .env file?",
+   "status": "ok",
+   "answer": "Add a `model_config` (or `Config`) to the `BaseSettings` subclass that points to the dotenv file, then create an instance of the class.  \n\n```python\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\nclass Settings(BaseSettings):\n    app_name: str = \"Awesome API\"\n    admin_email: str\n    items_per_user: int = 50\n\n    # Tell Pydantic where the .env file is\n    model_config = SettingsConfigDict(env_file=\".env\")\n\nsettings = Settings()  # values are read from .env\n```  \n\nThe `model_config` attribute configures Pydantic to load environment variables from the specified `.env` file. [1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/settings.md",
+     "anchor": "read-settings-from-env"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/settings.md",
+     "anchor": "create-the-settings-object"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/settings.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/settings.md",
+     "anchor": "install-pydantic-settings"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-015",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How can I reject a submitted form that includes fields I did not declare?",
+   "status": "ok",
+   "answer": "You can forbid any extra fields in a submitted form by using a Pydantic model with `model_config = {\"extra\": \"forbid\"}` and declaring the form body with `Form`. When a client sends a field that isn’t defined in the model, FastAPI returns an error response indicating the field is not allowed.\n\n**Example**\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Form\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass FormData(BaseModel):\n    username: str\n    password: str\n    model_config = {\"extra\": \"forbid\"}   # ← reject undeclared fields\n\n\n@app.post(\"/login/\")\nasync def login(data: Annotated[FormData, Form()]):\n    return data\n```\n\nIf a request includes an additional field (e.g., `extra`), the response will contain an `extra_forbidden` error. [1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/request-form-models.md",
+     "anchor": "forbid-extra-form-fields"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/query-param-models.md",
+     "anchor": "forbid-extra-query-parameters"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/request-forms.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/header-param-models.md",
+     "anchor": "forbid-extra-headers"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-016",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Is there guidance for building a Docker image when the project is managed with uv?",
+   "status": "ok",
+   "answer": "Yes. The docs explain that when you manage your project with **uv** you can follow uv’s Docker guide and export a `requirements.txt` from your `uv.lock` for the container build. For example:\n\n```bash\n# Add FastAPI and other packages with uv\nuv add \"fastapi[standard]\" pydantic\n\n# Export locked dependencies for Docker\nuv export --format requirements-txt --no-dev --no-emit-project \\\n    --output-file requirements.txt\n```\n\nThen use the exported `requirements.txt` in your Dockerfile. The guide is linked in the “Docker Image with uv” section【1】, and the export command is shown in the “Package Requirements” section【3】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/deployment/docker.md",
+     "anchor": "docker-image-with-uv"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/deployment/server-workers.md",
+     "anchor": "containers-and-docker"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/deployment/docker.md",
+     "anchor": "package-requirements"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/deployment/docker.md",
+     "anchor": "base-docker-image"
+    }
+   ],
+   "cited": [
+    1,
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-017",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "In async tests, what causes 'Task attached to a different loop' and how do I avoid it?",
+   "status": "ok",
+   "answer": "The error occurs when an object that requires an event loop (e.g., a MotorClient) is created outside of an async context, so it becomes attached to the loop that was current at import time. When the test runs on a different loop, the object is “attached to a different loop,” producing the `RuntimeError` [1].\n\n**How to avoid it**\n\nCreate such objects only inside async functions—e.g., in a FastAPI startup event handler—so they are bound to the loop that the test is using:\n\n```python\n@app.on_event(\"startup\")\nasync def startup():\n    # instantiate objects that need an event loop here\n    client = MotorClient(...)\n```\n\nBy instantiating the objects within an async function (or any code that runs under the test’s event loop), the “different loop” mismatch is prevented [1].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/async-tests.md",
+     "anchor": "other-asynchronous-function-calls"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/async-tests.md",
+     "anchor": "example"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/async-tests.md",
+     "anchor": "in-detail"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/async.md",
+     "anchor": "sub-dependencies"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-018",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How do I protect an endpoint with HTTP Basic authentication?",
+   "status": "ok",
+   "answer": "Use FastAPI’s `HTTPBasic` security scheme as a dependency on the path operation.  \n\n1. Import `HTTPBasic` and `HTTPBasicCredentials`.  \n2. Create a `security` object with `HTTPBasic()`.  \n3. Add a parameter typed as `Annotated[HTTPBasicCredentials, Depends(security)]` to the endpoint.  \n4. Inside the function you can verify the `username` and `password`; if they are wrong, raise an `HTTPException` with status 401 and include the `WWW-Authenticate` header so the browser shows the login prompt again【2†L1-L9】【3†L1-L3】.\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, HTTPException, status\nfrom fastapi.security import HTTPBasic, HTTPBasicCredentials\n\napp = FastAPI()\nsecurity = HTTPBasic()\n\n@app.get(\"/protected\")\ndef protected_endpoint(\n    credentials: Annotated[HTTPBasicCredentials, Depends(security)]\n):\n    if not (credentials.username == \"admin\" and credentials.password == \"secret\"):\n        raise HTTPException(\n            status_code=status.HTTP_401_UNAUTHORIZED,\n            detail=\"Invalid credentials\",\n            headers={\"WWW-Authenticate\": \"Basic\"},\n        )\n    return {\"msg\": \"You are authenticated\"}\n```",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/security/http-basic-auth.md",
+     "anchor": "http-basic-auth"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/security/http-basic-auth.md",
+     "anchor": "simple-http-basic-auth"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/security/http-basic-auth.md",
+     "anchor": "return-the-error"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/strict-content-type.md",
+     "anchor": "open-internet"
+    }
+   ],
+   "cited": [
+    2,
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-019",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How can I give a reusable check a setting, so the same check works with different values?",
+   "status": "ok",
+   "answer": "You can make the check depend on the `Settings` object and then reuse the same check code with whatever values the `Settings` instance contains.  \nDefine the check to receive the settings via a dependency, and let FastAPI provide the same cached `Settings` instance for every request (so the check sees the same values). In tests you can override the `get_settings` dependency to supply a different `Settings` instance, and the same check will run with the new values.\n\n**Example**\n\n```python\n# config.py\nfrom pydantic import BaseSettings\n\nclass Settings(BaseSettings):\n    admin_email: str = \"admin@example.com\"\n    max_items: int = 100\n\n\n# dependencies.py\nfrom functools import lru_cache\nfrom fastapi import Depends\n\nfrom . import config\n\n@lru_cache\ndef get_settings() -> config.Settings:\n    return config.Settings()\n\n\ndef reusable_check(settings: config.Settings = Depends(get_settings)):\n    # use any setting value here\n    if settings.max_items < 10:\n        raise ValueError(\"Too few items allowed\")\n    return settings.admin_email\n```\n\nNow any path operation can use `Depends(reusable_check)` and it will work with whatever `Settings` instance FastAPI provides.  \n\nDuring testing you can supply a different setting:\n\n```python\n# test_my_app.py\nfrom fastapi.testclient import TestClient\nfrom .main import app, get_settings\nfrom .config import Settings\n\nclient = TestClient(app)\n\ndef get_settings_override():\n    return Settings(admin_email=\"testing_admin@example.com\", max_items=5)\n\napp.dependency_overrides[get_settings] = get_settings_override\n\ndef test_check():\n    response = client.get(\"/some-endpoint\")\n    # the reusable_check will see the overridden settings\n```\n\nThe override replaces the cached `Settings` with a new one that has the desired values, so the same reusable check works with different settings.  \n\n*Supported by* the description of dependency overrides for testing [1] and the use of `@lru_cache` to create a single `Settings` instance that can be overridden [2].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/settings.md",
+     "anchor": "settings-and-testing"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/settings.md",
+     "anchor": "creating-the-settings-only-once-with-lru-cache"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/settings.md",
+     "anchor": "creating-the-settings-only-once-with-lru-cache"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/advanced-dependencies.md",
+     "anchor": "use-the-instance-as-a-dependency"
+    }
+   ],
+   "cited": [
+    1,
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-020",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Do I need to worry about underscores in variable names when declaring header parameters?",
+   "status": "ok",
+   "answer": "No. FastAPI automatically converts underscores in your variable names to hyphens for header parameters, so you don’t need to worry about them. [2][4]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/header-param-models.md",
+     "anchor": "disable-convert-underscores"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/header-params.md",
+     "anchor": "automatic-conversion"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/header-params.md",
+     "anchor": "declare-header-parameters"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/header-params.md",
+     "anchor": "recap"
+    }
+   ],
+   "cited": [
+    2,
+    4
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-021",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How can I pause my running app at a breakpoint in VS Code or PyCharm?",
+   "status": "ok",
+   "answer": "You can start the FastAPI server directly from your code so the debugger can attach to it.  \n\n**VS Code**  \n1. Open the **Debug** panel.  \n2. Choose **Add configuration…** → **Python**.  \n3. Run the configuration **Python: Current File (Integrated Terminal)**.  \nThe server starts, and execution stops at any breakpoints you set in your FastAPI code【1】.  \n\n**PyCharm**  \n1. Open the **Run** menu and select **Debug…**.  \n2. Choose the file that contains your FastAPI app (e.g., `main.py`).  \nThe server launches and will pause at your breakpoints【1】.  \n\nBoth editors let you connect their debugger to the running FastAPI process, so you can inspect variables, step through code, etc.【4】",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/debugging.md",
+     "anchor": "run-your-code-with-your-debugger"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/first-steps.md",
+     "anchor": "fastapi-dev-with-path-or-with-entrypoint-cli-option"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/deployment/concepts.md",
+     "anchor": "restart-after-crash"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/debugging.md",
+     "anchor": "debugging"
+    }
+   ],
+   "cited": [
+    1,
+    4
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-022",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "Is there a single command that puts my app online on a hosted service?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/opentelemetry.md",
+     "anchor": "run-the-app"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/frontend.md",
+     "anchor": "frontend"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/strict-content-type.md",
+     "anchor": "open-internet"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/deployment/manually.md",
+     "anchor": "run-the-server-program"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-023",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Is there an official FastAPI extension for VS Code?",
+   "status": "ok",
+   "answer": "Yes. FastAPI provides an official extension for VS Code — the **FastAPI Extension** published by FastAPI Labs 【1†L1-L3】【3†L13-L15】",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/editor-support.md",
+     "anchor": "editor-support"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/editor-support.md",
+     "anchor": "setup-and-installation"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/first-steps.md",
+     "anchor": "first-steps"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/features.md",
+     "anchor": "editor-support"
+    }
+   ],
+   "cited": [
+    1,
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-024",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "Can one endpoint accept an uploaded document and ordinary text inputs in the same request?",
+   "status": "ok",
+   "answer": "Yes. An endpoint can receive uploaded files together with ordinary text inputs by declaring `File` and `Form` parameters in the same path operation [1][2][3].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/request-forms-and-files.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/request-forms-and-files.md",
+     "anchor": "define-file-and-form-parameters"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/request-forms-and-files.md",
+     "anchor": "request-forms-and-files"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "custom-docs-ui-static-assets-self-hosting"
+    }
+   ],
+   "cited": [
+    1,
+    2,
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-025",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How do I show several request examples in Swagger UI?",
+   "status": "ok",
+   "answer": "Use FastAPI’s **`openapi_examples`** parameter (added in 0.103.0) to declare OpenAPI‑specific examples for a request body.  \nThese examples are placed in the *path operation* section of the OpenAPI spec (not inside the JSON Schema), and Swagger UI can display them as separate request examples.\n\n```python\nfrom typing import Annotated\nfrom fastapi import Body, FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(\n    *,\n    item_id: int,\n    item: Annotated[\n        Item,\n        Body(\n            openapi_examples={\n                \"foo\": {\n                    \"summary\": \"A nice item\",\n                    \"value\": {\n                        \"name\": \"Foo\",\n                        \"description\": \"A very nice Item\",\n                        \"price\": 35.4,\n                        \"tax\": 3.2,\n                    },\n                },\n                \"bar\": {\n                    \"summary\": \"Minimal item\",\n                    \"value\": {\"name\": \"Bar\", \"price\": 35.4},\n                },\n            }\n        ),\n    ],\n):\n    return {\"item_id\": item_id, \"item\": item}\n```\n\n- `openapi_examples` creates a dict of named examples that Swagger UI can list separately [1].  \n- This field is an OpenAPI‑specific `examples` object that belongs to the path operation, not the JSON Schema [2].  \n- Using `examples=` on `Body` only adds them to the internal JSON Schema, which Swagger UI cannot display as multiple examples [3].\n\nThus, to show several request examples in Swagger UI, provide them via `openapi_examples` on the request body.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/schema-extra-example.md",
+     "anchor": "swagger-ui-and-openapi-specific-examples"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/schema-extra-example.md",
+     "anchor": "openapi-specific-examples"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/schema-extra-example.md",
+     "anchor": "body-with-multiple-examples"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/schema-extra-example.md",
+     "anchor": "example-in-the-docs-ui"
+    }
+   ],
+   "cited": [
+    1,
+    2,
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-026",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I read a value the browser stored and sends back with each request?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/index.md",
+     "anchor": "check-it"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/request-files.md",
+     "anchor": "what-is-form-data"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/using-request-directly.md",
+     "anchor": "use-the-request-object-directly"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/body-updates.md",
+     "anchor": "update-replacing-with-put"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-027",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I stop the API docs pages from loading their JavaScript and CSS from an external CDN, so I can host those files myself?",
+   "status": "ok",
+   "answer": "Set the documentation URLs to `None` when you create the `FastAPI` instance. This disables the built‑in docs that pull JavaScript and CSS from the default CDN, allowing you to serve those assets yourself (e.g., via static files or a custom CDN).  \n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI(\n    docs_url=None,      # disable Swagger UI\n    redoc_url=None,     # disable ReDoc UI\n    openapi_url=None,   # optional: disable the OpenAPI schema endpoint\n)\n# now mount your own static files or custom CDN for the docs assets\n```\n\n[2]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "test-it"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "disable-the-automatic-docs-for-static-files"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "custom-cdn-for-javascript-and-css"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "test-static-files-ui"
+    }
+   ],
+   "cited": [
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-028",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Where can I learn how to test an app that uses a SQL database?",
+   "status": "ok",
+   "answer": "You can learn how to test an app that uses a SQL database in the **SQLModel** documentation – see the mini tutorial on using SQLModel with FastAPI, which includes a section on testing SQL databases【1】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/how-to/testing-database.md",
+     "anchor": "testing-a-database"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/sql-databases.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/sql-databases.md",
+     "anchor": "run-the-app"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/_llm-test.md",
+     "anchor": "terms-used-in-the-docs"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-029",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "What kinds of data does FastAPI validate out of the box, such as emails or UUIDs?",
+   "status": "ok",
+   "answer": "FastAPI validates many built‑in Python types (e.g., JSON objects `dict`, JSON arrays `list`, strings with length limits, numbers with min/max) and also “exotic” types such as URLs, email addresses, UUIDs, and others—all via Pydantic [1].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/features.md",
+     "anchor": "validation"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/using-request-directly.md",
+     "anchor": "details-about-the-request-object"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/body.md",
+     "anchor": "results"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/index.md",
+     "anchor": "standard-dependencies"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-030",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Which packages do the docs use for password hashing and JWT tokens, and does FastAPI force a particular database?",
+   "status": "ok",
+   "answer": "The documentation shows that the examples use **`pwdlib`** (with Argon2) for password hashing [2] and **`PyJWT`** for creating JWT tokens [1]. FastAPI itself does **not** require or force any specific database; it works with any database you choose [1].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/security/oauth2-jwt.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/security/oauth2-jwt.md",
+     "anchor": "install-pwdlib"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/security/oauth2-jwt.md",
+     "anchor": "hash-and-verify-the-passwords"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/project-generation.md",
+     "anchor": "full-stack-fastapi-template-technology-stack-and-features"
+    }
+   ],
+   "cited": [
+    1,
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-031",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How do I run a dependency whose return value I don't need inside the path operation function?",
+   "status": "ok",
+   "answer": "Add the dependency to the `dependencies` argument of the path‑operation decorator instead of declaring it as a parameter. FastAPI will execute the dependency (and raise any errors) but will not pass its return value to the function.\n\n```python\nfrom typing import Annotated\nfrom fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\n\nasync def verify_token(x_token: Annotated[str, Header()]):\n    if x_token != \"fake-super-secret-token\":\n        raise HTTPException(status_code=400, detail=\"X-Token header invalid\")\n\nasync def verify_key(x_key: Annotated[str, Header()]):\n    if x_key != \"fake-super-secret-key\":\n        raise HTTPException(status_code=400, detail=\"X-Key header invalid\")\n    return x_key   # value will be ignored\n\n@app.get(\"/items/\", dependencies=[Depends(verify_token), Depends(verify_key)])\nasync def read_items():\n    return [{\"item\": \"Foo\"}, {\"item\": \"Bar\"}]\n```\n\nThe `dependencies` list tells FastAPI to run `verify_token` and `verify_key` for the route, while their return values are not injected into `read_items` [4].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/dependencies/dependencies-in-path-operation-decorators.md",
+     "anchor": "dependencies-in-path-operation-decorators"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/dependencies/dependencies-in-path-operation-decorators.md",
+     "anchor": "return-values"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/dependencies/dependencies-in-path-operation-decorators.md",
+     "anchor": "dependencies-errors-and-return-values"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/dependencies/dependencies-in-path-operation-decorators.md",
+     "anchor": "add-dependencies-to-the-path-operation-decorator"
+    }
+   ],
+   "cited": [
+    4
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-032",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "Does hiding the interactive documentation pages in production make my service safer?",
+   "status": "ok",
+   "answer": "No. Hiding the interactive documentation in production does not add extra security to your API; the path operations remain accessible, and any underlying security flaws are unchanged【1】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/how-to/conditional-openapi.md",
+     "anchor": "about-security-apis-and-docs"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/strict-content-type.md",
+     "anchor": "csrf-risk"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/strict-content-type.md",
+     "anchor": "open-internet"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "disable-the-automatic-docs-for-static-files"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-033",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I make use of all the cores on my machine to handle more traffic at once?",
+   "status": "ok",
+   "answer": "Use multiple worker processes. Start FastAPI (or uvicorn) with the `--workers` option; each worker runs in its own process and can use a separate CPU core, letting the app handle more concurrent traffic [2][2].  \n\n```bash\nuvicorn myapp:app --host 0.0.0.0 --port 80 --workers 4\n```  \n\nAdjust the number of workers to match the number of cores you want to utilize.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/deployment/concepts.md",
+     "anchor": "resource-utilization"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/deployment/server-workers.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/background-tasks.md",
+     "anchor": "caveat"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/deployment/concepts.md",
+     "anchor": "multiple-processes-an-example"
+    }
+   ],
+   "cited": [
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-034",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How do I install the FastAPI skill for a coding agent like Claude Code?",
+   "status": "ok",
+   "answer": "You can install the official FastAPI skill for Claude Code by running Library Skills with the Claude flag:\n\n```bash\nuvx library-skills install --skill fastapi --yes --claude\n```\n\nThis installs the skill in the `.claude/skills` directory so Claude Code can use it [4][2].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/ai-development.md",
+     "anchor": "install-the-skill"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/index.md",
+     "anchor": "ai-agent-skills"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/editor-support.md",
+     "anchor": "ai-coding-agents"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/ai-development.md",
+     "anchor": "install-without-prompts"
+    }
+   ],
+   "cited": [
+    2,
+    4
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-035",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Which ASGI servers besides Uvicorn can run a FastAPI app?",
+   "status": "ok",
+   "answer": "FastAPI can be run with several ASGI servers besides Uvicorn, including **Hypercorn**, **Daphne**, and **Granian**【2】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/alternatives.md",
+     "anchor": "uvicorn"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/deployment/manually.md",
+     "anchor": "asgi-servers"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/deployment/manually.md",
+     "anchor": "install-the-server-program"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/deployment/manually.md",
+     "anchor": "run-the-server-program"
+    }
+   ],
+   "cited": [
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-036",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I make images and stylesheets in a folder downloadable from my app?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "download-the-files"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/index.md",
+     "anchor": "run-the-code"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/first-steps.md",
+     "anchor": "first-steps"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "project-file-structure"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-037",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "What is an example use case for OpenAPI callbacks?",
+   "status": "ok",
+   "answer": "An example use case is an invoicing API where a client creates an invoice with a POST request, your service then sends the invoice to the client’s customer, collects payment, and finally calls back the client’s own endpoint (via a POST request) to notify them that the invoice has been processed【1】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/openapi-callbacks.md",
+     "anchor": "an-app-with-callbacks"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/openapi-callbacks.md",
+     "anchor": "openapi-callbacks"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/openapi-callbacks.md",
+     "anchor": "create-the-callback-path-operation"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/openapi-callbacks.md",
+     "anchor": "check-the-docs"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-038",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How do I turn off deep linking in Swagger UI?",
+   "status": "ok",
+   "answer": "Set the `deepLinking` parameter to `False` via the `swagger_ui_parameters` argument when creating the app:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI(swagger_ui_parameters={\"deepLinking\": False})\n\n@app.get(\"/users/{username}\")\nasync def read_user(username: str):\n    return {\"message\": f\"Hello {username}\"}\n```\n[1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/how-to/configure-swagger-ui.md",
+     "anchor": "change-default-swagger-ui-parameters"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/metadata.md",
+     "anchor": "docs-urls"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/how-to/configure-swagger-ui.md",
+     "anchor": "disable-syntax-highlighting"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "disable-the-automatic-docs"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-039",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How do I add a custom header to the response while still returning a normal dict from my path operation?",
+   "status": "ok",
+   "answer": "Add a `Response` parameter to the path‑operation function, set the header on that object, and then return the normal dictionary. FastAPI will copy the header from the temporary `Response` into the final response while still processing the returned dict (and any `response_model`).\n\n```python\nfrom fastapi import FastAPI, Response\n\napp = FastAPI()\n\n@app.get(\"/example/\")\ndef read_example(response: Response):\n    response.headers[\"X-My-Custom\"] = \"my value\"\n    return {\"message\": \"hello\"}\n```\n\n[1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/response-headers.md",
+     "anchor": "use-a-response-parameter"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/custom-response.md",
+     "anchor": "return-a-response"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/additional-responses.md",
+     "anchor": "combine-predefined-responses-and-custom-ones"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/custom-response.md",
+     "anchor": "fileresponse"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-040",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How do I write tests that send headers with TestClient and check error responses?",
+   "status": "ok",
+   "answer": "Use `TestClient` the same way you would use **httpx**: pass a `dict` of header names‑values to the request call, then assert the returned status code and JSON error body.\n\n```python\nfrom fastapi.testclient import TestClient\nfrom .main import app\n\nclient = TestClient(app)\n\ndef test_read_item_bad_token():\n    # send a custom header\n    response = client.get(\n        \"/items/foo\",\n        headers={\"X-Token\": \"hailhydra\"}   # ← header dict\n    )\n    # check that the endpoint returns an error\n    assert response.status_code == 400\n    assert response.json() == {\"detail\": \"Invalid X-Token header\"}\n```\n\nThe `headers` argument is a plain dictionary ([1]), and the test asserts the error status code and JSON payload as shown in the extended test examples ([2]).",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/testing.md",
+     "anchor": "extended-testing-file"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/testing.md",
+     "anchor": "extended-testing-file"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/testing.md",
+     "anchor": "using-testclient"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/testing-websockets.md",
+     "anchor": "testing-websockets"
+    }
+   ],
+   "cited": [
+    1,
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-041",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How do I add validation and metadata to individual fields inside a Pydantic model used as a request body?",
+   "status": "ok",
+   "answer": "You add validation and metadata by using Pydantic’s `Field` on each attribute inside the model.  \n\n```python\nfrom pydantic import BaseModel, Field\n\nclass Item(BaseModel):\n    name: str = Field(..., min_length=3, description=\"The item name\")\n    price: float = Field(..., gt=0, description=\"Positive price\")\n```\n\n`Field` lets you declare extra validations (e.g., `min_length`, `gt`) and metadata such as `description` for each field【1】【2】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/body-fields.md",
+     "anchor": "body-fields"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/body-fields.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/request-form-models.md",
+     "anchor": "pydantic-models-for-forms"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/request-form-models.md",
+     "anchor": "summary"
+    }
+   ],
+   "cited": [
+    1,
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-042",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Can path and body parameters use types like UUID, datetime and timedelta?",
+   "status": "ok",
+   "answer": "Yes. FastAPI lets you declare path parameters (e.g., `item_id: UUID`) and body parameters with types such as `datetime`, `time`, `timedelta`, etc., and you can work with them directly in the function [1].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/extra-data-types.md",
+     "anchor": "example"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/body.md",
+     "anchor": "request-body-path-parameters"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/body.md",
+     "anchor": "request-body-path-query-parameters"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/body-multiple-params.md",
+     "anchor": "mix-path-query-and-body-parameters"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-043",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "What does it mean to send results to the client piece by piece while they are still being produced?",
+   "status": "ok",
+   "answer": "Sending results to the client piece by piece while they are still being produced is called **streaming**. It means the application does not wait for the whole sequence of data to be ready; instead it sends the first item, the client receives and processes it, then the app produces and sends the next item, and so on—potentially indefinitely【1】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/stream-json-lines.md",
+     "anchor": "what-is-a-stream"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/background-tasks.md",
+     "anchor": "background-tasks"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/websockets.md",
+     "anchor": "handling-disconnections-and-multiple-clients"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/dependencies/dependencies-with-yield.md",
+     "anchor": "execution-of-dependencies-with-yield"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-044",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I keep serving an existing Flask app under one URL prefix while new endpoints run on FastAPI?",
+   "status": "ok",
+   "answer": "Mount the Flask WSGI application at the desired prefix and let FastAPI handle everything else.  \nWhen you mount the Flask app, all requests whose path starts with that prefix are forwarded to Flask, while any other path is processed by FastAPI’s own routes.\n\n**Example**\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.middleware.wsgi import WSGIMiddleware\nfrom my_flask_app import app as flask_app   # the existing Flask instance\n\napp = FastAPI()\n\n# Serve the Flask app under the \"/v1\" prefix\napp.mount(\"/v1\", WSGIMiddleware(flask_app))\n\n# New FastAPI endpoints can be defined normally\n@app.get(\"/v2\")\nasync def hello():\n    return {\"message\": \"Hello World\"}\n```\n\nNow:\n\n* `http://localhost:8000/v1/…` → handled by the Flask app.  \n* `http://localhost:8000/v2` → handled by FastAPI.\n\nThis keeps the existing Flask app available under its URL prefix while new endpoints run on FastAPI. [4]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/bigger-applications.md",
+     "anchor": "include-an-apirouter-with-a-custom-prefix-tags-responses-and-dependencies"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/frontend.md",
+     "anchor": "client-side-routing"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/frontend.md",
+     "anchor": "use-it-with-apirouter"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/wsgi.md",
+     "anchor": "check-it"
+    }
+   ],
+   "cited": [
+    4
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-045",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How do I set a cookie when I build and return a JSONResponse myself?",
+   "status": "ok",
+   "answer": "Create the `JSONResponse` yourself, set the cookie on it, and then return that response object.  \n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\n\n@app.post(\"/cookie/\")\ndef create_cookie():\n    content = {\"message\": \"Come to the dark side, we have cookies\"}\n    response = JSONResponse(content=content)          # build the JSONResponse\n    response.set_cookie(key=\"fakesession\", value=\"fake-cookie-session-value\")  # set the cookie\n    return response                                      # return it directly\n```  \n[1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/response-cookies.md",
+     "anchor": "return-a-response-directly"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/response-cookies.md",
+     "anchor": "more-info"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/response-cookies.md",
+     "anchor": "use-a-response-parameter"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/custom-response.md",
+     "anchor": "jsonresponse"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-046",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How do I return HTML from a path operation?",
+   "status": "ok",
+   "answer": "You can return HTML by using FastAPI’s `HTMLResponse`.  \nEither return an `HTMLResponse` object from the function:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import HTMLResponse\n\napp = FastAPI()\n\n\n@app.get(\"/items/\")\nasync def read_items():\n    html_content = \"\"\"\n    <html>\n        <head><title>Some HTML in here</title></head>\n        <body><h1>Look ma! HTML!</h1></body>\n    </html>\n    \"\"\"\n    return HTMLResponse(content=html_content, status_code=200)\n```\n[1]\n\nOr declare the response class in the decorator and return the raw HTML string:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import HTMLResponse\n\napp = FastAPI()\n\n\n@app.get(\"/items/\", response_class=HTMLResponse)\nasync def read_items():\n    return \"\"\"\n    <html>\n        <head><title>Some HTML in here</title></head>\n        <body><h1>Look ma! HTML!</h1></body>\n    </html>\n    \"\"\"\n```\n[3]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/custom-response.md",
+     "anchor": "return-a-response"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/first-steps.md",
+     "anchor": "step-3-create-a-path-operation"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/custom-response.md",
+     "anchor": "html-response"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/first-steps.md",
+     "anchor": "step-4-define-the-path-operation-function"
+    }
+   ],
+   "cited": [
+    1,
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-047",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "In the OAuth2 password flow, what happens after the user types their username and password?",
+   "status": "ok",
+   "answer": "After the user enters their username and password, the frontend sends those credentials to the API’s token endpoint (the URL declared with `tokenUrl=\"token\"`). The API validates the credentials and, if they are correct, responds with an access token that the client can later use in `Authorization: Bearer <token>` headers [1].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/security/first-steps.md",
+     "anchor": "the-password-flow"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/security/simple-oauth2.md",
+     "anchor": "get-the-username-and-password"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/security/oauth2-scopes.md",
+     "anchor": "about-third-party-integrations"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/security/simple-oauth2.md",
+     "anchor": "oauth2passwordrequestform"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-048",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I run some code for every incoming call before any endpoint handles it, and again on the way out?",
+   "status": "ok",
+   "answer": "Add a middleware function that receives the request before any path operation runs and returns a response after the path operation finishes. In the middleware you can execute code before calling `call_next(request)` (the inbound part) and after it returns (the outbound part), e.g.:\n\n```python\nimport time\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.middleware(\"http\")\nasync def add_process_time_header(request: Request, call_next):\n    # code before the endpoint\n    start_time = time.perf_counter()\n    response = await call_next(request)      # run the endpoint\n    # code after the endpoint\n    process_time = time.perf_counter() - start_time\n    response.headers[\"X-Process-Time\"] = str(process_time)\n    return response\n```\n\nThis runs code both before any endpoint handles the request and again after the response is generated, just before it’s returned [1].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/middleware.md",
+     "anchor": "before-and-after-the-response"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/openapi-callbacks.md",
+     "anchor": "create-the-callback-path-operation"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/openapi-callbacks.md",
+     "anchor": "documenting-the-callback"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/openapi-callbacks.md",
+     "anchor": "write-the-callback-documentation-code"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-049",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "If I return a Response object directly, does FastAPI still validate and convert the data with my model?",
+   "status": "ok",
+   "answer": "No. When you return a `Response` (or any subclass) directly, FastAPI passes it through unchanged—it does **not** perform any Pydantic validation or conversion of the data. [1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/response-directly.md",
+     "anchor": "return-a-response"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/using-request-directly.md",
+     "anchor": "details-about-the-request-object"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/response-directly.md",
+     "anchor": "how-a-response-model-works"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/response-directly.md",
+     "anchor": "return-a-response-directly"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-050",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Do I need a return type annotation when streaming server-sent events?",
+   "status": "ok",
+   "answer": "You don’t have to annotate the return type when streaming SSE; FastAPI will still use `jsonable_encoder` to convert each yielded value and send it. However, adding a return‑type annotation (e.g., `AsyncIterable[Item]`) lets FastAPI validate, document, and serialize the data with Pydantic, giving better performance and richer OpenAPI docs【1】【3】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/server-sent-events.md",
+     "anchor": "no-return-type"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/stream-data.md",
+     "anchor": "no-annotation"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/server-sent-events.md",
+     "anchor": "stream-sse-with-fastapi"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/server-sent-events.md",
+     "anchor": "server-sent-events-sse"
+    }
+   ],
+   "cited": [
+    1,
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-051",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Do I have to create and activate a virtual environment myself when I use uv?",
+   "status": "ok",
+   "answer": "No. `uv` creates and manages the virtual environment for you, so you don’t need to create or activate one manually【1】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/virtual-environments.md",
+     "anchor": "create-a-project"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/virtual-environments.md",
+     "anchor": "learn-more"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/virtual-environments.md",
+     "anchor": "virtual-environments"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/deployment/server-workers.md",
+     "anchor": "containers-and-docker"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-052",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "What is OAuth2, and how does it relate to 'login with Google' buttons?",
+   "status": "ok",
+   "answer": "OAuth2 is a specification that defines several ways to handle authentication and authorization, including the ability to authenticate via a third‑party provider. The “login with Google” (as well as Facebook, GitHub, X/Twitter, etc.) buttons use OAuth2 under the hood to let users grant access through those external services [1].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/security/index.md",
+     "anchor": "oauth2"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/security/oauth2-scopes.md",
+     "anchor": "oauth2-scopes-and-openapi"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/security/oauth2-scopes.md",
+     "anchor": "oauth2-security-scheme"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/security/oauth2-scopes.md",
+     "anchor": "oauth2-scopes"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-053",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "When an endpoint takes both an ID from the URL and a JSON object, how does FastAPI tell which function parameter comes from where?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/index.md",
+     "anchor": "check-it"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/path-params.md",
+     "anchor": "path-parameters"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/how-to/extending-openapi.md",
+     "anchor": "the-normal-process"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/using-request-directly.md",
+     "anchor": "use-the-request-object-directly"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-054",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "With the older event-handler approach, how did an app run setup code before it began serving?",
+   "status": "ok",
+   "answer": "The older approach used a **startup event handler**: you declared a function with `@app.on_event(\"startup\")`, and FastAPI ran that function before the application began receiving requests — initializing data, connections, etc. [1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/events.md",
+     "anchor": "startup-event"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/events.md",
+     "anchor": "alternative-events-deprecated"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/events.md",
+     "anchor": "shutdown-event"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/events.md",
+     "anchor": "lifespan-events"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-055",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "My code used Starlette's old GraphQLApp class, which was deprecated. What should I switch to?",
+   "status": "ok",
+   "answer": "You should replace the deprecated `Starlette` `GraphQLApp` with **starlette‑graphene3**, which provides the same functionality and an almost identical interface【1】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/how-to/graphql.md",
+     "anchor": "older-graphqlapp-from-starlette"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/features.md",
+     "anchor": "starlette-features"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/alternatives.md",
+     "anchor": "starlette"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/benchmarks.md",
+     "anchor": "benchmarks-and-speed"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-056",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How can a JSON field accept binary data encoded as base64?",
+   "status": "ok",
+   "answer": "A JSON field can accept binary data by declaring the field as `bytes` in a Pydantic model and configuring the model to treat incoming JSON strings as base64‑encoded bytes. Pydantic will decode the base64 string to raw bytes during validation.\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\nclass DataInput(BaseModel):\n    description: str\n    data: bytes                     # ← binary field\n\n    model_config = {\"val_json_bytes\": \"base64\"}   # decode base64 input\napp = FastAPI()\n\n@app.post(\"/data\")\ndef post_data(body: DataInput):\n    content = body.data.decode(\"utf-8\")\n    return {\"description\": body.description, \"content\": content}\n```\n\nWhen calling the endpoint, the `data` field should contain a base64‑encoded string, e.g.:\n\n```json\n{\n    \"description\": \"Some data\",\n    \"data\": \"aGVsbG8=\"\n}\n```\n\nPydantic decodes `\"aGVsbG8=\"` to the original bytes (`b\"hello\"`).  \n\n[3]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/json-base64-bytes.md",
+     "anchor": "base64-vs-files"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/json-base64-bytes.md",
+     "anchor": "json-with-bytes-as-base64"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/json-base64-bytes.md",
+     "anchor": "pydantic-bytes"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/json-base64-bytes.md",
+     "anchor": "pydantic-bytes-for-output-data"
+    }
+   ],
+   "cited": [
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-057",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Where can I read more about CORS, and can I import the CORS middleware from Starlette instead?",
+   "status": "ok",
+   "answer": "You can read more about CORS in the Mozilla CORS documentation [1] and you can import the middleware directly from Starlette with  \n\n```python\nfrom starlette.middleware.cors import CORSMiddleware\n```  \n[1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/cors.md",
+     "anchor": "more-info"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/middleware.md",
+     "anchor": "other-middlewares"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/middleware.md",
+     "anchor": "advanced-middleware"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/middleware.md",
+     "anchor": "integrated-middlewares"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-058",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "Which class reads the credentials a user submits to the token endpoint?",
+   "status": "ok",
+   "answer": "`OAuth2PasswordRequestForm` is the class that reads the credentials (username, password, etc.) a user submits to the token endpoint【1】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/security/simple-oauth2.md",
+     "anchor": "oauth2passwordrequestform"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/security/simple-oauth2.md",
+     "anchor": "return-the-token"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/security/oauth2-jwt.md",
+     "anchor": "hash-and-verify-the-passwords"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/security/get-current-user.md",
+     "anchor": "get-current-user"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-059",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "Why is it risky to send back the exact object a client posted when it includes their secret?",
+   "status": "ok",
+   "answer": "Sending back the exact object a client posted can expose secret data (e.g., a plaintext password) in the response. The documentation warns that returning the same model that contains a password will cause the API to echo that password back to the client, which can leak credentials if the response is seen by anyone other than the original user or if the same model is reused for other endpoints【4】. This is dangerous because plaintext passwords should never be stored or transmitted in responses.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/strict-content-type.md",
+     "anchor": "open-internet"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/strict-content-type.md",
+     "anchor": "csrf-risk"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/how-to/conditional-openapi.md",
+     "anchor": "about-security-apis-and-docs"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/response-model.md",
+     "anchor": "return-the-same-input-data"
+    }
+   ],
+   "cited": [
+    4
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-060",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "Can I declare a group of related browser-stored values together and reuse that declaration?",
+   "status": "ok",
+   "answer": "Yes. You can group related cookie values in a **Pydantic model** and reuse that model in multiple places — the same technique used for query and header parameters. [1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/cookie-param-models.md",
+     "anchor": "cookie-parameter-models"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/query-param-models.md",
+     "anchor": "query-parameter-models"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/path-params-numeric-validations.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/dependencies/sub-dependencies.md",
+     "anchor": "using-the-same-dependency-multiple-times"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-061",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I accept several image objects, each with its own URL and name, inside the data a client posts?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/schema-extra-example.md",
+     "anchor": "example-in-the-docs-ui"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/schema-extra-example.md",
+     "anchor": "body-with-multiple-examples"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/schema-extra-example.md",
+     "anchor": "openapi-examples-in-the-docs-ui"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/index.md",
+     "anchor": "recap"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-062",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How can I describe a multipart form in OpenAPI when my endpoint only declares Form fields?",
+   "status": "ok",
+   "answer": "You can set the `media_type` of a `Form` parameter to `\"multipart/form-data\"`; FastAPI will then generate the OpenAPI schema for a multipart form. Declaring this on a single `Form` parameter is enough even when you have multiple form fields or a form model.  \n\n```python\nfrom fastapi import FastAPI, Form\n\napp = FastAPI()\n\n@app.post(\"/items/\")\ndef create_item(\n    name: str = Form(..., media_type=\"multipart/form-data\"),\n    description: str = Form(...)\n):\n    return {\"name\": name, \"description\": description}\n```  \n\n[1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/request-forms.md",
+     "anchor": "about-form-fields"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/request-form-models.md",
+     "anchor": "form-models"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/request-forms-and-files.md",
+     "anchor": "define-file-and-form-parameters"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/request-forms-and-files.md",
+     "anchor": "request-forms-and-files"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-063",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "When my app serves a single-page frontend, what happens if the browser asks for a path that doesn't exist?",
+   "status": "ok",
+   "answer": "When a browser navigates directly to a non‑existent path in a single‑page app, FastAPI serves the frontend’s `index.html` file (the fallback) so the client‑side router can handle the route. This fallback is applied only to `GET`/`HEAD` requests that accept HTML. [2][1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/frontend.md",
+     "anchor": "fallback-auto"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/frontend.md",
+     "anchor": "client-side-routing"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/frontend.md",
+     "anchor": "disable-fallback"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/frontend.md",
+     "anchor": "custom-404-page"
+    }
+   ],
+   "cited": [
+    1,
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-064",
+   "split": "test",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How can I attach extra information to a type hint without changing the type itself?",
+   "status": "ok",
+   "answer": "You can wrap the original type in `typing.Annotated` and add any extra metadata as additional arguments. The first argument stays the real type, while the following values are just metadata that FastAPI (or other tools) can read, without altering the type itself.\n\n```python\nfrom typing import Annotated\n\ndef say_hello(name: Annotated[str, \"this is just metadata\"]) -> str:\n    return f\"Hello {name}\"\n```\n\n[2]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/python-types.md",
+     "anchor": "add-types"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/python-types.md",
+     "anchor": "type-hints-with-metadata-annotations"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/_llm-test.md",
+     "anchor": "type-hints-and-annotations"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/python-types.md",
+     "anchor": "python-types-intro"
+    }
+   ],
+   "cited": [
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-065",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I swap a real dependency for a fake one during my tests, and how do I remove that swap again afterwards?",
+   "status": "ok",
+   "answer": "Add the fake dependency to `app.dependency_overrides` before the test, and clear the overrides after the test.\n\n```python\n# real dependency\nasync def common_parameters(q: str | None = None, skip: int = 0, limit: int = 100):\n    ...\n\n# fake dependency used only in tests\nasync def override_dependency(q: str | None = None):\n    return {\"q\": q, \"skip\": 5, \"limit\": 10}\n\n# swap (set the override)\napp.dependency_overrides[common_parameters] = override_dependency\n\n# …run your test(s)…\n\n# remove the swap (reset overrides)\napp.dependency_overrides = {}   # clears all overrides\n```\n\n- The `app.dependency_overrides` dict lets you map the original dependency to a replacement function, and FastAPI will call the replacement instead of the original [3].  \n- You can reset the overrides by assigning an empty dict to `app.dependency_overrides` [1].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/testing-dependencies.md",
+     "anchor": "use-the-app-dependency-overrides-attribute"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/testing-dependencies.md",
+     "anchor": "overriding-dependencies-during-testing"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/testing-dependencies.md",
+     "anchor": "use-the-app-dependency-overrides-attribute"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/testing-dependencies.md",
+     "anchor": "use-cases-external-service"
+    }
+   ],
+   "cited": [
+    1,
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-066",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I host a second, independent app under a sub-path of my main app?",
+   "status": "ok",
+   "answer": "You mount a separate FastAPI instance as a sub‑application on a path of the main app. Create the second FastAPI object and then call `app.mount(\"/your‑sub‑path\", sub_app)` on the main application. This gives the sub‑app its own OpenAPI schema and docs UI while it runs under the chosen sub‑path of the main app【1】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/sub-applications.md",
+     "anchor": "sub-applications-mounts"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/bigger-applications.md",
+     "anchor": "apirouter"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/behind-a-proxy.md",
+     "anchor": "mounting-a-sub-application"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/bigger-applications.md",
+     "anchor": "include-an-apirouter-with-a-custom-prefix-tags-responses-and-dependencies"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-067",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "How do I make the lifespan code run when testing with TestClient?",
+   "status": "ok",
+   "answer": "Use a `with` block around the `TestClient`. The context manager starts the app’s lifespan when the block begins and ends it when the block exits, so the code in the `lifespan` function runs during the test.  \n\n```python\nfrom contextlib import asynccontextmanager\nfrom fastapi import FastAPI\nfrom fastapi.testclient import TestClient\n\nitems = {}\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    items[\"foo\"] = {\"name\": \"Fighters\"}\n    items[\"bar\"] = {\"name\": \"Tenders\"}\n    yield\n    items.clear()\n\napp = FastAPI(lifespan=lifespan)\n\ndef test_read_items():\n    with TestClient(app) as client:   # lifespan starts here\n        response = client.get(\"/items/foo\")\n        assert response.status_code == 200\n        assert response.json() == {\"name\": \"Fighters\"}\n    # lifespan ends here, cleanup runs\n```  \n\n[1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/testing-events.md",
+     "anchor": "testing-events-lifespan-and-startup-shutdown"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/testing-events.md",
+     "anchor": "testing-events-lifespan-and-startup-shutdown"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/events.md",
+     "anchor": "lifespan"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/events.md",
+     "anchor": "lifespan-events"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-068",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I turn a model that holds a datetime into something I can store as plain JSON, and does the result come back as a JSON string?",
+   "status": "ok",
+   "answer": "Use **`jsonable_encoder`** on the Pydantic model. It walks the model, converts non‑JSON‑compatible values such as `datetime` (or `UUID`, etc.) to JSON‑compatible types (e.g., an ISO‑format string), and returns a plain Python `dict` that can be stored directly in a JSON‑only store. The function does **not** produce a JSON‑formatted string; it returns a standard data structure (e.g., a `dict`) that can later be passed to `json.dumps()` or a response object.  \n\n```python\nfrom datetime import datetime\nfrom fastapi.encoders import jsonable_encoder\nfrom pydantic import BaseModel\n\nclass Item(BaseModel):\n    title: str\n    timestamp: datetime\n    description: str | None = None\n\nitem = Item(title=\"example\", timestamp=datetime.utcnow())\njson_compatible = jsonable_encoder(item)   # -> {'title': 'example',\n                                          #     'timestamp': '2026-12-06T12:34:56.789Z',\n                                          #     'description': None}\n```\n\n- The encoder converts the `datetime` to an ISO‑format string and returns a dict — not a JSON string — as described in the docs【1†L1-L9】【1†L19-L23】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/encoder.md",
+     "anchor": "using-the-jsonable-encoder"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/first-steps.md",
+     "anchor": "step-5-return-the-content"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/response-directly.md",
+     "anchor": "using-the-jsonable-encoder-in-a-response"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/body.md",
+     "anchor": "create-your-data-model"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-069",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "doc",
+   "question": "Can I use a standard library dataclass as the response model?",
+   "status": "ok",
+   "answer": "Yes. FastAPI lets you use a standard‑library `dataclass` as the `response_model`; it will be automatically converted to a Pydantic dataclass and included in the OpenAPI schema【2】【1】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/dataclasses.md",
+     "anchor": "dataclasses-in-nested-data-structures"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/dataclasses.md",
+     "anchor": "dataclasses-in-response-model"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/custom-response.md",
+     "anchor": "default-response-class"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/response-model.md",
+     "anchor": "annotate-a-response-subclass"
+    }
+   ],
+   "cited": [
+    1,
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-070",
+   "split": "dev",
+   "category": "single-hop",
+   "phrasing": "paraphrase",
+   "question": "My clients expect a 403 when login fails, but newer versions answer 401. How do I get the old behavior back?",
+   "status": "ok",
+   "answer": "You can restore the pre‑0.122.0 behavior by subclassing the security class you use (e.g., `HTTPBearer`) and overriding its `make_not_authenticated_error` method to return a **403 Forbidden** response instead of the default 401. Then use that subclass in your dependency.\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, HTTPException, status\nfrom fastapi.security import HTTPAuthorizationCredentials, HTTPBearer\n\napp = FastAPI()\n\n\nclass HTTPBearer403(HTTPBearer):\n    def make_not_authenticated_error(self) -> HTTPException:\n        # Return a 403 instead of the default 401\n        return HTTPException(\n            status_code=status.HTTP_403_FORBIDDEN, detail=\"Not authenticated\"\n        )\n\n\nCredentialsDep = Annotated[HTTPAuthorizationCredentials, Depends(HTTPBearer403())]\n\n\n@app.get(\"/me\")\ndef read_me(credentials: CredentialsDep):\n    return {\"message\": \"You are authenticated\", \"token\": credentials.credentials}\n```\n\nThe overridden `make_not_authenticated_error` returns the exception instance (it isn’t raised directly); the internal FastAPI code raises it for you. This reverts the authentication error status code to **403** as described in the docs【1】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/how-to/authentication-error-status-code.md",
+     "anchor": "use-old-403-authentication-error-status-codes"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/security/http-basic-auth.md",
+     "anchor": "return-the-error"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/handling-errors.md",
+     "anchor": "handling-errors"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/security/simple-oauth2.md",
+     "anchor": "update-the-dependencies"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-071",
+   "split": "dev",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "In my tests, how do I replace a dependency with a fake and also make the app's startup and shutdown code run?",
+   "status": "ok",
+   "answer": "Use `app.dependency_overrides` to swap the real dependency for a fake one, and create the `TestClient` inside a `with` block so that FastAPI’s startup (or lifespan) and shutdown events are executed during the test.\n\n```python\nfrom fastapi import FastAPI, Depends\nfrom fastapi.testclient import TestClient\nfrom typing import Annotated\n\napp = FastAPI()\n\n\n# ---- real dependency -------------------------------------------------\nasync def get_settings():\n    return {\"mode\": \"prod\", \"debug\": False}\n\n\n@app.get(\"/info\")\nasync def read_info(settings: Annotated[dict, Depends(get_settings)]):\n    return settings\n\n\n# ---- fake dependency for the test ------------------------------------\nasync def fake_settings():\n    return {\"mode\": \"test\", \"debug\": True}\n\n\n# ---- test ------------------------------------------------------------\ndef test_info_with_fake_dependency():\n    # replace the real dependency with the fake one\n    app.dependency_overrides[get_settings] = fake_settings\n\n    # the `with` block runs startup/lifespan and shutdown code\n    with TestClient(app) as client:\n        response = client.get(\"/info\")\n        assert response.status_code == 200\n        assert response.json() == {\"mode\": \"test\", \"debug\": True}\n\n    # optional: clean up overrides for other tests\n    app.dependency_overrides = {}\n```\n\n- The override is set by assigning `app.dependency_overrides[original] = replacement` [2][4].  \n- Wrapping the client in `with TestClient(app) as client:` ensures the app’s startup/lifespan and shutdown events run during the test [1][3].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/testing-events.md",
+     "anchor": "testing-events-lifespan-and-startup-shutdown"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/testing-dependencies.md",
+     "anchor": "use-the-app-dependency-overrides-attribute"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/testing-events.md",
+     "anchor": "testing-events-lifespan-and-startup-shutdown"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/testing-dependencies.md",
+     "anchor": "use-the-app-dependency-overrides-attribute"
+    }
+   ],
+   "cited": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-072",
+   "split": "dev",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I find out who is calling from their token and also require particular permissions on some endpoints?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/security/get-current-user.md",
+     "anchor": "get-current-user"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/security/oauth2-jwt.md",
+     "anchor": "hash-and-verify-the-passwords"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/security/first-steps.md",
+     "anchor": "what-it-does"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/security/first-steps.md",
+     "anchor": "fastapis-oauth2passwordbearer"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-073",
+   "split": "dev",
+   "category": "multi-hop",
+   "phrasing": "doc",
+   "question": "How do I return HTML so that OpenAPI documents the response as text/html, and does returning a Response object directly skip data validation?",
+   "status": "ok",
+   "answer": "Use an `HTMLResponse` as the **response_class** in the path‑operation decorator.  \nFastAPI will then set the `Content‑Type` header to `text/html` and document the media type in the generated OpenAPI schema, while you can still return the HTML content (as a string or as a `Response` object).\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import HTMLResponse\n\napp = FastAPI()\n\n@app.get(\"/items/\", response_class=HTMLResponse)   # documents as text/html\nasync def read_items():\n    return \"\"\"\n    <html>\n        <head><title>Some HTML in here</title></head>\n        <body><h1>Look ma! HTML!</h1></body>\n    </html>\n    \"\"\"\n```\n\nIf you instead **return a `Response` (or subclass) directly** from the function, FastAPI will use that object as‑is but **will not generate OpenAPI documentation for it** and the usual request/response validation (including `response_model` validation) is bypassed【3】. Using `response_class` together with a returned `Response` lets you both document the media type and still override the response body【1】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/custom-response.md",
+     "anchor": "document-in-openapi-and-override-response"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/custom-response.md",
+     "anchor": "custom-response-html-stream-file-others"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/custom-response.md",
+     "anchor": "return-a-response"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/custom-response.md",
+     "anchor": "html-response"
+    }
+   ],
+   "cited": [
+    1,
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-074",
+   "split": "dev",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I serve a stylesheet from a folder and link to it from a page template?",
+   "status": "ok",
+   "answer": "Mount a folder with `StaticFiles` (e.g., `static`) and then reference the file in a Jinja template using `url_for('static', path='/styles.css')` (or `.path` if you only need the path).  \n\n**Example**\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.staticfiles import StaticFiles\nfrom fastapi.templating import Jinja2Templates\nfrom fastapi.responses import HTMLResponse\nfrom starlette.requests import Request\n\napp = FastAPI()\n\n# serve the folder “static” at the URL prefix /static\napp.mount(\"/static\", StaticFiles(directory=\"static\"), name=\"static\")\n\ntemplates = Jinja2Templates(directory=\"templates\")\n\n@app.get(\"/items/{id}\", response_class=HTMLResponse)\nasync def read_item(request: Request, id: str):\n    return templates.TemplateResponse(\n        request=request,\n        name=\"item.html\",\n        context={\"id\": id},\n    )\n```\n\n`templates/item.html`\n\n```jinja\n<html>\n<head>\n    <title>Item Details</title>\n    <link href=\"{{ url_for('static', path='/styles.css') }}\" rel=\"stylesheet\">\n</head>\n<body>\n    <h1><a href=\"{{ url_for('read_item', id=id) }}\">Item ID: {{ id }}</a></h1>\n</body>\n</html>\n```\n\nThe CSS file `static/styles.css` will be served automatically at `/static/styles.css` and linked from the page.  \n\n[1][2]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/templates.md",
+     "anchor": "templates-and-static-files"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/templates.md",
+     "anchor": "writing-templates"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/templates.md",
+     "anchor": "url-paths-in-templates"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/templates.md",
+     "anchor": "template-url-for-arguments"
+    }
+   ],
+   "cited": [
+    1,
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-075",
+   "split": "dev",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I use several CPU cores when my app runs in a container image built with uv?",
+   "status": "ok",
+   "answer": "Use Uvicorn’s (or FastAPI’s) `--workers` command‑line option when you start the app inside the container. This launches multiple worker processes, each on its own CPU core, letting you take advantage of multi‑core CPUs.  \n\n```bash\n# Example Docker CMD\nuvicorn myapp:app --host 0.0.0.0 --port 80 --workers 4\n```  \n\n[3][1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/deployment/docker.md",
+     "anchor": "base-docker-image"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/deployment/server-workers.md",
+     "anchor": "containers-and-docker"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/deployment/server-workers.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/deployment/docker.md",
+     "anchor": "recap"
+    }
+   ],
+   "cited": [
+    1,
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-076",
+   "split": "dev",
+   "category": "multi-hop",
+   "phrasing": "doc",
+   "question": "If an endpoint takes an uploaded file plus form fields declared in a Pydantic model, how do I reject extra form fields?",
+   "status": "ok",
+   "answer": "Use Pydantic’s *extra‑forbid* configuration on the model that receives the form data.  \nAdd `model_config = {\"extra\": \"forbid\"}` to the model you annotate with `Form()`. Then any additional form fields will cause FastAPI to return a validation error.\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Form, UploadFile, File\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass FormData(BaseModel):\n    username: str\n    password: str\n    # reject any fields that are not declared above\n    model_config = {\"extra\": \"forbid\"}\n\n\n@app.post(\"/upload/\")\nasync def upload(\n    file: UploadFile = File(...),\n    data: Annotated[FormData, Form()],   # form fields are validated by FormData\n):\n    return {\"filename\": file.filename, \"data\": data}\n```\n\nIf a client sends an extra field (e.g., `extra`), FastAPI responds with an error indicating the field is not permitted. [1]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/request-form-models.md",
+     "anchor": "forbid-extra-form-fields"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/body-fields.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/request-form-models.md",
+     "anchor": "pydantic-models-for-forms"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/body-fields.md",
+     "anchor": "body-fields"
+    }
+   ],
+   "cited": [
+    1
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-077",
+   "split": "dev",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "If I hand FastAPI a class as a dependency, which method's parameters does it read from the request, and which method does it call instead when I hand it an already-configured object of that class?",
+   "status": "ok",
+   "answer": "FastAPI treats a class dependency as a **callable** – it inspects the class’s `__init__` method and reads the parameters defined there (e.g., `q`, `skip`, `limit`) from the request [2].  \n\nIf you instead pass an already‑created instance of that class, FastAPI does not call `__init__` (or any other method); it simply uses the provided object as‑is and injects it into the path‑operation function [2][4].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/dependencies/classes-as-dependencies.md",
+     "anchor": "classes-as-dependencies_1"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/dependencies/classes-as-dependencies.md",
+     "anchor": "classes-as-dependencies_1"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/using-request-directly.md",
+     "anchor": "details-about-the-request-object"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/dependencies/classes-as-dependencies.md",
+     "anchor": "use-it"
+    }
+   ],
+   "cited": [
+    2,
+    4
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-078",
+   "split": "dev",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I host the files for the interactive docs myself, and is hiding those docs in production a real protection?",
+   "status": "ok",
+   "answer": "You can serve the JavaScript and CSS that the Swagger UI (or ReDoc) uses yourself by adding static‑file routes in the same FastAPI app and then telling FastAPI to point the docs UI at those local files.  The “Self‑hosting JavaScript and CSS for docs” passage explains that this lets the docs work even when the server has no Internet access [3].\n\nHiding the documentation UI in production does **not** protect your API.  The docs are only a convenience layer; the underlying path operations remain reachable, and any security flaw in your code is still exploitable.  Therefore disabling the docs is just security‑through‑obscurity and not a real safeguard [1].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/how-to/conditional-openapi.md",
+     "anchor": "about-security-apis-and-docs"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "test-static-files-ui"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "self-hosting-javascript-and-css-for-docs"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "create-a-path-operation-to-test-static-files"
+    }
+   ],
+   "cited": [
+    1,
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-079",
+   "split": "dev",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I put a custom header on a reply and also store a value in the browser when I build the reply object myself?",
+   "status": "ok",
+   "answer": "Add the header when you create the response object yourself and return that response.  \nYou can pass a `headers` dictionary to any `Response` subclass (e.g., `JSONResponse`) and FastAPI will send those headers to the browser.\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\n\n@app.get(\"/example/\")\ndef example():\n    content = {\"message\": \"Hello World\"}\n    # custom header and any other value you want the browser to receive\n    headers = {\"X-My-Custom-Header\": \"my‑value\"}\n    return JSONResponse(content=content, headers=headers)\n```\n\nThe `headers` dict adds the custom header to the HTTP reply, and because you are returning a `Response` object directly, FastAPI sends it unchanged to the client.  \n\n[2]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/response-headers.md",
+     "anchor": "use-a-response-parameter"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/response-headers.md",
+     "anchor": "return-a-response-directly"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/custom-response.md",
+     "anchor": "html-response"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/custom-response.md",
+     "anchor": "custom-response-class"
+    }
+   ],
+   "cited": [
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-080",
+   "split": "dev",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I restrict a URL segment to a few allowed names and also bundle my filtering options into one model?",
+   "status": "ok",
+   "answer": "You can limit the path segment by declaring it as a **`Literal`** (so only the given strings are accepted) and you can put all of the filtering options into a single Pydantic model that is used as a query‑parameter model.  \nCombine the two in the same endpoint:\n\n```python\nfrom typing import Annotated, Literal\n\nfrom fastapi import FastAPI, Query\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\n\n# ── query‑parameter model (filters) ───────────────────────────────────────\nclass FilterParams(BaseModel):\n    # reject any query parameter that is not defined here\n    model_config = {\"extra\": \"forbid\"}\n\n    limit: int = Field(100, gt=0, le=100)\n    offset: int = Field(0, ge=0)\n    order_by: Literal[\"created_at\", \"updated_at\"] = \"created_at\"\n    tags: list[str] = []\n\n\n# ── endpoint ───────────────────────────────────────────────────────────────\n@app.get(\"/items/{category}/\")\nasync def read_items(\n    category: Literal[\"books\", \"movies\", \"games\"],          # ← allowed URL names\n    filters: Annotated[FilterParams, Query()],            # ← bundled filters\n):\n    return {\"category\": category, \"filters\": filters}\n```\n\n* `category` is a **path parameter** whose type is `Literal[\"books\", \"movies\", \"games\"]`; FastAPI will return a validation error for any other segment.  \n* `FilterParams` is a **query‑parameter model** that forbids extra query parameters (`model_config = {\"extra\": \"forbid\"}`) and groups all filtering options in one place.  \n\nThis follows the “forbid extra query parameters” pattern described in the docs [1] and the “combine parameter models” pattern for bundling query parameters into a model [2].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/query-param-models.md",
+     "anchor": "forbid-extra-query-parameters"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/query-param-models.md",
+     "anchor": "combine-parameter-models"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/header-param-models.md",
+     "anchor": "forbid-extra-headers"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/header-param-models.md",
+     "anchor": "combine-parameter-models"
+    }
+   ],
+   "cited": [
+    1,
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-081",
+   "split": "test",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "When my API relies on the browser's built-in username-and-password prompt, how are the credentials sent, and how does that differ from a token-based login flow?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/security/first-steps.md",
+     "anchor": "the-password-flow"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/security/simple-oauth2.md",
+     "anchor": "get-the-username-and-password"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/security/first-steps.md",
+     "anchor": "fastapis-oauth2passwordbearer"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/security/oauth2-scopes.md",
+     "anchor": "about-third-party-integrations"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-082",
+   "split": "test",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "How does the frontend send the username and password to the token URL, and what does the server use to read them?",
+   "status": "ok",
+   "answer": "The frontend posts the credentials to the token endpoint as **form‑data** fields named exactly `username` and `password` (the OAuth2 spec requires these names) 【2】.  \n\nFastAPI reads those fields with its security utility `OAuth2PasswordRequestForm`, which extracts the `username` and `password` values from the incoming form data. This form‑data payload is then used by the token‑generation path operation.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/security/first-steps.md",
+     "anchor": "the-password-flow"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/security/simple-oauth2.md",
+     "anchor": "get-the-username-and-password"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/security/oauth2-jwt.md",
+     "anchor": "check-it"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/security/first-steps.md",
+     "anchor": "fastapis-oauth2passwordbearer"
+    }
+   ],
+   "cited": [
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-083",
+   "split": "test",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I load configuration from a dotenv file and prepare shared data before the app takes its first request?",
+   "status": "ok",
+   "answer": "Use a Pydantic `Settings` class that points to your `.env` file, and expose a single instance of it with `@lru_cache` so it’s created once and can be injected as a dependency for the whole app.\n\n```python\n# config.py\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\nfrom functools import lru_cache\n\nclass Settings(BaseSettings):\n    app_name: str = \"Awesome API\"\n    admin_email: str\n    items_per_user: int = 50\n\n    model_config = SettingsConfigDict(env_file=\".env\")   # ← read .env [2]\n\n@lru_cache()                                            # ← create once, useful for testing [1]\ndef get_settings() -> Settings:\n    return Settings()\n```\n\nThen inject `get_settings` wherever you need the configuration (e.g., in routes or startup events). The `@lru_cache` ensures the settings are loaded only once, avoiding repeated reads of the `.env` file and allowing overrides in tests.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/settings.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/settings.md",
+     "anchor": "read-settings-from-env"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/settings.md",
+     "anchor": "run-the-server"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/first-steps.md",
+     "anchor": "first-steps"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-084",
+   "split": "test",
+   "category": "multi-hop",
+   "phrasing": "doc",
+   "question": "How does middleware process requests, and is the CORS middleware really from Starlette?",
+   "status": "ok",
+   "answer": "FastAPI middleware wraps each incoming request in a function that receives the `request` object and a `call_next` callable. The middleware can run code before calling `await call_next(request)` (which forwards the request to the matching path operation) and can also modify the returned `response` before sending it back [1].\n\nThe CORS middleware that FastAPI uses is not a custom FastAPI implementation; it is imported from Starlette (`starlette.middleware.cors.CORSMiddleware`). FastAPI only re‑exports it for convenience, so the actual middleware logic lives in Starlette [2][3].",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/middleware.md",
+     "anchor": "create-a-middleware"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/cors.md",
+     "anchor": "more-info"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/features.md",
+     "anchor": "starlette-features"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/cors.md",
+     "anchor": "simple-requests"
+    }
+   ],
+   "cited": [
+    1,
+    2,
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-085",
+   "split": "test",
+   "category": "multi-hop",
+   "phrasing": "doc",
+   "question": "What does the response body look like for a JSON Lines stream compared with server-sent events?",
+   "status": "ok",
+   "answer": "A JSON Lines stream returns plain text where each line is a complete JSON object, one after another, without the surrounding `[` `]` array brackets or commas:\n\n```text\n{\"name\": \"Plumbus\", \"description\": \"A multi‑purpose household device.\"}\n{\"name\": \"Portal Gun\", \"description\": \"A portal opening device.\"}\n{\"name\": \"Meeseeks Box\", \"description\": \"A box that summons a Meeseeks.\"}\n```\n\nThe response’s **Content‑Type** is `application/jsonl` [1].\n\nServer‑Sent Events use a different format: the response is sent with the `text/event-stream` media type and each event is encoded as lines prefixed with `data:` (and optional `event:`, `id:` etc.) [2]. Thus, unlike JSON Lines, an SSE payload looks like:\n\n```text\ndata: {\"name\":\"Plumbus\",\"description\":\"A multi‑purpose household device.\"}\ndata: {\"name\":\"Portal Gun\",\"description\":\"A portal opening device.\"}\ndata: {\"name\":\"Meeseeks Box\",\"description\":\"A box that summons a Meeseeks.\"}\n```\n\nSo the JSON Lines body is a newline‑separated list of raw JSON objects, whereas SSE wraps each object in an `event‑stream` line prefixed with `data:`.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/stream-json-lines.md",
+     "anchor": "json-lines"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/server-sent-events.md",
+     "anchor": "server-sent-events-sse"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/stream-json-lines.md",
+     "anchor": "server-sent-events-sse"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/stream-json-lines.md",
+     "anchor": "stream-json-lines"
+    }
+   ],
+   "cited": [
+    1,
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-086",
+   "split": "test",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I update an item by its ID when the posted data contains a list of image objects?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/body-updates.md",
+     "anchor": "update-replacing-with-put"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/sql-databases.md",
+     "anchor": "run-the-app-again"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/body-updates.md",
+     "anchor": "using-pydantics-exclude-unset-parameter"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/index.md",
+     "anchor": "recap"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-087",
+   "split": "test",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I declare a duration or a timestamp parameter that comes from the posted data, using the type-hint metadata syntax?",
+   "status": "ok",
+   "answer": "Use `Annotated` with the real Python type as the first argument and a FastAPI metadata class (e.g., `Body`) as the second argument.  \nFor a timestamp (e.g., `datetime`) or a duration (e.g., `timedelta`) sent in the request body you can write:\n\n```python\nfrom datetime import datetime, timedelta\nfrom typing import Annotated\nfrom fastapi import Body\n\n# timestamp parameter\ntimestamp: Annotated[datetime, Body()]\n\n# duration parameter\nduration: Annotated[timedelta, Body()]\n```\n\nFastAPI will read the posted JSON, convert the values to `datetime` or `timedelta`, and make them available as normal Python objects in the path‑operation function. [2]",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/python-types.md",
+     "anchor": "type-hints-with-metadata-annotations"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/extra-data-types.md",
+     "anchor": "example"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/query-params-str-validations.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/index.md",
+     "anchor": "recap"
+    }
+   ],
+   "cited": [
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-088",
+   "split": "test",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "After setting up a new project with uv, how do I step through the app with a debugger in my editor?",
+   "status": "ok",
+   "answer": "You run the FastAPI app directly from the debugger so that breakpoints are hit. For example, in Visual Studio Code open the **Debug** panel, add a Python configuration and run **“Python: Current File (Integrated Terminal)”** – this starts Uvicorn with your FastAPI code and stops at your breakpoints. In PyCharm you open the **Run** menu, choose **Debug…**, select the file (e.g., `main.py`), and the server starts under the debugger the same way【2】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/debugging.md",
+     "anchor": "debugging"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/debugging.md",
+     "anchor": "run-your-code-with-your-debugger"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/first-steps.md",
+     "anchor": "fastapi-dev-with-path-or-with-entrypoint-cli-option"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/index.md",
+     "anchor": "run-the-code"
+    }
+   ],
+   "cited": [
+    2
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-089",
+   "split": "test",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "What are my options for putting an app online, and can I do it from inside my code editor?",
+   "status": "ok",
+   "answer": "You can deploy your FastAPI application using **FastAPI Cloud** directly from your editor — the official FastAPI VS Code extension adds a “FastAPI Cloud deployment” command that lets you put the app online without leaving the IDE【3】.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/first-steps.md",
+     "anchor": "openapi"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/debugging.md",
+     "anchor": "debugging"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/editor-support.md",
+     "anchor": "editor-support"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/features.md",
+     "anchor": "editor-support"
+    }
+   ],
+   "cited": [
+    3
+   ],
+   "scores": {
+    "abstained": false,
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": true
+   }
+  },
+  {
+   "id": "v0-090",
+   "split": "test",
+   "category": "multi-hop",
+   "phrasing": "paraphrase",
+   "question": "How do I change how the interactive docs page behaves and also add custom data to one endpoint's API schema?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "include-the-custom-docs-for-static-files"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "custom-docs-ui-static-assets-self-hosting"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/first-steps.md",
+     "anchor": "interactive-api-docs"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/how-to/custom-docs-ui-assets.md",
+     "anchor": "include-the-custom-docs"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-091",
+   "split": "dev",
+   "category": "unanswerable",
+   "phrasing": "doc",
+   "question": "How do I enable FastAPI's built-in GraphQL server with the @app.graphql decorator?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/how-to/graphql.md",
+     "anchor": "graphql"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/how-to/graphql.md",
+     "anchor": "graphql-libraries"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/how-to/graphql.md",
+     "anchor": "graphql-with-strawberry"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/project-generation.md",
+     "anchor": "full-stack-fastapi-template-technology-stack-and-features"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-092",
+   "split": "test",
+   "category": "unanswerable",
+   "phrasing": "doc",
+   "question": "What is the default value of the FASTAPI_MAX_WORKERS environment variable?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/environment-variables.md",
+     "anchor": "environment-variables"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/settings.md",
+     "anchor": "run-the-server"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/fastapi-cli.md",
+     "anchor": "fastapi-dev"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/how-to/conditional-openapi.md",
+     "anchor": "conditional-openapi-from-settings-and-env-vars"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-093",
+   "split": "dev",
+   "category": "unanswerable",
+   "phrasing": "doc",
+   "question": "How do I configure FastAPI's built-in rate limiter to allow 100 requests per minute per user?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/request-body-limits.md",
+     "anchor": "request-body-limits"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/advanced/request-body-limits.md",
+     "anchor": "set-a-default-for-a-router"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/advanced-dependencies.md",
+     "anchor": "dependencies-that-need-more-than-one-resource"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/advanced-dependencies.md",
+     "anchor": "choose-a-limit-for-your-application"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-094",
+   "split": "test",
+   "category": "unanswerable",
+   "phrasing": "doc",
+   "question": "What does the --turbo flag of the fastapi run command do?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/fastapi-cli.md",
+     "anchor": "fastapi-cli"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/index.md",
+     "anchor": "run-it"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/fastapi-cli.md",
+     "anchor": "fastapi-cli"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/deployment/manually.md",
+     "anchor": "use-the-fastapi-run-command"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-095",
+   "split": "dev",
+   "category": "unanswerable",
+   "phrasing": "doc",
+   "question": "How do I set up two-factor login with FastAPI's built-in TOTP support?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/security/first-steps.md",
+     "anchor": "fastapis-oauth2passwordbearer"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/security/first-steps.md",
+     "anchor": "security-first-steps"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/tutorial/bigger-applications.md",
+     "anchor": "import-apirouter"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/help-fastapi.md",
+     "anchor": "try-fastapi-cloud"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-096",
+   "split": "test",
+   "category": "unanswerable",
+   "phrasing": "doc",
+   "question": "Which FastAPI version added support for running on Python 2.7?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/how-to/migrate-from-pydantic-v1-to-pydantic-v2.md",
+     "anchor": "fastapi-support-for-pydantic-v1-in-v2"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/index.md",
+     "anchor": "run-it"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/how-to/migrate-from-pydantic-v1-to-pydantic-v2.md",
+     "anchor": "migrate-from-pydantic-v1-to-pydantic-v2"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/benchmarks.md",
+     "anchor": "benchmarks"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-097",
+   "split": "dev",
+   "category": "unanswerable",
+   "phrasing": "doc",
+   "question": "How do I configure the built-in Redis cache decorator that ships with FastAPI?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/deployment/docker.md",
+     "anchor": "dockerfile"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/deployment/docker.md",
+     "anchor": "dockerfile"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/deployment/docker.md",
+     "anchor": "dockerfile"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/tutorial/first-steps.md",
+     "anchor": "recap"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-098",
+   "split": "test",
+   "category": "unanswerable",
+   "phrasing": "doc",
+   "question": "How do I run automatic database migrations with app.migrate() on startup?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/sql-databases.md",
+     "anchor": "create-database-tables-on-startup"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/deployment/concepts.md",
+     "anchor": "run-automatically-on-startup"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/deployment/manually.md",
+     "anchor": "run-the-server-program"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/deployment/concepts.md",
+     "anchor": "in-a-remote-server"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-099",
+   "split": "dev",
+   "category": "unanswerable",
+   "phrasing": "doc",
+   "question": "How do I make FastAPI generate a gRPC service from my path operations?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/tutorial/first-steps.md",
+     "anchor": "recap"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/first-steps.md",
+     "anchor": "step-3-create-a-path-operation"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/path-operation-advanced-configuration.md",
+     "anchor": "using-the-path-operation-function-name-as-the-operationid"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/advanced/path-operation-advanced-configuration.md",
+     "anchor": "openapi-extra"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  },
+  {
+   "id": "v0-100",
+   "split": "test",
+   "category": "unanswerable",
+   "phrasing": "doc",
+   "question": "What is the default timeout in seconds of FastAPI's built-in outgoing HTTP client?",
+   "status": "ok",
+   "answer": "I can't answer that from the FastAPI docs I have.",
+   "passages": [
+    {
+     "n": 1,
+     "source": "docs/en/docs/advanced/opentelemetry.md",
+     "anchor": "fastapi-cloud"
+    },
+    {
+     "n": 2,
+     "source": "docs/en/docs/tutorial/server-sent-events.md",
+     "anchor": "technical-details"
+    },
+    {
+     "n": 3,
+     "source": "docs/en/docs/advanced/async-tests.md",
+     "anchor": "httpx"
+    },
+    {
+     "n": 4,
+     "source": "docs/en/docs/deployment/concepts.md",
+     "anchor": "small-errors-automatically-handled"
+    }
+   ],
+   "cited": [],
+   "scores": {
+    "abstained": true,
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "cited_any": false
+   }
+  }
+ ]
+}

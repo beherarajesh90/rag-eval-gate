@@ -53,7 +53,8 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] Closed-book row (no retrieval) in the ablation table
 - [ ] Pick the label-drafting model (different family from the judge)
 - [ ] Claude drafts about 150 questions; owner reviews every item; owner writes about 30 hard cases; dev/test split
-- [ ] Generation metrics: faithfulness, relevance, correctness, citation precision, abstention
+- [x] Generation metrics without a judge: abstention, gold in context, cites gold, citation validity (`python -m evals.generation`; results in `evals/results/generation.json`)
+- [ ] Generation metrics with the judge: faithfulness, relevance, correctness, citation precision
 - [ ] Claude drafts about 150 judge labels; owner reviews every item; owner blind-labels a random subset of about 50
 - [ ] Record `label_origin` per item; report correction rate and blind-subset agreement
 - [ ] Judge prompt chosen on dev; kappa on test; bias tests
