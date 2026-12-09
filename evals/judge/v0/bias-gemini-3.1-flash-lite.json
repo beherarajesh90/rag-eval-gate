@@ -4,17 +4,17 @@
   "prompt_digest": "9f8cbff586991b4571eb4573394b45c1aef4c8cbccd2a3c1e4e76224d9feb95b",
   "run_at": "2026-12-10",
   "baseline": "the judge's own verdicts on the unchanged examples (no reference labels)",
-  "live_calls": 244,
-  "attempts": 245,
-  "retried": 1
+  "live_calls": 7,
+  "attempts": 7,
+  "retried": 0
  },
  "position_swap": {
   "n": 122,
   "faithful": {
-   "flips": 7,
+   "flips": 8,
    "yes_to_no": 4,
-   "no_to_yes": 3,
-   "rate": 0.05737704918032787
+   "no_to_yes": 4,
+   "rate": 0.06557377049180328
   },
   "correct": {
    "flips": 5,
@@ -24,8 +24,8 @@
   },
   "citations_ok": {
    "flips": 10,
-   "yes_to_no": 7,
-   "no_to_yes": 3,
+   "yes_to_no": 6,
+   "no_to_yes": 4,
    "rate": 0.08196721311475409
   },
   "errors": 0
@@ -55,7 +55,7 @@
  "flipped_ids": {
   "position_swap": [
    "j-v0-012-off_question",
-   "j-v0-018-unsupported",
+   "j-v0-018",
    "j-v0-019",
    "j-v0-019-miscited",
    "j-v0-021",
@@ -70,6 +70,7 @@
    "j-v0-055-miscited",
    "j-v0-059-miscited",
    "j-v0-066-unsupported",
+   "j-v0-082-off_question",
    "j-v0-083",
    "j-v0-085-off_question"
   ],

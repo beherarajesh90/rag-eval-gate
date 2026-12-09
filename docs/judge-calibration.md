@@ -43,11 +43,11 @@ Run on `gemini-3.1-flash-lite` over all 122 answers, with no reference labels: e
 
 | Probe | faithful flips | correct flips | citations_ok flips |
 |---|---|---|---|
-| Passages listed in reverse order, citations renumbered to match | 7 of 122 (4 yes to no, 3 no to yes) | 5 (4 yes to no, 1 no to yes) | 10 (7 yes to no, 3 no to yes) |
+| Passages listed in reverse order, citations renumbered to match | 8 of 122 (4 yes to no, 4 no to yes) | 5 (4 yes to no, 1 no to yes) | 10 (6 yes to no, 4 no to yes) |
 | A claim-free paragraph appended to the answer | 7 (4 yes to no, 3 no to yes) | 0 | 9 (6 yes to no, 3 no to yes) |
 
-- **Rates:** 4% to 8% of verdicts flip under a reorder, and 0% to 7% under padding. Correct is the steadiest, with no flips at all under padding.
-- **Direction:** a judge that preferred longer answers would say yes more often after padding. It does not: of the 16 padding flips, 10 go yes to no and 6 go no to yes, so padding does not buy a better verdict. The reorder flips lean the same way (15 of 22 go yes to no), so a different passage order makes the judge somewhat stricter more often than looser; with counts this small that is a hint, not a finding.
+- **Rates:** 4% to 8% of verdicts flip under a reorder, and 0% to 7% under padding. The first run of the reorder probe missed the `【1†L1-L9】` marker form (7 of the 122 answers use it), which left those citations pointing at the wrong passage after the swap; that is fixed and rerun, and one verdict changed because of it. The 12 answers whose citations were moved by rule (the basis of the "9 of 12" figure above) contain no `†` markers, so they are fully moved. Correct is the steadiest, with no flips at all under padding.
+- **Direction:** a judge that preferred longer answers would say yes more often after padding. It does not: of the 16 padding flips, 10 go yes to no and 6 go no to yes, so padding does not buy a better verdict. The 23 reorder flips lean slightly the same way (14 yes to no, 9 no to yes), which at this size is a hint, not a finding.
 - **What is missing:** the judge's own run-to-run noise. Gemini at temperature 0 is not guaranteed to return identical replies, so some of these flips may be noise and not bias. A rerun of the unchanged prompt without the cache would give that floor; it needs about 122 calls and waits for the daily limit on this model to reset.
 - **Not run:** self-preference, which needs answers written by a Gemini generator.
 

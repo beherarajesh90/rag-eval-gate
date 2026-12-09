@@ -26,10 +26,15 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from evals.judge.build_examples import _CODE, _MARKER
+from evals.judge.build_examples import _CODE
 from evals.judge.gemini import BudgetExceeded, GeminiClient, JudgeCache
 from evals.judge.judge import PROMPT_DIGEST, run_judge
 from evals.judge.schema import METRICS, Example, Labels, read_examples
+
+# [1], [1, 3], and the 【1†L1-L9】 form gpt-oss writes (digits, then an optional suffix, then the closing bracket).
+# build_examples has a narrower pattern that misses the suffix; the frozen example file is not rebuilt, so the
+# probe carries its own.
+_MARKER = re.compile(r"([\[【])(\d+(?:\s*,\s*\d+)*)((?:†[^\]】]*)?[\]】])")
 
 ROOT = Path(__file__).resolve().parents[2]
 V0 = ROOT / "evals" / "judge" / "v0"

@@ -79,3 +79,8 @@ def test_run_writes_both_probes_and_a_judge_that_never_changes_its_mind_has_zero
     saved = json.loads(out.read_text(encoding="utf-8"))
     assert saved["position_swap"]["faithful"]["rate"] == 0.0 and saved["verbosity_padding"]["n"] == 1
     assert payload["meta"]["baseline"].startswith("the judge's own verdicts") and saved["flipped_ids"] == {"position_swap": [], "verbosity_padding": []}
+
+
+def test_swap_renumbers_markers_that_carry_a_line_suffix_and_keeps_the_suffix():
+    out = swap_positions(_ex("Use A 【1†L1-L9】 and B 【2, 3†L4】."))
+    assert out.answer == "Use A 【3†L1-L9】 and B 【2, 1†L4】."
