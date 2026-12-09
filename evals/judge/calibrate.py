@@ -8,10 +8,10 @@ Only human labels count; drafts are never the reference.
 from __future__ import annotations
 
 import random
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from evals.judge.judge import Verdict
-from evals.judge.schema import METRICS, Example
+from evals.judge.schema import METRICS, Example, Labels
 
 RESAMPLES = 2000
 
@@ -55,13 +55,16 @@ def agreement(human: Sequence[bool], judge: Sequence[bool], seed: int = 0) -> di
     }
 
 
-def report(examples: Sequence[Example], verdicts: Sequence[Verdict]) -> dict:
+def report(examples: Sequence[Example], verdicts: Sequence[Verdict], reference: Mapping[str, Labels] | None = None) -> dict:
+    """Agreement with the owner's labels, or with an explicit `reference` (for example Gemma's LLM labels).
+
+    A reference is never written into an example's `human` field, so an LLM label cannot be mistaken for a human one."""
     by_id = {e.id: e for e in examples}
     pairs = []
     for v in verdicts:
-        e = by_id[v.id]
-        if e.human is not None and v.labels is not None:
-            pairs.append((e.human, v.labels))
+        ref = reference.get(v.id) if reference is not None else by_id[v.id].human
+        if ref is not None and v.labels is not None:
+            pairs.append((ref, v.labels))
     out: dict = {"n": len(pairs)}
     if not pairs:
         return out

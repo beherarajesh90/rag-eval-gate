@@ -332,3 +332,9 @@ Gemma and Claude's drafts agree on 90% of faithful labels (kappa 0.80, interval 
 Agreement between two LLMs says nothing about whether either matches a person, so every number from these labels is reported as "LLM labels, no human review". When the owner does a hand check, the blind third should be labelled in the labelling tool before either the drafts file or Gemma's files are opened.
 
 The advisor's review also caught that retries bypassed the call cap: with a cap of 120 and three retries a run could send 480 requests. Every HTTP attempt now counts against the cap, and the run file records `attempts` and `retried` next to `live_calls`. The test was written failing first. This matters for the Flash-Lite judge, whose free limit is 500 requests a day.
+
+## P2b: first judge calibration, against Gemma's labels (2026-12-09)
+
+The judge can now be measured against an explicit reference passed to the runner (`--reference gemma`). Gemma's labels never go into the `human` field, the run file names the reference as "Gemma 4 31B labels (LLM labels, no human review; labelled with prompt 9f8cbff)", and a test pins that string. The prompt stayed fixed: tuning it against Gemma's labels would only teach the judge to imitate Gemma.
+
+On dev, `gemini-3.1-flash-lite` beat `gemini-3.5-flash-lite` on kappa for all three metrics (faithful 0.63 against 0.35, correct 0.90 against 0.72, citations_ok 0.39 against 0.19), though the intervals overlap. It was run once on test: faithful 0.56, correct 0.95, citations_ok 0.42. Both judges are lenient, saying yes where the reference says no and almost never the reverse, most of all on citations. The full write-up, with the caveats that judge and reference are both Google models and that no human has labelled anything, is in `docs/judge-calibration.md`. The runs used 184 live judge calls (190 requests with retries), within the 500 a day each model allows.

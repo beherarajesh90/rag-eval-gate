@@ -43,22 +43,25 @@ def compare(
     return out
 
 
-def _gemma_labels() -> tuple[dict[str, dict[str, bool]], dict[str, dict[str, Any]]]:
+def gemma_labels() -> tuple[dict[str, dict[str, bool]], dict[str, dict[str, Any]], str]:
+    """Gemma's frozen labels, its reasons, and the digest of the prompt it was given."""
     labels: dict[str, dict[str, bool]] = {}
     reasons: dict[str, dict[str, Any]] = {}
+    digest = ""
     for split in ("dev", "test"):
         data = json.loads((V0 / f"gemma-labels-{split}.json").read_text(encoding="utf-8"))
+        digest = data["meta"]["prompt_digest"]
         for v in data["verdicts"]:
             if v["labels"]:
                 labels[v["id"]] = v["labels"]
                 reasons[v["id"]] = {k: v["raw"][k] for k in ("unsupported_claims", "correctness_problems", "citation_problems")}
-    return labels, reasons
+    return labels, reasons, digest
 
 
 def main() -> int:
     examples = read_examples(V0 / "examples.jsonl")
     drafts = json.loads((V0 / "drafts.json").read_text(encoding="utf-8"))
-    gemma, reasons = _gemma_labels()
+    gemma, reasons, _ = gemma_labels()
     result = compare(examples, drafts, gemma)
     for row in result["disagreements"]:
         row["gemma_reasons"] = reasons[row["id"]]

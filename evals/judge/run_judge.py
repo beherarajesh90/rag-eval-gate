@@ -19,21 +19,28 @@ from typing import Any
 from evals.judge.calibrate import report
 from evals.judge.gemini import BudgetExceeded, GeminiClient, JudgeCache
 from evals.judge.judge import PROMPT_DIGEST, run_judge
-from evals.judge.schema import Example, read_examples
+from evals.judge.schema import Example, Labels, read_examples
 
 ROOT = Path(__file__).resolve().parents[2]
 V0 = ROOT / "evals" / "judge" / "v0"
 
 
-def run(client: Any, examples: list[Example], split: str, out: Path, today: str) -> dict[str, Any]:
+def run(
+    client: Any, examples: list[Example], split: str, out: Path, today: str,
+    reference: dict[str, Labels] | None = None, reference_name: str = "",
+) -> dict[str, Any]:
     chosen = [e for e in examples if e.split == split and e.status != "rejected"]
     verdicts = run_judge(client, chosen)
-    agreement = report(chosen, verdicts)
+    agreement = report(chosen, verdicts, reference)
     labelled = agreement["n"] > 0
+    if reference is not None:
+        reference_text = reference_name or "an explicit reference"
+    else:
+        reference_text = "owner labels" if labelled else "none: no owner labels yet"
     payload = {
         "meta": {
             "model": client.model, "prompt_digest": PROMPT_DIGEST, "split": split, "run_at": today,
-            "reference": "owner labels" if labelled else "none: no owner labels yet",
+            "reference": reference_text,
             "live_calls": client.live_calls, "attempts": client.attempts, "retried": client.retried,
             "cache_hits": client.cache_hits,
             "tokens_in": client.tokens_in, "tokens_out": client.tokens_out,
@@ -55,6 +62,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int)
     parser.add_argument("--max-calls", type=int, default=120, help="stop before more live calls than this (daily limit is 500)")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--reference", choices=("owner", "gemma"), default="owner",
+                        help="what to measure agreement against: the owner's labels, or Gemma's frozen LLM labels (D21)")
     parser.add_argument("--min-interval", type=float, default=4.5, help="seconds between live calls (Gemma's 16K tokens a minute needs about 9)")
     args = parser.parse_args(argv)
 
@@ -71,8 +80,15 @@ def main(argv: list[str] | None = None) -> int:
                           min_interval=args.min_interval, retries=3)
     examples = [e for e in read_examples(V0 / "examples.jsonl") if e.split == args.split][: args.limit]
     out = args.out or V0 / f"judge-{args.split}-{args.model}.json"
+    reference, reference_name = None, ""
+    if args.reference == "gemma":
+        from evals.judge.compare_labels import gemma_labels
+
+        raw, _, digest = gemma_labels()
+        reference = {i: Labels(**v) for i, v in raw.items()}
+        reference_name = f"Gemma 4 31B labels (LLM labels, no human review; labelled with prompt {digest[:7]})"
     try:
-        payload = run(client, examples, args.split, out, dt.date.today().isoformat())
+        payload = run(client, examples, args.split, out, dt.date.today().isoformat(), reference, reference_name)
     except BudgetExceeded as exc:
         print(f"stopped: {exc}")
         return 3

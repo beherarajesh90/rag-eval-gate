@@ -52,3 +52,22 @@ def test_only_the_asked_split_is_judged(tmp_path):
     out = tmp_path / "r.json"
     run(_Fake(), [_ex("a", "dev"), _ex("b", "test")], split="dev", out=out, today="2026-12-06")
     assert [v["id"] for v in json.loads(out.read_text(encoding="utf-8"))["verdicts"]] == ["a"]
+
+
+GEMMA = "Gemma 4 31B labels (LLM labels, no human review)"
+
+
+def test_an_llm_reference_is_named_in_the_file_and_never_called_owner_labels(tmp_path):
+    out = tmp_path / "r.json"
+    reference = {"a": Labels(True, True, True), "b": Labels(False, True, True)}
+    run(_Fake(), [_ex("a"), _ex("b"), _ex("c")], split="dev", out=out, today="2026-12-09", reference=reference, reference_name=GEMMA)
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["meta"]["reference"] == GEMMA and "owner" not in data["meta"]["reference"]
+    assert data["agreement"]["n"] == 2 and data["agreement"]["faithful"]["agreement"] == 0.5
+
+
+def test_owner_labels_are_not_used_when_a_reference_is_given(tmp_path):
+    out = tmp_path / "r.json"
+    ex = _ex("a", human=Labels(False, False, False))
+    run(_Fake(), [ex], split="dev", out=out, today="2026-12-09", reference={"a": Labels(True, True, True)}, reference_name=GEMMA)
+    assert json.loads(out.read_text(encoding="utf-8"))["agreement"]["faithful"]["agreement"] == 1.0
