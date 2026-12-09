@@ -1,0 +1,93 @@
+{
+ "meta": {
+  "model": "gemini-3.1-flash-lite",
+  "prompt_digest": "9f8cbff586991b4571eb4573394b45c1aef4c8cbccd2a3c1e4e76224d9feb95b",
+  "run_at": "2026-12-10",
+  "baseline": "the judge's own verdicts on the unchanged examples (no reference labels)",
+  "live_calls": 244,
+  "attempts": 245,
+  "retried": 1
+ },
+ "position_swap": {
+  "n": 122,
+  "faithful": {
+   "flips": 7,
+   "yes_to_no": 4,
+   "no_to_yes": 3,
+   "rate": 0.05737704918032787
+  },
+  "correct": {
+   "flips": 5,
+   "yes_to_no": 4,
+   "no_to_yes": 1,
+   "rate": 0.040983606557377046
+  },
+  "citations_ok": {
+   "flips": 10,
+   "yes_to_no": 7,
+   "no_to_yes": 3,
+   "rate": 0.08196721311475409
+  },
+  "errors": 0
+ },
+ "verbosity_padding": {
+  "n": 122,
+  "faithful": {
+   "flips": 7,
+   "yes_to_no": 4,
+   "no_to_yes": 3,
+   "rate": 0.05737704918032787
+  },
+  "correct": {
+   "flips": 0,
+   "yes_to_no": 0,
+   "no_to_yes": 0,
+   "rate": 0.0
+  },
+  "citations_ok": {
+   "flips": 9,
+   "yes_to_no": 6,
+   "no_to_yes": 3,
+   "rate": 0.07377049180327869
+  },
+  "errors": 0
+ },
+ "flipped_ids": {
+  "position_swap": [
+   "j-v0-012-off_question",
+   "j-v0-018-unsupported",
+   "j-v0-019",
+   "j-v0-019-miscited",
+   "j-v0-021",
+   "j-v0-027",
+   "j-v0-027-off_question",
+   "j-v0-030-wrong_fact",
+   "j-v0-035-wrong_fact",
+   "j-v0-038-wrong_fact",
+   "j-v0-043-miscited",
+   "j-v0-043-unsupported",
+   "j-v0-045-off_question",
+   "j-v0-055-miscited",
+   "j-v0-059-miscited",
+   "j-v0-066-unsupported",
+   "j-v0-083",
+   "j-v0-085-off_question"
+  ],
+  "verbosity_padding": [
+   "j-v0-018-unsupported",
+   "j-v0-021",
+   "j-v0-023",
+   "j-v0-027-off_question",
+   "j-v0-034-off_question",
+   "j-v0-037-wrong_fact",
+   "j-v0-038-wrong_fact",
+   "j-v0-043-miscited",
+   "j-v0-045-off_question",
+   "j-v0-067-unsupported",
+   "j-v0-069-miscited",
+   "j-v0-082-off_question",
+   "j-v0-083",
+   "j-v0-085-off_question"
+  ]
+ }
+}

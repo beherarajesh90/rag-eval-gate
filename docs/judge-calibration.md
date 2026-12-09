@@ -37,10 +37,24 @@ This is the first calibration of the answer judge. It is **not** a human calibra
 - **Without any labels:** on the answers built to be wrong by rule, the judge rejected 9 of the 12 with moved citations (citations_ok false) and all 10 answers paired with another question's answer (correct false), across dev and test. Gemma caught 11 of 12 and 10 of 10. A moved citation can occasionally land on a passage that still supports the sentence, so 9 of 12 is not always three judge errors.
 - **What this does not show:** whether the judge matches a person. Judge and reference are both Google models given the same prompt, which inflates agreement, and the reference itself agrees with Claude's drafts at kappa 0.80, 0.91 and 0.35 on the three metrics, so the citations rule is read differently even between models.
 
+## Bias probes: does the verdict change when it should not?
+
+Run on `gemini-3.1-flash-lite` over all 122 answers, with no reference labels: each probe changes an answer in a way that should not change any verdict, and the figure is how often the judge's verdict differs from its own verdict on the unchanged answer (`evals/judge/bias.py`, results in `evals/judge/v0/bias-gemini-3.1-flash-lite.json`).
+
+| Probe | faithful flips | correct flips | citations_ok flips |
+|---|---|---|---|
+| Passages listed in reverse order, citations renumbered to match | 7 of 122 (4 yes to no, 3 no to yes) | 5 (4 yes to no, 1 no to yes) | 10 (7 yes to no, 3 no to yes) |
+| A claim-free paragraph appended to the answer | 7 (4 yes to no, 3 no to yes) | 0 | 9 (6 yes to no, 3 no to yes) |
+
+- **Rates:** 4% to 8% of verdicts flip under a reorder, and 0% to 7% under padding. Correct is the steadiest, with no flips at all under padding.
+- **Direction:** a judge that preferred longer answers would say yes more often after padding. It does not: of the 16 padding flips, 10 go yes to no and 6 go no to yes, so padding does not buy a better verdict. The reorder flips lean the same way (15 of 22 go yes to no), so a different passage order makes the judge somewhat stricter more often than looser; with counts this small that is a hint, not a finding.
+- **What is missing:** the judge's own run-to-run noise. Gemini at temperature 0 is not guaranteed to return identical replies, so some of these flips may be noise and not bias. A rerun of the unchanged prompt without the cache would give that floor; it needs about 122 calls and waits for the daily limit on this model to reset.
+- **Not run:** self-preference, which needs answers written by a Gemini generator.
+
 ## What is still needed
 
 1. The owner's hand labels on a sample (the blind third first), then agreement against those. Label the blind third in the labelling tool before opening any file in `evals/judge/v0/` (the drafts, Gemma's labels and the judge result files all carry verdicts for the blind answers), so that sample stays unanchored.
-2. The bias tests: swapping passage order and padding answers with filler (measured as how often the judge's own verdict flips, so no reference is needed), and a self-preference check.
+2. The judge's run-to-run noise floor (to read the bias flip rates against), and a self-preference check.
 3. Decisions on the code rule for faithfulness and on whether `【n】` counts as a citation, and a prompt revision after hand labels exist. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
 
-Raw files: `evals/judge/v0/judge-dev-*.json`, `judge-test-gemini-3.1-flash-lite.json`, `gemma-labels-*.json`.
+Raw files: `evals/judge/v0/judge-dev-*.json`, `judge-test-gemini-3.1-flash-lite.json`, `bias-gemini-3.1-flash-lite.json`, `gemma-labels-*.json`.
