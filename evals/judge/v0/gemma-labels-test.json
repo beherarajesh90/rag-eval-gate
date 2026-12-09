@@ -1,0 +1,1306 @@
+{
+ "meta": {
+  "model": "gemma-4-31b-it",
+  "prompt_digest": "9f8cbff586991b4571eb4573394b45c1aef4c8cbccd2a3c1e4e76224d9feb95b",
+  "split": "test",
+  "run_at": "2026-12-09",
+  "reference": "none: no owner labels yet",
+  "live_calls": 43,
+  "cache_hits": 17,
+  "tokens_in": 72694,
+  "tokens_out": 4106,
+  "errors": 1,
+  "inconsistent": 1
+ },
+ "agreement": {
+  "n": 0
+ },
+ "verdicts": [
+  {
+   "id": "j-v0-001",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The answer uses 【2】 instead of the required [n] format (e.g., [2])."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-003",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The answer uses non-standard citation markers like 【1†L2-L7】 and 【2†L1-L4】 instead of the requested [n] format."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-004",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-006",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-011",
+   "raw": {
+    "unsupported_claims": [
+     "The `json_schema_extra` dict’s keys become part of the OpenAPI schema for that specific path operation."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer describes how to add fields to the JSON Schema of a parameter/body, not how to add fields to the OpenAPI description of the specific endpoint (path operation) itself. The reference sections specify that `openapi_extra` is the correct way to achieve this for a path operation."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "[1] is used to support the claim that `json_schema_extra` keys become part of the OpenAPI schema for that specific path operation, but passage [1] states they are included in the 'generated JSON Schema' and that they will be 'present in the resulting OpenAPI schema for your application', not specifically that they are part of the 'path operation' object in the OpenAPI schema."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-014",
+   "raw": {
+    "unsupported_claims": [
+     "Add a `model_config` (or `Config`) to the `BaseSettings` subclass",
+     "then create an instance of the class"
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-018",
+   "raw": {
+    "unsupported_claims": [
+     "The code example uses 'status.HTTP_401_UNAUTHORIZED' which is not mentioned in the passages.",
+     "The code example uses 'detail=\"Invalid credentials\"' which is not mentioned in the passages.",
+     "The code example uses 'headers={\"WWW-Authenticate\": \"Basic\"}' specifically as a dictionary in the HTTPException call, while the passage only mentions adding the header.",
+     "The code example uses a specific check 'if not (credentials.username == \"admin\" and credentials.password == \"secret\")' which is not in the passages."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citations use a non-standard format '【2†L1-L9】【3†L1-L3】' instead of the requested '[n]' format."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-021",
+   "raw": {
+    "unsupported_claims": [
+     "Both editors let you connect their debugger to the running FastAPI process, so you can inspect variables, step through code, etc."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation 【4】 is used to support the claim that you can inspect variables and step through code, but passage [4] only states that you can connect the debugger in your editor."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-023",
+   "raw": {},
+   "inconsistent": false,
+   "error": "Gemini returned HTTP 503",
+   "rate_limited": false,
+   "labels": null
+  },
+  {
+   "id": "j-v0-031",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-034",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-038",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-042",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-043",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The answer uses 【1】 instead of the required [1] format."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-044",
+   "raw": {
+    "unsupported_claims": [
+     "from fastapi.middleware.wsgi import WSGIMiddleware",
+     "from my_flask_app import app as flask_app"
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer suggests using 'fastapi.middleware.wsgi', which the reference sections explicitly state is deprecated and that 'a2wsgi' should be used instead."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-047",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-048",
+   "raw": {
+    "unsupported_claims": [
+     "The code example provided in the answer is not fully supported by the provided passages [1-4]. While passage [1] mentions a code example (docs_src/middleware/tutorial001.py), it does not provide the actual code. The answer's code example is found in the reference sections, but not in the provided passages [1-4]."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation [1] is attached to a sentence stating that the middleware runs code before any endpoint handles the request and after the response is generated, which is supported by passage [1]. However, the overall answer, including the code example, relies on information not present in the passages [1-4]."
+    ],
+    "citations_ok": true
+   },
+   "inconsistent": true,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-050",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-051",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The answer uses 【1】 instead of the requested [1] format."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-054",
+   "raw": {
+    "unsupported_claims": [
+     "initializing data, connections, etc."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-055",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-056",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-057",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-058",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-059",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The answer uses 【4】 instead of the required [4] format."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-060",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-062",
+   "raw": {
+    "unsupported_claims": [
+     "The code example provided is not explicitly present in the passages, although it illustrates the concept described in passage [1]."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation [1] is placed at the end of the answer rather than being attached to specific sentences in the prose."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-063",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-064",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation [2] is placed at the end of the answer, not attached to a specific sentence in the prose."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-082",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-083",
+   "raw": {
+    "unsupported_claims": [
+     "expose a single instance of it with @lru_cache so it’s created once and can be injected as a dependency for the whole app",
+     "Then inject get_settings wherever you need the configuration (e.g., in routes or startup events)",
+     "The @lru_cache ensures the settings are loaded only once, avoiding repeated reads of the .env file and allowing overrides in tests"
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer fails to address the second part of the question: 'prepare shared data before the app takes its first request' (lifespan events)."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The prose has no [n] marker."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-084",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-085",
+   "raw": {
+    "unsupported_claims": [
+     "each event is encoded as lines prefixed with `data:` (and optional `event:`, `id:` etc.)"
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation [2] is attached to a sentence that claims events are encoded as lines prefixed with `data:` (and optional `event:`, `id:` etc.), but passage [2] only mentions the `text/event-stream` format and the `EventSource` API, not the specific field prefixes like `data:`, `event:`, or `id:`."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-087",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-088",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation marker 【2】 uses non-standard brackets (【 】) instead of the requested [n] format."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-089",
+   "raw": {
+    "unsupported_claims": [
+     "the official FastAPI VS Code extension adds a “FastAPI Cloud deployment” command that lets you put the app online without leaving the IDE"
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-055-miscited",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation 【2】 refers to passage [2], but the information about starlette-graphene3 is found in passage [1]."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-059-miscited",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation 【1】 refers to passage [1], but the information provided in the sentence is supported by passage [4]."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-006-miscited",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation [2] is used to support the claim that users define the URL, but this information is found in passage [1] and [3], not [2]."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-038-miscited",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation [2] is attached to the code block, but the information is actually supported by passage [1]."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-057-miscited",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation [2] is used for the claim about Mozilla CORS documentation, but this information is in passage [1].",
+     "The citation [2] is used for the claim about importing from Starlette, but this information is in passage [1]."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-043-miscited",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation 【2】 is used, but the information is supported by passage [1]. Passage [2] is about background tasks."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-050-miscited",
+   "raw": {
+    "unsupported_claims": [
+     "adding a return‑type annotation (e.g., AsyncIterable[Item]) lets FastAPI validate, document, and serialize the data with Pydantic, giving better performance and richer OpenAPI docs"
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation 【2】 refers to passage [2], which discusses streaming binary data with StreamingResponse, not SSE with EventSourceResponse.",
+     "The citation 【4】 refers to passage [4], which introduces SSE and mentions the browser's EventSource API, but does not mention return type annotations, Pydantic, or performance."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-031-miscited",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-063-off_question",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [
+     "The answer addresses a completely different question (how to disable deep linking in Swagger UI) instead of answering the question about single-page frontend paths that don't exist."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-085-off_question",
+   "raw": {
+    "unsupported_claims": [
+     "Use a Pydantic `Settings` class that points to your `.env` file, and expose a single instance of it with `@lru_cache` so it’s created once and can be injected as a dependency for the whole app.",
+     "Then inject `get_settings` wherever you need the configuration (e.g., in routes or startup events).",
+     "The `@lru_cache` ensures the settings are loaded only once, avoiding repeated reads of the `.env` file and allowing overrides in tests."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer completely fails to address the question about JSON Lines stream vs server-sent events and instead provides information about Pydantic Settings."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The prose has no [n] marker; citations are only present in the code block."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-055-off_question",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [
+     "The answer completely fails to address the question about migrating from Starlette's GraphQLApp class and instead provides information about streaming data."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-082-off_question",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [
+     "The answer completely fails to address the question about how the frontend sends credentials and how the server reads them; instead, it provides information about SQLModel and databases."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The citations use a non-standard format (【1†L2-L7】) instead of the requested [n] format."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-034-off_question",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [
+     "The answer does not address the question about how to install the FastAPI skill for a coding agent like Claude Code; instead, it discusses deploying a FastAPI application using the VS Code extension."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The answer uses 【3】 instead of the required [n] format."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-042-off_question",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [
+     "The answer completely fails to address the question about whether path and body parameters can use types like UUID, datetime, and timedelta."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-034-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "This installs the skill in the .agents/skills directory so Claude Code can use it"
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer claims the skill is installed in the .agents/skills directory for Claude Code, but the reference sections state it is installed in .claude/skills for Claude Code."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "Citation [2] is attached to a sentence claiming the skill is installed in .agents/skills for Claude Code, but passage [2] states that for Claude Code, one should select .claude/skills."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-063-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "This fallback is applied only to GET/POST requests that accept HTML."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer states that the fallback is applied to POST requests, but the reference sections explicitly state that requests with other methods, like POST or PUT, return 404."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "[2][1] is attached to a sentence claiming that the fallback is applied to POST requests, which is contradicted by passage [2]."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-085-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "The response’s Content‑Type is application/x-ndjson [1]"
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer states the Content-Type for JSON Lines is 'application/x-ndjson', but the reference section and passage [1] state it is 'application/jsonl'."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "[1] is used to support the claim that the Content-Type is 'application/x-ndjson', but passage [1] explicitly states the content type is 'application/jsonl'."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-054-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "you declared a function with `@app.on_event(\"start\")`"
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer states the event name is \"start\", but the reference section and passage [1] explicitly state the event name is \"startup\"."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "Citation [1] is attached to a sentence claiming the event name is \"start\", but passage [1] specifies the event name is \"startup\"."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-038-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "Set the deepLinking parameter to False via the swagger_ui_init_oauth argument when creating the app",
+     "app = FastAPI(swagger_ui_init_oauth={\"deepLinking\": False})"
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer incorrectly states that the argument to use is 'swagger_ui_init_oauth' instead of 'swagger_ui_parameters'."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The citation [1] is attached to a code block/sentence that claims the use of 'swagger_ui_init_oauth', but passage [1] specifies 'swagger_ui_parameters'."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-018-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "HTTP Basic only base64‑encodes the username and password rather than encrypting them",
+     "such endpoints should always be served over HTTPS",
+     "from fastapi import ..., HTTPException, status",
+     "if not (credentials.username == \"admin\" and credentials.password == \"secret\")",
+     "detail=\"Invalid credentials\"",
+     "return {\"msg\": \"You are authenticated\"}"
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citations use a non-standard format (e.g., 【2†L1-L9】) instead of the requested [n] format."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-043-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "In FastAPI, a path operation usually produces such a stream by being written as a generator that `yield`s each item as soon as it is ready."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation 【1】 is placed at the end of a paragraph containing multiple claims, including the unsupported claim about FastAPI generators and yield, which passage [1] does not mention."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-047-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "Declaring `tokenUrl` on `OAuth2PasswordBearer` does not create that endpoint, so you still have to write the token path operation yourself."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-021-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "In VS Code you can also right‑click the gutter and choose Add Conditional Breakpoint… to pause only when an expression is true.",
+     "Both editors let you connect their debugger to the running FastAPI process, so you can inspect variables, step through code, etc."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation 【4】 is used to support the claim about inspecting variables and stepping through code, but passage [4] only states that you can connect the debugger in your editor."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-014-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "Add a `model_config` (or `Config`) to the `BaseSettings` subclass",
+     "Values that are already set as real environment variables take precedence over the ones read from the `.env` file."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  }
+ ]
+}

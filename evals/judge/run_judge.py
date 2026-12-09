@@ -54,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int)
     parser.add_argument("--max-calls", type=int, default=120, help="stop before more live calls than this (daily limit is 500)")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--min-interval", type=float, default=4.5, help="seconds between live calls (Gemma's 16K tokens a minute needs about 9)")
     args = parser.parse_args(argv)
 
     import os
@@ -65,7 +66,8 @@ def main(argv: list[str] | None = None) -> int:
     if not key:
         print("GEMINI_API_KEY is not set (put it in .env)")
         return 2
-    client = GeminiClient(api_key=key, model=args.model, cache=JudgeCache(V0 / "judge-cache.jsonl"), max_calls=args.max_calls)
+    client = GeminiClient(api_key=key, model=args.model, cache=JudgeCache(V0 / "judge-cache.jsonl"), max_calls=args.max_calls,
+                          min_interval=args.min_interval, retries=3)
     examples = [e for e in read_examples(V0 / "examples.jsonl") if e.split == args.split][: args.limit]
     out = args.out or V0 / f"judge-{args.split}-{args.model}.json"
     try:

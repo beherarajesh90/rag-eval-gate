@@ -1,0 +1,1094 @@
+[
+ {
+  "id": "j-v0-001",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The answer uses 【2】 instead of the required [n] format (e.g., [2])."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-003",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The answer uses non-standard citation markers like 【1†L2-L7】 and 【2†L1-L4】 instead of the requested [n] format."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-005",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-009",
+  "differs_on": [
+   "faithful"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-012",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "A class instance, on the other hand, has explicit attributes, letting editors offer completion and static analysis."
+   ],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-016-unsupported",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "uv's Docker guide also shows using a build cache mount such as `--mount=type=cache,target=/root/.cache/uv` in `RUN` steps to speed up repeated image builds."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The answer uses 【1】 and 【3】 instead of the requested [1] and [3] format."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-017",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "The error occurs when an object that requires an event loop (e.g., a MotorClient) is created outside of an async context, so it becomes attached to the loop that was current at import time.",
+    "When the test runs on a different loop, the object is “attached to a different loop,” producing the RuntimeError",
+    "so they are bound to the loop that the test is using",
+    "By instantiating the objects within an async function (or any code that runs under the test’s event loop), the “different loop” mismatch is prevented"
+   ],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-018",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "The code example uses 'status.HTTP_401_UNAUTHORIZED' which is not mentioned in the passages.",
+    "The code example uses 'detail=\"Invalid credentials\"' which is not mentioned in the passages.",
+    "The code example uses 'headers={\"WWW-Authenticate\": \"Basic\"}' specifically as a dictionary in the HTTPException call, while the passage only mentions adding the header.",
+    "The code example uses a specific check 'if not (credentials.username == \"admin\" and credentials.password == \"secret\")' which is not in the passages."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citations use a non-standard format '【2†L1-L9】【3†L1-L3】' instead of the requested '[n]' format."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-018-unsupported",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "HTTP Basic only base64‑encodes the username and password rather than encrypting them",
+    "such endpoints should always be served over HTTPS",
+    "from fastapi import ..., HTTPException, status",
+    "if not (credentials.username == \"admin\" and credentials.password == \"secret\")",
+    "detail=\"Invalid credentials\"",
+    "return {\"msg\": \"You are authenticated\"}"
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citations use a non-standard format (e.g., 【2†L1-L9】) instead of the requested [n] format."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-019",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": false,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": false,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "The answer suggests using a 'reusable_check' function that depends on 'get_settings', which is not described in the provided passages.",
+    "The code example introduces 'pydantic.BaseSettings', which is not mentioned in the passages.",
+    "The code example introduces 'max_items' as a setting, which is not mentioned in the passages.",
+    "The code example introduces a 'reusable_check' function with logic (if settings.max_items < 10: raise ValueError), which is not mentioned in the passages.",
+    "The code example introduces a 'test_check' function and a '/some-endpoint' path operation, which are not mentioned in the passages.",
+    "The claim that 'the reusable_check will see the overridden settings' is an inference not explicitly stated in the provided passages."
+   ],
+   "correctness_problems": [
+    "The answer provides a solution based on overriding settings, which addresses a different problem (how to change settings for testing) rather than the specific question of how to give a reusable check a setting so it works with different values (which the reference section describes as using a callable instance/class with __call__)."
+   ],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-021-unsupported",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "In VS Code you can also right‑click the gutter and choose Add Conditional Breakpoint… to pause only when an expression is true.",
+    "Both editors let you connect their debugger to the running FastAPI process, so you can inspect variables, step through code, etc."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation 【4】 is used to support the claim about inspecting variables and stepping through code, but passage [4] only states that you can connect the debugger in your editor."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-025",
+  "differs_on": [
+   "faithful"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-027",
+  "differs_on": [
+   "correct",
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": false,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "The code example includes `openapi_url=None`, which is not mentioned in any of the provided passages.",
+    "The claim that setting `docs_url=None` disables Swagger UI and `redoc_url=None` disables ReDoc UI is not explicitly stated in the passages, although it is implied by the context of disabling automatic docs."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation [2] is placed at the end of the answer rather than being attached to specific sentences in the prose."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-028-off_question",
+  "differs_on": [
+   "faithful",
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": false,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": false,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [
+    "The answer completely fails to address the question ('Where can I learn how to test an app that uses a SQL database?') and instead provides information about using classes as dependencies to improve editor support."
+   ],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-032",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The answer uses 【1】 instead of the requested [1] format."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-033",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "each worker runs in its own process and can use a separate CPU core",
+    "letting the app handle more concurrent traffic",
+    "uvicorn myapp:app --host 0.0.0.0 --port 80 --workers 4",
+    "Adjust the number of workers to match the number of cores you want to utilize."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "[2][2] is redundant"
+   ]
+  }
+ },
+ {
+  "id": "j-v0-034-off_question",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": false,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": false,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [
+    "The answer does not address the question about how to install the FastAPI skill for a coding agent like Claude Code; instead, it discusses deploying a FastAPI application using the VS Code extension."
+   ],
+   "citation_problems": [
+    "The answer uses 【3】 instead of the required [n] format."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-037",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The answer uses 【1】 instead of the requested [1] format."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-039-unsupported",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "Header names are case‑insensitive in HTTP, so `X-My-Custom` and `x-my-custom` refer to the same header."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation [1] is placed at the end of the answer, not attached to specific sentences in the prose."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-041",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "The code example uses `min_length=3` and `description=\"The item name\"` for the `name` field, and `gt=0` and `description=\"Positive price\"` for the `price` field. While the passages mention `Field` is used for validation and metadata, they do not provide these specific values or this specific code example."
+   ],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-043",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The answer uses 【1】 instead of the required [1] format."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-043-unsupported",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "In FastAPI, a path operation usually produces such a stream by being written as a generator that `yield`s each item as soon as it is ready."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation 【1】 is placed at the end of a paragraph containing multiple claims, including the unsupported claim about FastAPI generators and yield, which passage [1] does not mention."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-050",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-050-miscited",
+  "differs_on": [
+   "faithful"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "adding a return‑type annotation (e.g., AsyncIterable[Item]) lets FastAPI validate, document, and serialize the data with Pydantic, giving better performance and richer OpenAPI docs"
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation 【2】 refers to passage [2], which discusses streaming binary data with StreamingResponse, not SSE with EventSourceResponse.",
+    "The citation 【4】 refers to passage [4], which introduces SSE and mentions the browser's EventSource API, but does not mention return type annotations, Pydantic, or performance."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-051",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The answer uses 【1】 instead of the requested [1] format."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-054",
+  "differs_on": [
+   "faithful"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "initializing data, connections, etc."
+   ],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-059",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The answer uses 【4】 instead of the required [4] format."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-062",
+  "differs_on": [
+   "faithful",
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "The code example provided is not explicitly present in the passages, although it illustrates the concept described in passage [1]."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation [1] is placed at the end of the answer rather than being attached to specific sentences in the prose."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-063",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-064",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation [2] is placed at the end of the answer, not attached to a specific sentence in the prose."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-066",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "Create the second FastAPI object and then call `app.mount(\"/your‑sub‑path\", sub_app)` on the main application."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation [1] is attached to the sentence 'This gives the sub‑app its own OpenAPI schema and docs UI while it runs under the chosen sub‑path of the main app', but the passage [1] only mentions that you can have a main app and mount sub-applications to have independent OpenAPI and docs UIs. It does not explicitly state that the sub-app runs under a chosen sub-path, although this is implied by the 'mount' terminology."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-066-unsupported",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "Requests under that prefix are passed to the sub‑application with the prefix stripped, so its own routes are declared without the `/your‑sub‑path` part.",
+    "Create the second FastAPI object and then call `app.mount(\"/your‑sub‑path\", sub_app)` on the main application."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation [1] is attached to the final sentence, but the sentence it supports contains claims about the OpenAPI schema and docs UI which are in passage [1], but also claims about the sub-path which are not explicitly detailed in passage [1] (though they are in the reference sections)."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-070",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation uses the format 【1】 instead of the requested [1]"
+   ]
+  }
+ },
+ {
+  "id": "j-v0-073",
+  "differs_on": [
+   "faithful",
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-073-miscited",
+  "differs_on": [
+   "faithful"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation 【4】 is used for a sentence that is supported by passage [2] and [3], but not by passage [4]. Passage [4] only discusses how to use response_class=HTMLResponse and does not mention that returning a Response directly bypasses validation or documentation."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-074",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "from fastapi.templating import Jinja2Templates",
+    "from fastapi.responses import HTMLResponse",
+    "from starlette.requests import Request",
+    "templates = Jinja2Templates(directory=\"templates\")",
+    "async def read_item(request: Request, id: str):",
+    "return templates.TemplateResponse(request=request, name=\"item.html\", context={\"id\": id},)"
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation [1][2] is placed at the end of the entire response rather than being attached to specific sentences in the prose."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-075",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "The code example `uvicorn myapp:app --host 0.0.0.0 --port 80 --workers 4` is not explicitly provided in the passages, although the use of `--workers` is mentioned."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citations [3][1] are placed at the end of the answer rather than attached to specific sentences in the prose."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-076",
+  "differs_on": [
+   "correct"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": false,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "The code example includes `UploadFile` and `File` imports and usage in the endpoint function, which are not mentioned in the provided passages [1], [2], [3], or [4]."
+   ],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-078",
+  "differs_on": [
+   "faithful"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "You can serve the JavaScript and CSS that the Swagger UI (or ReDoc) uses yourself by adding static-file routes in the same FastAPI app and then telling FastAPI to point the docs UI at those local files."
+   ],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-079",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": false,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": false,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "The `headers` dict adds the custom header to the HTTP reply, and because you are returning a `Response` object directly, FastAPI sends it unchanged to the client."
+   ],
+   "correctness_problems": [
+    "The answer fails to address the second part of the question: how to store a value in the browser (which refers to cookies, as shown in the reference sections)."
+   ],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-082",
+  "differs_on": [
+   "faithful"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-082-off_question",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": false,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": false,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [
+    "The answer completely fails to address the question about how the frontend sends credentials and how the server reads them; instead, it provides information about SQLModel and databases."
+   ],
+   "citation_problems": [
+    "The citations use a non-standard format (【1†L2-L7】) instead of the requested [n] format."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-085",
+  "differs_on": [
+   "correct"
+  ],
+  "claude_draft": {
+   "faithful": false,
+   "correct": false,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "each event is encoded as lines prefixed with `data:` (and optional `event:`, `id:` etc.)"
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation [2] is attached to a sentence that claims events are encoded as lines prefixed with `data:` (and optional `event:`, `id:` etc.), but passage [2] only mentions the `text/event-stream` format and the `EventSource` API, not the specific field prefixes like `data:`, `event:`, or `id:`."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-088",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation marker 【2】 uses non-standard brackets (【 】) instead of the requested [n] format."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-089",
+  "differs_on": [
+   "faithful",
+   "correct"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": false,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "the official FastAPI VS Code extension adds a “FastAPI Cloud deployment” command that lets you put the app online without leaving the IDE"
+   ],
+   "correctness_problems": [],
+   "citation_problems": []
+  }
+ }
+]

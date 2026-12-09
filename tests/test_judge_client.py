@@ -103,6 +103,49 @@ def test_a_blocked_or_unparseable_reply_is_an_error(tmp_path):
         _client(lambda r: garbled, tmp_path).generate_json("q", SCHEMA)
 
 
+def test_json_wrapped_in_stray_code_fences_is_accepted(tmp_path):
+    # Gemma 4 sometimes returns the JSON with a leading space and a closing ``` line.
+    fenced = httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": ' {"ok": true}\n```'}]}}]})
+    assert _client(lambda r: fenced, tmp_path).generate_json("q", SCHEMA) == {"ok": True}
+    opened = httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": '```json\n{"ok": false}\n```'}]}}]})
+    assert _client(lambda r: opened, tmp_path).generate_json("q2", SCHEMA) == {"ok": False}
+
+
+def test_a_server_overload_is_retried_with_backoff_then_succeeds(tmp_path):
+    state, sleeps = {"n": 0}, []
+
+    def handler(req):
+        state["n"] += 1
+        return httpx.Response(503, text="busy") if state["n"] < 3 else _reply({"ok": True})
+
+    c = _client(handler, tmp_path, retries=3)
+    c._sleep = sleeps.append
+    assert c.generate_json("q", SCHEMA) == {"ok": True}
+    assert state["n"] == 3 and c.live_calls == 1 and c.retried == 2
+    assert sleeps == [5.0, 10.0]
+
+
+def test_retries_run_out_and_a_rate_limit_is_never_retried(tmp_path):
+    state = {"n": 0}
+
+    def always_503(req):
+        state["n"] += 1
+        return httpx.Response(503, text="busy")
+
+    with pytest.raises(JudgeError, match="503"):
+        _client(always_503, tmp_path, retries=2).generate_json("q", SCHEMA)
+    assert state["n"] == 3  # the first try and two retries
+    state["n"] = 0
+
+    def limited(req):
+        state["n"] += 1
+        return httpx.Response(429, text="slow down")
+
+    with pytest.raises(JudgeError) as exc:
+        _client(limited, tmp_path, retries=3).generate_json("q", SCHEMA)
+    assert exc.value.rate_limited and state["n"] == 1
+
+
 def test_the_call_cap_stops_the_run_before_the_next_live_call(tmp_path):
     c = _client(lambda r: _reply({"ok": True}), tmp_path, max_calls=2)
     c.generate_json("1", SCHEMA)

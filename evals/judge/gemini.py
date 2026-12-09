@@ -25,9 +25,10 @@ API = "https://generativelanguage.googleapis.com/v1beta/models"
 class JudgeError(Exception):
     """A failed judge call, with a message that is safe to print (no key, no document text)."""
 
-    def __init__(self, message: str, rate_limited: bool = False) -> None:
+    def __init__(self, message: str, rate_limited: bool = False, transient: bool = False) -> None:
         super().__init__(message)
         self.rate_limited = rate_limited
+        self.transient = transient  # worth another try: server error, timeout, unparseable reply
 
 
 class BudgetExceeded(Exception):
@@ -36,6 +37,16 @@ class BudgetExceeded(Exception):
 
 class JudgeClient(Protocol):
     def generate_json(self, prompt: str, schema: dict[str, Any]) -> dict[str, Any]: ...
+
+
+def _strip_fences(text: str) -> str:
+    """Gemma 4 sometimes wraps the JSON in a ```json opener or leaves a stray closing ``` line."""
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1] if "\n" in text else ""
+    if text.endswith("```"):
+        text = text[:-3]
+    return text.strip()
 
 
 class JudgeCache:
@@ -73,6 +84,7 @@ class GeminiClient:
         max_calls: int | None = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
+        retries: int = 0,
     ) -> None:
         self._key = api_key
         self.model = model
@@ -82,8 +94,10 @@ class GeminiClient:
         self._max_calls = max_calls
         self._sleep = sleep
         self._clock = clock
+        self._retries = retries
         self._last_call: float | None = None
         self.live_calls = 0
+        self.retried = 0
         self.cache_hits = 0
         self.tokens_in = 0
         self.tokens_out = 0
@@ -105,10 +119,25 @@ class GeminiClient:
                 self._sleep(wait)
         self._last_call = self._clock()
         self.live_calls += 1
-        value = self._call(prompt, schema)
+        value = self._call_with_retries(prompt, schema)
         if self._cache:
             self._cache.put(key, value)
         return value
+
+    def _call_with_retries(self, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        """Retry a transient failure (server error, timeout, unparseable reply) with 5s, 10s, 20s... pauses.
+
+        A rate limit (429) is never retried: it means stop, not try again. A retry is not a new
+        logical call, so it does not use the run's call cap."""
+        for attempt in range(self._retries + 1):
+            try:
+                return self._call(prompt, schema)
+            except JudgeError as exc:
+                if exc.rate_limited or not exc.transient or attempt == self._retries:
+                    raise
+                self.retried += 1
+                self._sleep(5.0 * 2**attempt)
+        raise AssertionError("unreachable")  # pragma: no cover
 
     def _call(self, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
         body = {
@@ -118,9 +147,10 @@ class GeminiClient:
         try:
             r = self._http.post(f"{API}/{self.model}:generateContent", headers={"x-goog-api-key": self._key}, json=body)
         except httpx.HTTPError as exc:
-            raise JudgeError(f"Gemini request failed: {type(exc).__name__}") from None
+            raise JudgeError(f"Gemini request failed: {type(exc).__name__}", transient=True) from None
         if r.status_code != 200:
-            raise JudgeError(f"Gemini returned HTTP {r.status_code}", rate_limited=r.status_code == 429)
+            raise JudgeError(f"Gemini returned HTTP {r.status_code}", rate_limited=r.status_code == 429,
+                             transient=r.status_code >= 500)
         data = r.json()
         usage = data.get("usageMetadata", {})
         self.tokens_in += usage.get("promptTokenCount", 0)
@@ -132,9 +162,9 @@ class GeminiClient:
         parts = candidates[0].get("content", {}).get("parts") or []
         text = "".join(p.get("text", "") for p in parts)
         try:
-            value = json.loads(text)
+            value = json.loads(_strip_fences(text))
         except json.JSONDecodeError:
-            raise JudgeError("Gemini reply was not valid JSON") from None
+            raise JudgeError("Gemini reply was not valid JSON", transient=True) from None
         if not isinstance(value, dict):
             raise JudgeError("Gemini reply was not a JSON object")
         return value
