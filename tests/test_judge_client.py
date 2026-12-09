@@ -146,6 +146,19 @@ def test_retries_run_out_and_a_rate_limit_is_never_retried(tmp_path):
     assert exc.value.rate_limited and state["n"] == 1
 
 
+def test_every_http_attempt_counts_against_the_cap_retries_included(tmp_path):
+    requests = []
+
+    def always_503(req):
+        requests.append(1)
+        return httpx.Response(503, text="busy")
+
+    c = _client(always_503, tmp_path, retries=3, max_calls=3)
+    with pytest.raises(BudgetExceeded):
+        c.generate_json("q", SCHEMA)  # try 1, retry 1, retry 2 spend the cap; the next retry is refused
+    assert len(requests) == 3 and c.attempts == 3
+
+
 def test_the_call_cap_stops_the_run_before_the_next_live_call(tmp_path):
     c = _client(lambda r: _reply({"ok": True}), tmp_path, max_calls=2)
     c.generate_json("1", SCHEMA)

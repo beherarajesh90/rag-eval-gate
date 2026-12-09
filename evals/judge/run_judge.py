@@ -34,7 +34,8 @@ def run(client: Any, examples: list[Example], split: str, out: Path, today: str)
         "meta": {
             "model": client.model, "prompt_digest": PROMPT_DIGEST, "split": split, "run_at": today,
             "reference": "owner labels" if labelled else "none: no owner labels yet",
-            "live_calls": client.live_calls, "cache_hits": client.cache_hits,
+            "live_calls": client.live_calls, "attempts": client.attempts, "retried": client.retried,
+            "cache_hits": client.cache_hits,
             "tokens_in": client.tokens_in, "tokens_out": client.tokens_out,
             "errors": sum(bool(v.error) for v in verdicts), "inconsistent": sum(v.inconsistent for v in verdicts),
         },

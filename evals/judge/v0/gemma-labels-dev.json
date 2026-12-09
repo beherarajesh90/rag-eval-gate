@@ -5,11 +5,13 @@
   "split": "dev",
   "run_at": "2026-12-09",
   "reference": "none: no owner labels yet",
-  "live_calls": 37,
-  "cache_hits": 25,
-  "tokens_in": 70100,
-  "tokens_out": 3432,
-  "errors": 2,
+  "live_calls": 2,
+  "attempts": 3,
+  "retried": 1,
+  "cache_hits": 60,
+  "tokens_in": 3967,
+  "tokens_out": 291,
+  "errors": 0,
   "inconsistent": 0
  },
  "agreement": {
@@ -428,11 +430,24 @@
   },
   {
    "id": "j-v0-035",
-   "raw": {},
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The answer uses 【2】 instead of the requested [2] format."
+    ],
+    "citations_ok": false
+   },
    "inconsistent": false,
-   "error": "Gemini returned HTTP 503",
+   "error": "",
    "rate_limited": false,
-   "labels": null
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
   },
   {
    "id": "j-v0-037",
@@ -653,11 +668,29 @@
   },
   {
    "id": "j-v0-068",
-   "raw": {},
+   "raw": {
+    "unsupported_claims": [
+     "converts non‑JSON‑compatible values such as ... (or `UUID`, etc.)",
+     "returns a plain Python `dict` that can be stored directly in a JSON‑only store",
+     "item = Item(title=\"example\", timestamp=datetime.utcnow())",
+     "json_compatible = jsonable_encoder(item)   # -> {'title': 'example', 'timestamp': '2026-12-06T12:34:56.789Z', 'description': None}"
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citations use a non-standard format 【1†L1-L9】【1†L19-L23】 instead of the requested [1] format."
+    ],
+    "citations_ok": false
+   },
    "inconsistent": false,
-   "error": "Gemini returned HTTP 503",
+   "error": "",
    "rate_limited": false,
-   "labels": null
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
   },
   {
    "id": "j-v0-069",

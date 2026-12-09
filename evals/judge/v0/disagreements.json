@@ -67,27 +67,6 @@
   }
  },
  {
-  "id": "j-v0-009",
-  "differs_on": [
-   "faithful"
-  ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": []
-  }
- },
- {
   "id": "j-v0-012",
   "differs_on": [
    "citations_ok"
@@ -250,28 +229,25 @@
   }
  },
  {
-  "id": "j-v0-021-unsupported",
+  "id": "j-v0-023",
   "differs_on": [
    "citations_ok"
   ],
   "claude_draft": {
-   "faithful": false,
+   "faithful": true,
    "correct": true,
    "citations_ok": true
   },
   "gemma": {
-   "faithful": false,
+   "faithful": true,
    "correct": true,
    "citations_ok": false
   },
   "gemma_reasons": {
-   "unsupported_claims": [
-    "In VS Code you can also right‑click the gutter and choose Add Conditional Breakpoint… to pause only when an expression is true.",
-    "Both editors let you connect their debugger to the running FastAPI process, so you can inspect variables, step through code, etc."
-   ],
+   "unsupported_claims": [],
    "correctness_problems": [],
    "citation_problems": [
-    "The citation 【4】 is used to support the claim about inspecting variables and stepping through code, but passage [4] only states that you can connect the debugger in your editor."
+    "The answer uses markers like 【1†L1-L3】 and 【3†L13-L15】 instead of the required [n] format (e.g., [1], [3])."
    ]
   }
  },
@@ -294,33 +270,6 @@
    "unsupported_claims": [],
    "correctness_problems": [],
    "citation_problems": []
-  }
- },
- {
-  "id": "j-v0-027",
-  "differs_on": [
-   "correct",
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": false,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [
-    "The code example includes `openapi_url=None`, which is not mentioned in any of the provided passages.",
-    "The claim that setting `docs_url=None` disables Swagger UI and `redoc_url=None` disables ReDoc UI is not explicitly stated in the passages, although it is implied by the context of disabling automatic docs."
-   ],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The citation [2] is placed at the end of the answer rather than being attached to specific sentences in the prose."
-   ]
   }
  },
  {
@@ -371,34 +320,6 @@
   }
  },
  {
-  "id": "j-v0-033",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [
-    "each worker runs in its own process and can use a separate CPU core",
-    "letting the app handle more concurrent traffic",
-    "uvicorn myapp:app --host 0.0.0.0 --port 80 --workers 4",
-    "Adjust the number of workers to match the number of cores you want to utilize."
-   ],
-   "correctness_problems": [],
-   "citation_problems": [
-    "[2][2] is redundant"
-   ]
-  }
- },
- {
   "id": "j-v0-034-off_question",
   "differs_on": [
    "citations_ok"
@@ -420,6 +341,29 @@
    ],
    "citation_problems": [
     "The answer uses 【3】 instead of the required [n] format."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-035",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "claude_draft": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The answer uses 【2】 instead of the requested [2] format."
    ]
   }
  },
@@ -490,75 +434,6 @@
    "unsupported_claims": [
     "The code example uses `min_length=3` and `description=\"The item name\"` for the `name` field, and `gt=0` and `description=\"Positive price\"` for the `price` field. While the passages mention `Field` is used for validation and metadata, they do not provide these specific values or this specific code example."
    ],
-   "correctness_problems": [],
-   "citation_problems": []
-  }
- },
- {
-  "id": "j-v0-043",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The answer uses 【1】 instead of the required [1] format."
-   ]
-  }
- },
- {
-  "id": "j-v0-043-unsupported",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [
-    "In FastAPI, a path operation usually produces such a stream by being written as a generator that `yield`s each item as soon as it is ready."
-   ],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The citation 【1】 is placed at the end of a paragraph containing multiple claims, including the unsupported claim about FastAPI generators and yield, which passage [1] does not mention."
-   ]
-  }
- },
- {
-  "id": "j-v0-050",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
    "correctness_problems": [],
    "citation_problems": []
   }
@@ -659,32 +534,6 @@
   }
  },
  {
-  "id": "j-v0-062",
-  "differs_on": [
-   "faithful",
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [
-    "The code example provided is not explicitly present in the passages, although it illustrates the concept described in passage [1]."
-   ],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The citation [1] is placed at the end of the answer rather than being attached to specific sentences in the prose."
-   ]
-  }
- },
- {
   "id": "j-v0-063",
   "differs_on": [
    "citations_ok"
@@ -703,29 +552,6 @@
    "unsupported_claims": [],
    "correctness_problems": [],
    "citation_problems": []
-  }
- },
- {
-  "id": "j-v0-064",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The citation [2] is placed at the end of the answer, not attached to a specific sentence in the prose."
-   ]
   }
  },
  {
@@ -780,51 +606,6 @@
   }
  },
  {
-  "id": "j-v0-070",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The citation uses the format 【1】 instead of the requested [1]"
-   ]
-  }
- },
- {
-  "id": "j-v0-073",
-  "differs_on": [
-   "faithful",
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": []
-  }
- },
- {
   "id": "j-v0-073-miscited",
   "differs_on": [
    "faithful"
@@ -875,54 +656,6 @@
    "citation_problems": [
     "The citation [1][2] is placed at the end of the entire response rather than being attached to specific sentences in the prose."
    ]
-  }
- },
- {
-  "id": "j-v0-075",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [
-    "The code example `uvicorn myapp:app --host 0.0.0.0 --port 80 --workers 4` is not explicitly provided in the passages, although the use of `--workers` is mentioned."
-   ],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The citations [3][1] are placed at the end of the answer rather than attached to specific sentences in the prose."
-   ]
-  }
- },
- {
-  "id": "j-v0-076",
-  "differs_on": [
-   "correct"
-  ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": false,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [
-    "The code example includes `UploadFile` and `File` imports and usage in the endpoint function, which are not mentioned in the provided passages [1], [2], [3], or [4]."
-   ],
-   "correctness_problems": [],
-   "citation_problems": []
   }
  },
  {
@@ -992,31 +725,6 @@
    "unsupported_claims": [],
    "correctness_problems": [],
    "citation_problems": []
-  }
- },
- {
-  "id": "j-v0-082-off_question",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": false,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": false,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [
-    "The answer completely fails to address the question about how the frontend sends credentials and how the server reads them; instead, it provides information about SQLModel and databases."
-   ],
-   "citation_problems": [
-    "The citations use a non-standard format (【1†L2-L7】) instead of the requested [n] format."
-   ]
   }
  },
  {

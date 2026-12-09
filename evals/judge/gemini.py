@@ -96,7 +96,8 @@ class GeminiClient:
         self._clock = clock
         self._retries = retries
         self._last_call: float | None = None
-        self.live_calls = 0
+        self.live_calls = 0  # logical calls that missed the cache
+        self.attempts = 0  # HTTP requests sent, retries included; this is what the cap limits
         self.retried = 0
         self.cache_hits = 0
         self.tokens_in = 0
@@ -111,8 +112,7 @@ class GeminiClient:
         if self._cache and (hit := self._cache.get(key)) is not None:
             self.cache_hits += 1
             return hit
-        if self._max_calls is not None and self.live_calls >= self._max_calls:
-            raise BudgetExceeded(f"call cap of {self._max_calls} reached")
+        self._check_cap()
         if self._last_call is not None:
             wait = self._min_interval - (self._clock() - self._last_call)
             if wait > 0:
@@ -124,12 +124,19 @@ class GeminiClient:
             self._cache.put(key, value)
         return value
 
+    def _check_cap(self) -> None:
+        if self._max_calls is not None and self.attempts >= self._max_calls:
+            raise BudgetExceeded(f"call cap of {self._max_calls} reached")
+
     def _call_with_retries(self, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
         """Retry a transient failure (server error, timeout, unparseable reply) with 5s, 10s, 20s... pauses.
 
-        A rate limit (429) is never retried: it means stop, not try again. A retry is not a new
-        logical call, so it does not use the run's call cap."""
+        A rate limit (429) is never retried: it means stop, not try again. Every attempt counts
+        against the run's cap, so retries cannot push a run past the limit it was given."""
         for attempt in range(self._retries + 1):
+            if attempt:
+                self._check_cap()
+            self.attempts += 1
             try:
                 return self._call(prompt, schema)
             except JudgeError as exc:

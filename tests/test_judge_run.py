@@ -19,6 +19,8 @@ class _Fake:
     model = "fake-model"
     live_calls = 2
     cache_hits = 0
+    attempts = 5
+    retried = 3
     tokens_in = 10
     tokens_out = 4
 
@@ -34,6 +36,7 @@ def test_result_file_records_model_prompt_digest_verdicts_and_agreement_with_the
     data = json.loads(out.read_text(encoding="utf-8"))
     assert data["meta"]["model"] == "fake-model" and len(data["meta"]["prompt_digest"]) == 64 and data["meta"]["run_at"] == "2026-12-06"
     assert data["meta"]["reference"] == "owner labels" and data["meta"]["live_calls"] == 2
+    assert data["meta"]["attempts"] == 5 and data["meta"]["retried"] == 3  # the cap counts attempts, so the file shows them
     assert [v["id"] for v in data["verdicts"]] == ["a", "b", "c"]
     assert data["agreement"]["n"] == 2 and summary["agreement"]["faithful"]["agreement"] == 0.5
 

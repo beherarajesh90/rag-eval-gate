@@ -5,11 +5,13 @@
   "split": "test",
   "run_at": "2026-12-09",
   "reference": "none: no owner labels yet",
-  "live_calls": 43,
-  "cache_hits": 17,
-  "tokens_in": 72694,
-  "tokens_out": 4106,
-  "errors": 1,
+  "live_calls": 1,
+  "attempts": 1,
+  "retried": 0,
+  "cache_hits": 59,
+  "tokens_in": 1406,
+  "tokens_out": 105,
+  "errors": 0,
   "inconsistent": 1
  },
  "agreement": {
@@ -194,11 +196,24 @@
   },
   {
    "id": "j-v0-023",
-   "raw": {},
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The answer uses markers like 【1†L1-L3】 and 【3†L13-L15】 instead of the required [n] format (e.g., [1], [3])."
+    ],
+    "citations_ok": false
+   },
    "inconsistent": false,
-   "error": "Gemini returned HTTP 503",
+   "error": "",
    "rate_limited": false,
-   "labels": null
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
   },
   {
    "id": "j-v0-031",
