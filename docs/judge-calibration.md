@@ -18,7 +18,7 @@ This is the first calibration of the answer judge. It is **not** a human calibra
 | correct | 0.90 [0.72, 1.00] | 0.72 [0.45, 0.93] |
 | citations_ok | 0.39 [0.16, 0.62] | 0.19 [0.00, 0.41] |
 
-`gemini-3.1-flash-lite` has the higher kappa on every metric, so it is the judge. The intervals overlap, so this is modest evidence, not a proven gap. The 3.5 model also needed 6 retries on 62 calls and the 3.1 model none.
+`gemini-3.1-flash-lite` has the higher kappa on every metric, so it is the judge. Both models judged the same 62 answers, so the comparison is paired (D17): the kappa difference, resampling the same answers for both models, is +0.29 [+0.10, +0.48] on faithful and +0.20 [+0.02, +0.41] on citations_ok, which excludes zero, and +0.18 [−0.13, +0.50] on correct, which does not. The 3.5 model also needed 6 retries on 62 calls and the 3.1 model none. The 3.1 model returned a verdict that contradicted its own evidence list on 2 dev answers and 1 test answer; those are included in the agreement figures.
 
 ## Test: the chosen judge, run once
 
@@ -31,13 +31,16 @@ This is the first calibration of the answer judge. It is **not** a human calibra
 ## What the numbers say
 
 - **Correct** is judged reliably. It agrees with the reference on 59 of 60 test answers.
-- **Faithful** and **citations_ok** are moderate. The pattern is the same on dev and test: the judge says yes where the reference says no (9 and 17 of 60 on test), and almost never the reverse (3 and 1). The judge is too lenient, most on citations. On faithful the leniency is mostly code the passages do not show, which is the strictness question the owner has not yet settled; on citations it misses markers that point at a passage that does not support the sentence.
+- **Faithful** and **citations_ok** are moderate. The pattern is the same on dev and test: the judge says yes where the reference says no (9 and 17 of 60 on test), and almost never the reverse (3 and 1). The judge is too lenient.
+- **Why the judge is lenient on faithful** (read from the 9 test cases where the judge said yes and the reference said no): 8 of the 9 answers contain code, but the reference's stated reason is about code in only 3 of them (j-v0-018, 048 and 062). The other 6 are claims in the prose that the passages do not state, for example a "FastAPI Cloud deployment" command in the VS Code extension (j-v0-089). So the leniency is not mainly about code; the judge also lets unsupported prose claims through.
+- **Why the judge is lenient on citations_ok** (the 17 test cases): 7 are the reference penalising the fullwidth `【2】` marker form that gpt-oss writes, which the judge accepts; 3 are about marker placement (a single marker at the end of the answer, or none in the prose); 7 are a marker attached to a sentence its passage does not support. The app itself accepts `【n】` as a citation, so whether that format counts as a fault is a rule the owner has not decided. A clear rule would likely raise the agreement on citations_ok more than any prompt change.
+- **Without any labels:** on the answers built to be wrong by rule, the judge rejected 9 of the 12 with moved citations (citations_ok false) and all 10 answers paired with another question's answer (correct false), across dev and test. Gemma caught 11 of 12 and 10 of 10. A moved citation can occasionally land on a passage that still supports the sentence, so 9 of 12 is not always three judge errors.
 - **What this does not show:** whether the judge matches a person. Judge and reference are both Google models given the same prompt, which inflates agreement, and the reference itself agrees with Claude's drafts at kappa 0.80, 0.91 and 0.35 on the three metrics, so the citations rule is read differently even between models.
 
 ## What is still needed
 
-1. The owner's hand labels on a sample (the blind third first, labelled before opening any model labels), then agreement against those.
-2. The bias tests: swapping passage order, padding answers with filler, and a self-preference check.
-3. A decision on the code rule for faithfulness, and a prompt revision after hand labels exist. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
+1. The owner's hand labels on a sample (the blind third first), then agreement against those. Label the blind third in the labelling tool before opening any file in `evals/judge/v0/` (the drafts, Gemma's labels and the judge result files all carry verdicts for the blind answers), so that sample stays unanchored.
+2. The bias tests: swapping passage order and padding answers with filler (measured as how often the judge's own verdict flips, so no reference is needed), and a self-preference check.
+3. Decisions on the code rule for faithfulness and on whether `【n】` counts as a citation, and a prompt revision after hand labels exist. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
 
 Raw files: `evals/judge/v0/judge-dev-*.json`, `judge-test-gemini-3.1-flash-lite.json`, `gemma-labels-*.json`.
