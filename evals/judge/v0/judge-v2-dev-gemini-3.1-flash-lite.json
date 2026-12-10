@@ -1,0 +1,1337 @@
+{
+ "meta": {
+  "model": "gemini-3.1-flash-lite",
+  "prompt_digest": "924358d1c7d9b99046aaaa468def669280864fd6fbb1f00e7e00713f88b4d58f",
+  "split": "dev",
+  "run_at": "2026-12-10",
+  "reference": "Gemma 4 31B labels (LLM labels, no human review; rubric v2, labelled with prompt 924358d)",
+  "live_calls": 62,
+  "attempts": 62,
+  "retried": 0,
+  "cache_hits": 0,
+  "tokens_in": 135749,
+  "tokens_out": 5000,
+  "errors": 0,
+  "inconsistent": 4
+ },
+ "agreement": {
+  "n": 62,
+  "faithful": {
+   "n": 62,
+   "agreement": 0.7258064516129032,
+   "kappa": 0.4202,
+   "kappa_ci": [
+    0.199,
+    0.6247
+   ],
+   "human_true_rate": 0.5645161290322581,
+   "judge_true_rate": 0.7096774193548387,
+   "confusion": {
+    "tp": 31,
+    "fp": 13,
+    "fn": 4,
+    "tn": 14
+   }
+  },
+  "correct": {
+   "n": 62,
+   "agreement": 0.9354838709677419,
+   "kappa": 0.7933,
+   "kappa_ci": [
+    0.524,
+    0.955
+   ],
+   "human_true_rate": 0.8064516129032258,
+   "judge_true_rate": 0.8064516129032258,
+   "confusion": {
+    "tp": 48,
+    "fp": 2,
+    "fn": 2,
+    "tn": 10
+   }
+  },
+  "citations_ok": {
+   "n": 62,
+   "agreement": 0.8548387096774194,
+   "kappa": 0.4899,
+   "kappa_ci": [
+    0.1692,
+    0.7496
+   ],
+   "human_true_rate": 0.7903225806451613,
+   "judge_true_rate": 0.8709677419354839,
+   "confusion": {
+    "tp": 47,
+    "fp": 7,
+    "fn": 2,
+    "tn": 6
+   }
+  }
+ },
+ "verdicts": [
+  {
+   "id": "j-v0-002",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-005",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-007",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-008",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-009",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-010",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-012",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-015",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-016",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-017",
+   "raw": {
+    "unsupported_claims": [
+     "The claim that the error occurs because the object is created 'outside of an async context' and 'becomes attached to the loop that was current at import time' is an explanation of the underlying technical cause not explicitly stated in the provided passage, though it is a correct technical interpretation of the provided tip."
+    ],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": true,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-019",
+   "raw": {
+    "unsupported_claims": [
+     "The answer uses 'from pydantic import BaseSettings', but the provided passages do not mention 'BaseSettings' or importing it from 'pydantic'."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-020",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-024",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-025",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-027",
+   "raw": {
+    "unsupported_claims": [
+     "The code example suggests setting openapi_url=None to disable the OpenAPI schema endpoint, which is not mentioned in the provided passages.",
+     "The code example implies that setting docs_url=None and redoc_url=None is sufficient to disable the docs, but the passages do not explain how to serve the files yourself, only that you must disable the automatic ones first."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer fails to explain how to actually host the files yourself (e.g., using StaticFiles and custom route handlers), which is the core of the user's question and is detailed in the reference sections."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-028",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-029",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-030",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-032",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-033",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-035",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-037",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-039",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-040",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-041",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-045",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-046",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-049",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-052",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-065",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-066",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-067",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-068",
+   "raw": {
+    "unsupported_claims": [
+     "The mention of 'UUID' as a non-JSON-compatible value is not explicitly stated in the provided passages, although it is mentioned in passage [3] as a type that needs conversion."
+    ],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": true,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-069",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-070",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-071",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-073",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-074",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-075",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-076",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-077",
+   "raw": {
+    "unsupported_claims": [
+     "The claim that if you pass an already-created instance of a class, FastAPI 'simply uses the provided object as-is and injects it' is unsupported. The provided reference section (docs/en/docs/advanced/advanced-dependencies.md#a-callable-instance) explicitly states that if an instance is passed, FastAPI uses the __call__ method to check for parameters and to pass a value to the path operation function."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer incorrectly claims that if an already-configured object (instance) is passed, FastAPI does not call any method. The reference section on 'A callable instance' clarifies that FastAPI uses the __call__ method of that instance."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The second paragraph cites [2] and [4] for the claim that FastAPI does not call any method when an instance is provided, but these passages do not support that claim; in fact, the provided reference section on 'A callable instance' contradicts it."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-078",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-079",
+   "raw": {
+    "unsupported_claims": [
+     "The answer claims that passing a headers dictionary to a Response subclass allows you to store 'any other value you want the browser to receive' in the context of the question asking how to store a value in the browser (which implies cookies/storage). While headers can store values, the provided code example only sets a header and does not demonstrate storing a value in the browser (like a cookie) as requested."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The user asked how to store a value in the browser (typically implying cookies) while building the response object. The answer only addresses custom headers and fails to explain how to store a value (e.g., using set_cookie) in the browser."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-080",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-073-miscited",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-069-miscited",
+   "raw": {
+    "unsupported_claims": [
+     "The answer cites [4] and [3] for the claim that dataclasses can be used as a response_model, but passage [4] discusses RedirectResponse and passage [3] discusses default_response_class. The correct passages for this claim are [1] and [2]."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer cites incorrect passages for the claim made."
+    ],
+    "correct": true,
+    "citation_problems": [
+     "The citation markers [4] and [3] do not support the claim that dataclasses can be used as a response_model; the correct citations would be [1] or [2]."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": true,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-019-miscited",
+   "raw": {
+    "unsupported_claims": [
+     "The answer claims that 'BaseSettings' is the class to inherit from for settings, but the provided passages only show 'Settings' being used without specifying it inherits from 'BaseSettings'."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation [3] is used to support dependency overrides, but passage [3] discusses lru_cache and does not mention dependency overrides (which are in [1]).",
+     "The citation [4] is used to support lru_cache, but passage [4] discusses callable instances and does not mention lru_cache (which is in [2] and [3])."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-041-miscited",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citations [3] and [4] do not support the claim that Pydantic's Field is used for validation and metadata; those passages discuss form models and do not mention Field."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-012-off_question",
+   "raw": {
+    "unsupported_claims": [
+     "The answer provides information about using uv with Docker, which is completely unrelated to the question about returning a dict from a dependency."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer fails to address the question entirely, providing information about Docker and uv instead of explaining why returning a dict from a dependency is less convenient than returning a class instance."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The citations provided support the claims about Docker and uv, but since the answer does not address the question, the citations are irrelevant to the user's query."
+    ],
+    "citations_ok": true
+   },
+   "inconsistent": true,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-045-off_question",
+   "raw": {
+    "unsupported_claims": [
+     "The answer provides information about using the .path attribute in templates, which is irrelevant to the user's question about setting a cookie when returning a JSONResponse."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer completely fails to address the user's question about setting a cookie when returning a JSONResponse, instead providing information about URL paths in templates."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The citation [1] is attached to a sentence about URL paths, which is irrelevant to the question asked."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-027-off_question",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [
+     "The answer completely fails to address the user's question about hosting API documentation assets locally, instead providing information about class dependencies which is irrelevant to the question asked."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-028-off_question",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [
+     "The answer fails to address the question asked. The user asked where to learn how to test an app that uses a SQL database, but the answer provides information about using classes as dependencies instead."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-025-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "The answer claims openapi_examples was added in 0.100.0, but the passage states it was added in 0.103.0."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer contains a factual error regarding the version number in which the feature was introduced."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-030-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "The claim that pwdlib uses bcrypt is not supported by the passages; passage [2] states it supports many algorithms and recommends Argon2."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer incorrectly claims pwdlib uses bcrypt, whereas the documentation explicitly recommends Argon2."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The citation [2] is attached to the claim that pwdlib uses bcrypt, which is not supported by passage [2]."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-037-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "The answer claims the callback notification is sent via a 'GET request', whereas passage [1] explicitly states it is done by sending a 'POST request'."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer incorrectly identifies the callback method as a GET request, contradicting the provided passage [1]."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-070-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "The answer claims the behavior changed in version 0.120.0, whereas the passage states it changed in version 0.122.0."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer contains a factual error regarding the version number (0.120.0 instead of 0.122.0)."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-035-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "The answer claims that Waitress is an ASGI server that can run a FastAPI app, but the provided passages do not mention Waitress."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer includes an unsupported server (Waitress) which is not mentioned in the provided documentation as an alternative for FastAPI."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The citation [2] is used to support the entire list, but the inclusion of 'Waitress' is not supported by passage [2]."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-010-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "Optional has been part of the standard typing module since Python 3.5"
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-016-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "uv's Docker guide also shows using a build cache mount such as --mount=type=cache,target=/root/.cache/uv in RUN steps to speed up repeated image builds."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-066-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "Requests under that prefix are passed to the sub‑application with the prefix stripped, so its own routes are declared without the /your‑sub‑path part."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-039-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "Header names are case‑insensitive in HTTP, so X-My-Custom and x-my-custom refer to the same header."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-067-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "The claim that you can create the client in a pytest fixture with 'with TestClient(app) as client: yield client' to run the lifespan once per fixture scope is not explicitly stated in the provided passages."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The answer only provides a single citation [1] at the very end, which does not cover the entire prose, specifically the claim about pytest fixtures."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  }
+ ]
+}

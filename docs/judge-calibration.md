@@ -1,6 +1,6 @@
 # Judge calibration (interim: measured against LLM labels, no human review)
 
-**All figures on this page were produced under rubric v1.** The label rules have since changed (D22: `【n】` counts as a citation, and scaffolding code needs no support), so they will be replaced by v2 figures; until then do not read them as describing the current judge.
+**Current figures are the rubric v2 ones** (D22: `【n】` counts as a citation, and scaffolding code needs no support); see "Rubric v2" below. The sections before it were produced under rubric v1 and are kept as the record of how the judge was chosen. `gemini-3.1-flash-lite` stays the judge; the evidence for picking it over 3.5 is from v1.
 
 This is the first calibration of the answer judge. It is **not** a human calibration. The reference labels were written by Gemma 4 31B, not by a person (D21), so every number below means "agreement with another model's labels". The owner's hand check on a sample is what would turn this into a human-calibrated claim, and this page will be redone then.
 
@@ -81,10 +81,29 @@ On the answers built to be wrong by rule, DeepSeek caught 12 of 12 moved citatio
 - All three models got the same prompt, so the comparison is about model family, not about the prompt.
 - The comparison uses all 122 answers, because nothing is chosen from it. The test split alone is reported as a secondary figure.
 
+## Rubric v2: the judge (120 of 122 answers; the last two wait for the daily limit)
+
+The judge against each labeler, all answers judged so far:
+
+| Metric | vs Gemma: kappa [95%] | vs DeepSeek: kappa [95%] | Gap (Gemma minus DeepSeek), paired | Yes-rates: judge / Gemma / DeepSeek |
+|---|---|---|---|---|
+| faithful | 0.50 [0.34, 0.64] | 0.44 [0.30, 0.58] | +0.06 [−0.04, +0.15] | 0.73 / 0.61 / 0.55 |
+| correct | 0.86 [0.73, 0.95] | 0.80 [0.66, 0.92] | +0.06 [−0.06, +0.19] | 0.77 / 0.78 / 0.74 |
+| citations_ok | 0.61 [0.43, 0.78] | 0.39 [0.23, 0.55] | +0.22 [+0.09, +0.35] | 0.83 / 0.74 / 0.62 |
+
+Read by the rule fixed above:
+
+- **citations_ok:** the judge agrees with Gemma more than with DeepSeek, and the gap excludes zero. The judge's yes-rate also sits closer to Gemma's, so this is **consistent with shared family or shared leniency; the two cannot be separated**. It is not reported as proven inflation.
+- **faithful and correct:** no evidence of inflation. (On the test split alone faithful does show a gap, +0.15 [+0.03, +0.27]; it is a secondary figure with the same yes-rate caveat.)
+
+**Without any labels:** the judge rejected 9 of the 12 moved citations and 10 of 10 swapped answers (DeepSeek 12 and 10, Gemma 10 and 10).
+
+**What this means for the 80 real answers.** These are the answered golden questions, so the judge's yes-rates on them are what a headline number would show: faithful 0.90, correct 0.91, citations_ok 0.98. The labelers say faithful 0.69 and 0.66, correct 0.93 and 0.88, citations_ok 0.90 and 0.75. The judge is close on correct and **much too lenient on faithful**: it would overstate faithfulness by more than 20 points against either labeler. Until hand labels say who is right, the judge's absolute faithful and citations_ok rates must not be published as quality figures; its use is catching changes between runs, and correct is the metric it can carry.
+
 ## What is still needed
 
 1. The owner's hand labels on a sample (the blind third first), then agreement against those. Label the blind third in the labelling tool before opening any file in `evals/judge/v0/` (the drafts, Gemma's labels and the judge result files all carry verdicts for the blind answers), so that sample stays unanchored.
 2. The judge's run-to-run noise floor (to read the bias flip rates against), and a self-preference check.
-3. Rubric v2 figures (dev, test, bias probes and the noise floor). The code rule and the `【n】` question are decided (D22). The test split has now informed a rule change (the `【n】` question came to light by reading its errors), so v2 test figures are not a clean held-out result and must say so. Any prompt revision beyond the rules waits for hand labels. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
+3. The rest of the v2 figures: two unjudged answers, the bias probes and the noise floor. The code rule and the `【n】` question are decided (D22). The test split has now informed a rule change (the `【n】` question came to light by reading its errors), so v2 test figures are not a clean held-out result and must say so. Any prompt revision beyond the rules waits for hand labels. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
 
 Raw files: `evals/judge/v0/judge-dev-*.json`, `judge-test-gemini-3.1-flash-lite.json`, `bias-gemini-3.1-flash-lite.json`, `gemma-labels-*.json`.

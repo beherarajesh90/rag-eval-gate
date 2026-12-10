@@ -362,3 +362,9 @@ Gemma relabelled under rubric v2, and the owner allowed a cheap paid model on Op
 The advisor asked for a check that the rule change moved only what it should. It did, mostly: citations_ok flipped on 27 of 122 answers (25 to yes, 21 of those with `【】` markers), correct on 1, faithful on only 2. I had expected the scaffolding rule to move faithfulness more; it did not, at least for Gemma.
 
 The two labelers agree at kappa 0.82 on faithful, 0.84 on correct and 0.52 on citations_ok, and `compare_labels` now compares them instead of comparing Gemma with Claude's v1-rule drafts, which would have mixed rules. The judge's own v2 figures are not run yet; they wait for the daily limit on the judge model.
+
+## P2b: the judge under rubric v2 (2026-12-10)
+
+The v2 dev and test runs went out on the requests left before the daily reset and judged 120 of 122 answers; the last request hit a 429 and one was never sent. Against Gemma the judge's kappa is 0.50 faithful, 0.86 correct and 0.61 citations_ok; against DeepSeek 0.44, 0.80 and 0.39. Only the citations gap excludes zero, and by the rule written before these numbers existed it cannot be told apart from shared leniency, because the judge also says yes at a rate closer to Gemma's.
+
+The finding that matters for the project: on the 80 real golden answers the judge says 90% are faithful, while the two labelers say 69% and 66%. It is close on correct. So the judge's faithfulness and citation rates are not quality figures yet, and the CI gate in P3 should lean on correct and treat the others as change detectors, read against the noise floor that is still to be measured. `evals/judge/noise.py` is written and tested for that: it sends the same prompts again with no cache, so it can neither report cached replies as zero noise nor overwrite the replies behind the committed results.
