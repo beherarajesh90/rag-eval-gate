@@ -12,6 +12,9 @@ jobs:
   retrieval:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
     env:
       MODEL_CACHE_DIR: ${{ github.workspace }}/models
       HF_HUB_DISABLE_TELEMETRY: "1"
@@ -42,6 +45,11 @@ jobs:
       - name: Summary
         if: always()
         run: test -f gate.md && cat gate.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Comment on the pull request
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test -f gate.md && gh pr comment ${{ github.event.pull_request.number }} --body-file gate.md || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

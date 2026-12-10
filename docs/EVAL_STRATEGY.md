@@ -113,7 +113,7 @@ Consequences: the judge runs on Gemini (a different provider and model family fr
 
 Flake check before declaring P3 done: rerun the gate 10 times on a neutral change; require zero false failures.
 
-Done 2026-12-10 on commit `bde3a51`: both workflows (`retrieval-check` and `ci-smoke`) were run once and then rerun 10 times, 22 runs in all, and every one passed. This covers variation between runners (unit tests, dense embeddings, bootstrap). It does not cover generator or judge randomness, because CI replays committed replies.
+Done 2026-12-10 on commit `bde3a51`: both workflows (`retrieval-check` and `ci-smoke`) were run once and then rerun 10 times, 22 runs in all, and every one passed. The retrieval evaluation searches at its own fixed depths, so `retrieval-check` cannot see a change to `TOP_K`; only `ci-smoke` notices it, by failing closed on cache misses. This covers variation between runners (unit tests, dense embeddings, bootstrap). It does not cover generator or judge randomness, because CI replays committed replies.
 
 ## Failure-to-eval loop
 
