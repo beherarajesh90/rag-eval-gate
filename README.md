@@ -15,7 +15,7 @@ Question answering over the FastAPI documentation with numbered citations, and a
 | Model and chunking choices | chosen by a staged bake-off and an ablation on dev, confirmed once on test |
 | Answer quality (faithfulness, correctness, citations, abstention) | abstention and citations are checked by rule; an LLM judge scores correctness and is compared with two LLM labelers, **no human yet**. Its faithfulness rate is far more lenient than theirs and is not quoted ([calibration](docs/judge-calibration.md)) |
 | Judge calibration against human labels (Cohen's kappa) | **not yet** (P2) |
-| CI gate on answers, not only retrieval | built: the 52 dev questions, gated on rules and the judge's `correct`. It catches about 4 newly wrong answers of 47, not less; not yet shown blocking a real prompt regression |
+| CI gate on answers, not only retrieval | built: the 52 dev questions, gated on rules and the judge's `correct`. It catches about 4 newly wrong answers of 47, not less; shown failing a retrieval regression ([pull request #1](https://github.com/beherarajesh90/rag-eval-gate/pull/1)), not yet a prompt regression |
 | Prompt injection | 9 deterministic cases, one run: 6 passed; hardening the prompt is P2 (see below) |
 
 The golden labels have not been reviewed by a human. Claude drafted the 94 questions and a separate Claude agent, with a fresh context, checked every one: 50 accepted, 44 corrected, 6 rejected. Drafter and reviewer share a model family, so they can share blind spots (decision D18 in `docs/DECISIONS.md`). Treat the numbers below as model-labelled until a human spot check is published.
@@ -98,6 +98,10 @@ No answer cited a passage number that was not given. Both passage attacks plante
 - It fails only when the served system's metric drops by more than 0.05 **and** the paired interval of the drop excludes 0 (`python -m evals.ci_gate evals/results/baseline.json evals/results/latest.json --system served`). A threshold alone would flake on noise; a significance test alone would fail on tiny real drops.
 - The `served` system is built by the same class and settings as the live backend, so the gate checks what is deployed.
 - The baseline changes only in its own commit.
+
+`.github/workflows/ci-smoke.yml` replays the 52 dev questions from committed model replies, with no secrets, and fails when a rule-based verdict or the judge's `correct` drops, or when a reply is missing.
+
+Both post their table as a pull request comment. [Pull request #1](https://github.com/beherarajesh90/rag-eval-gate/pull/1) is a deliberate bad change: it raises the score a dense result needs from 0.64 to 0.80. All unit tests pass, the retrieval check fails on all three metrics (recall@4 0.845 to 0.714), and the smoke check fails because the changed passages have no cached answers. Both workflows also passed 10 reruns of one unchanged commit.
 
 ## Architecture
 
@@ -184,7 +188,7 @@ The local default is `RETRIEVAL=hybrid`; add `RETRIEVAL=dense` to `.env` to matc
 - **Done:** walking skeleton (P0); loaders, chunking, hybrid and dense retrieval, golden v0, ablation, retrieval gate (P1); Qdrant Cloud and the model bake-off (P1e); `/evals`, streaming chat, thumbs feedback, PII redaction (P5); thumbs-down to golden-set candidates (P6); saved answers for the example questions (P4); the Ingestion Lab's load, chunk and retrieve steps (P1b).
 - **Next:**
   - P2: answer metrics, an LLM judge from a different provider than the generator, calibrated against human labels on a held-out split, plus bias tests and the closed-book row.
-  - P3: the answer gate (a cached smoke set on pull requests, the full set nightly).
+  - P3: the nightly full run (the pull-request gate is built).
   - P4: Turnstile, tracing; P2 also hardens the prompt against the injection failures.
 - **Later:** the Lab's audit step (P3b), URL ingestion with SSRF checks, dense retrieval in the Lab.
 
