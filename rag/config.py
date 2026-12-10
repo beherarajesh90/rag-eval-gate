@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 
-# When BM25 finds nothing, dense results count only if the top cosine reaches this (see Settings).
+# The top cosine that dense results must reach before they count (see Settings).
 MIN_DENSE_SCORE = 0.64
 
 RETRIEVAL_MODES = ("bm25", "hybrid", "dense")
