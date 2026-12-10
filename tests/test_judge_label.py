@@ -1,6 +1,7 @@
 """Owner labelling tool for judge examples (P2b): blind first, draft hidden for blind, one line per answer."""
 
 from evals.judge.label import label
+from evals.judge.rubric import RUBRIC_VERSION
 from evals.judge.schema import Example, Labels, Passage, read_examples, write_examples
 
 
@@ -32,7 +33,8 @@ def test_blind_examples_come_first_and_show_no_draft(tmp_path):
     assert left == 0 and {e.id: e.human for e in out} == {"a": Labels(True, True, True), "b": Labels(True, True, False)}
 
 
-def test_enter_accepts_the_draft_but_not_for_a_blind_example(tmp_path):
+def test_enter_accepts_the_draft_but_not_for_a_blind_example(tmp_path, monkeypatch):
+    monkeypatch.setattr("evals.judge.label.DRAFT_RUBRIC_VERSION", RUBRIC_VERSION)  # drafts written under the current rules
     left, out, shown = _run(tmp_path, [_ex("a", draft=Labels(True, False, True)), _ex("b", blind=True)], ["", "ynn", ""])
     by = {e.id: e for e in out}
     assert by["b"].human == Labels(True, False, False)
@@ -100,3 +102,14 @@ def test_the_label_rules_are_shown_at_the_start_and_on_request_and_match_the_jud
     _, _, shown = _run(tmp_path, [_ex("a")], ["h", "yyy"])
     assert shown.count(RUBRIC) == 2  # once at the start, once for h
     assert RUBRIC in PROMPT_TEMPLATE
+
+
+def test_enter_does_not_accept_a_draft_written_under_older_rules(tmp_path):
+    left, out, shown = _run(tmp_path, [_ex("a", draft=Labels(False, True, True))], ["", "yyy"])
+    assert out[0].human == Labels(True, True, True) and out[0].label_origin == "human_corrected"
+    assert "needs y or n" in shown and left == 0
+
+
+def test_every_owner_label_records_the_rubric_version_it_was_made_under(tmp_path):
+    _, out, _ = _run(tmp_path, [_ex("a"), _ex("b", blind=True)], ["yyy", "yyn"])
+    assert [e.rubric_version for e in out] == [RUBRIC_VERSION, RUBRIC_VERSION]

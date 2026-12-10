@@ -62,6 +62,7 @@ class Example:
     drafted_by: str
     reviewed_by: str
     status: str
+    rubric_version: str = ""  # the rubric the human labels were made under (D22); empty until labelled
 
 
 def final_labels(example: Example) -> Labels | None:

@@ -5,6 +5,7 @@ import pytest
 from evals.judge import calibrate
 from evals.judge.gemini import JudgeError
 from evals.judge.judge import PROMPT_DIGEST, SCHEMA, Verdict, judge_example, render_prompt, run_judge
+from evals.judge.rubric import RUBRIC_VERSION
 from evals.judge.schema import Example, Labels, Passage
 
 
@@ -14,6 +15,7 @@ def _ex(id="j1", answer="Do it [1].", human=None):
         passages=(Passage(1, "docs/a.md", "x", "Passage one text."), Passage(2, "docs/b.md", "y", "Passage two text.")),
         reference=(Passage(0, "docs/a.md", "x", "Reference text."),), draft=Labels(True, True, True), human=human,
         blind=False, label_origin="llm_drafted", drafted_by="claude", reviewed_by="", status="draft",
+        rubric_version=RUBRIC_VERSION if human else "",
     )
 
 

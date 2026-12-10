@@ -87,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
 
         raw, _, digest = gemma_labels()
         reference = {i: Labels(**v) for i, v in raw.items()}
-        reference_name = f"Gemma 4 31B labels (LLM labels, no human review; labelled with prompt {digest[:7]})"
+        reference_name = f"Gemma 4 31B labels (LLM labels, no human review; rubric {RUBRIC_VERSION}, labelled with prompt {digest[:7]})"
     try:
         payload = run(client, examples, args.split, out, dt.date.today().isoformat(), reference, reference_name)
     except BudgetExceeded as exc:

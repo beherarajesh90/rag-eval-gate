@@ -2,16 +2,17 @@
 
 import json
 
+from evals.judge.rubric import RUBRIC_VERSION
 from evals.judge.run_judge import run
 from evals.judge.schema import Example, Labels, Passage
 
 
-def _ex(id, split="dev", human=None):
+def _ex(id, split="dev", human=None, version=RUBRIC_VERSION):
     return Example(
         id=id, source_id="v0-001", split=split, kind="real", perturbation="", question="Q?", answer="A [1].",
         passages=(Passage(1, "docs/a.md", "x", "text"),), reference=(Passage(0, "docs/a.md", "x", "ref"),),
         draft=Labels(True, True, True), human=human, blind=False, label_origin="llm_drafted", drafted_by="claude",
-        reviewed_by="", status="accepted" if human else "draft",
+        reviewed_by="", status="accepted" if human else "draft", rubric_version=version if human else "",
     )
 
 
@@ -71,3 +72,11 @@ def test_owner_labels_are_not_used_when_a_reference_is_given(tmp_path):
     ex = _ex("a", human=Labels(False, False, False))
     run(_Fake(), [ex], split="dev", out=out, today="2026-12-09", reference={"a": Labels(True, True, True)}, reference_name=GEMMA)
     assert json.loads(out.read_text(encoding="utf-8"))["agreement"]["faithful"]["agreement"] == 1.0
+
+
+def test_owner_labels_made_under_another_rubric_are_left_out_and_counted(tmp_path):
+    out = tmp_path / "r.json"
+    examples = [_ex("a", human=Labels(True, True, True)), _ex("old", human=Labels(False, False, False), version="v1")]
+    run(_Fake(), examples, split="dev", out=out, today="2026-12-10")
+    agreement = json.loads(out.read_text(encoding="utf-8"))["agreement"]
+    assert agreement["n"] == 1 and agreement["skipped_other_rubric"] == 1 and agreement["faithful"]["agreement"] == 1.0

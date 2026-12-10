@@ -3,8 +3,9 @@
 Usage: python -m evals.judge.label evals/judge/v0/examples.jsonl
 
 The three letters answer, in order: faithful? correct? citations_ok? (y or n each). Blind examples
-come first and show no draft: label them from the text alone. For the rest, Enter accepts
-Claude's draft (shown with its note); type your own letters to correct it. `p` shows the full
+come first and show no draft: label them from the text alone. For the rest, Claude's draft is
+shown with its note; type your own letters. Enter accepts a draft only when the drafts were
+written under the current rubric (they were not: they follow the older, stricter code rule). `p` shows the full
 passages, `s` skips, `x` rejects an example that is broken, `q` quits. Every decision is
 written at once, so quitting loses nothing and a rerun resumes where you stopped.
 """
@@ -19,7 +20,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
-from evals.judge.rubric import RUBRIC
+from evals.judge.rubric import DRAFT_RUBRIC_VERSION, RUBRIC, RUBRIC_VERSION
 from evals.judge.schema import METRICS, Example, Labels, read_examples, write_examples
 
 PREVIEW = 500
@@ -58,6 +59,8 @@ def label(path: Path, *, ask: Callable[[str], str], show: Callable[[str], None],
     left = lambda: sum(e.status == "draft" for e in examples)  # noqa: E731
     show(f"{left()} to label ({sum(e.status == 'draft' and e.blind for e in examples)} blind, shown first)")
     show("The rules, as the judge gets them:\n" + RUBRIC)
+    # A draft written under older rules is shown for information only: accepting it would record the old rule as yours.
+    enter_accepts = DRAFT_RUBRIC_VERSION == RUBRIC_VERSION
     for rank, idx in enumerate(order, start=1):
         e = examples[idx]
         if e.status != "draft":
@@ -65,7 +68,7 @@ def label(path: Path, *, ask: Callable[[str], str], show: Callable[[str], None],
         position = f"{rank} of {len(examples)}"
         show(_describe(e, notes.get(e.id, ""), position))
         while True:
-            reply = ask(HELP_BLIND if e.blind else HELP).strip()
+            reply = ask(HELP if enter_accepts and not e.blind else HELP_BLIND).strip()
             low = reply.lower()
             if low == "q":
                 return left()
@@ -79,15 +82,17 @@ def label(path: Path, *, ask: Callable[[str], str], show: Callable[[str], None],
                 continue
             if low == "x":
                 examples[idx] = replace(e, status="rejected", reviewed_by="owner")
-            elif low == "" and e.draft is not None:
-                examples[idx] = replace(e, human=e.draft, status="accepted", label_origin="human_reviewed", reviewed_by="owner")
+            elif low == "" and e.draft is not None and enter_accepts:
+                examples[idx] = replace(e, human=e.draft, status="accepted", label_origin="human_reviewed", reviewed_by="owner",
+                                        rubric_version=RUBRIC_VERSION)
             else:
                 labels = _parse(low)
                 if labels is None:
                     show("needs y or n three times, for example yyn")
                     continue
                 origin = "human_written" if e.blind else ("human_reviewed" if labels == e.draft else "human_corrected")
-                examples[idx] = replace(e, human=labels, status="accepted", label_origin=origin, reviewed_by="owner")
+                examples[idx] = replace(e, human=labels, status="accepted", label_origin=origin, reviewed_by="owner",
+                                        rubric_version=RUBRIC_VERSION)
             write_examples(examples, path)
             break
     return left()

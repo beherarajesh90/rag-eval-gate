@@ -6,6 +6,7 @@ another (D22), and each version has its own result files.
 """
 
 RUBRIC_VERSION = "v2"
+DRAFT_RUBRIC_VERSION = "v1"  # the version Claude's drafts in examples.jsonl were written under
 
 RUBRIC = """faithful: yes only if every factual claim in the answer is supported by the passages the system was given. Code makes claims too: the library functions, classes, parameters, decorators and settings it uses, with their arguments, defaults and return behaviour, must be stated in a passage or follow directly from one. Scaffolding that says nothing about the library needs no support: variable names, example values, creating the app object, imports of names the passages use, and print statements. A claim is supported if a passage says it or it follows directly from what a passage says. Leaving out detail is fine; adding a fact the passages do not state is not.
 correct: yes only if the answer addresses what the question asks and nothing in it contradicts the reference sections. Leaving out detail is fine; answering a different question or contradicting the reference is not.
