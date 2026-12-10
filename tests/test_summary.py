@@ -114,3 +114,36 @@ def test_summary_splits_test_recall_by_question_wording():
 def test_summary_without_per_question_rows_has_no_paired_section():
     s = sm.build(*_tiny())
     assert "paired" not in s["retrieval"]["test"] and "by_phrasing" not in s["retrieval"]["test"]
+
+
+def test_summary_carries_the_judge_agreement_the_calibration_report_states():
+    """The same figures as the v2 table in docs/judge-calibration.md."""
+    j = sm.build_from_files()["judge"]
+    assert j["model"] == "gemini-3.1-flash-lite" and j["n"] == 122 and j["real_n"] == 80
+    m = {r["metric"]: r for r in j["metrics"]}
+    assert m["faithful"]["kappa"]["gemma"] == [0.515, 0.36, 0.671]
+    assert m["correct"]["kappa"]["gemma"] == [0.857, 0.735, 0.954]
+    assert m["citations_ok"]["kappa"]["deepseek"] == [0.383, 0.224, 0.544]
+    assert m["faithful"]["caught"] == {"gemma": [28, 49], "deepseek": [29, 56]}
+    assert m["faithful"]["real_yes"] == {"judge": 0.9, "gemma": 0.688, "deepseek": 0.662}
+
+
+def test_summary_carries_the_gate_baseline_and_the_bad_change_it_failed():
+    s = sm.build_from_files()
+    g = s["gate"]
+    rows = {r["metric"]: r for r in g["answers"]}
+    assert rows["cites_gold"] == {"metric": "cites_gold", "n": 47, "value": 0.723, "gated": True}
+    assert rows["correct"]["value"] == 0.83 and rows["faithful"]["gated"] is False
+    demo = g["demo"]
+    assert demo["pull_request"].endswith("/pull/1") and demo["smoke"] == {"not_run": 29, "of": 52}
+    # the "before" column of the demonstration is the committed retrieval baseline
+    served = s["retrieval"]["dev"]["systems"]["served"], s["retrieval"]["test"]["systems"]["served"]
+    n = s["retrieval"]["dev"]["n"], s["retrieval"]["test"]["n"]
+    for metric, row in demo["retrieval"]["metrics"].items():
+        assert abs((served[0][metric][0] * n[0] + served[1][metric][0] * n[1]) / sum(n) - row["before"]) < 0.002
+        assert row["delta"][2] < 0 and abs(row["after"] - row["before"] - row["delta"][0]) < 0.002
+
+
+def test_summary_without_judge_or_gate_inputs_omits_them():
+    s = sm.build(*_tiny())
+    assert "judge" not in s and "gate" not in s

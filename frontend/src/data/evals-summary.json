@@ -1138,5 +1138,202 @@
     0.085
    ]
   }
- ]
+ ],
+ "judge": {
+  "model": "gemini-3.1-flash-lite",
+  "n": 122,
+  "real_n": 80,
+  "metrics": [
+   {
+    "metric": "faithful",
+    "kappa": {
+     "gemma": [
+      0.515,
+      0.36,
+      0.671
+     ],
+     "deepseek": [
+      0.456,
+      0.308,
+      0.606
+     ]
+    },
+    "caught": {
+     "gemma": [
+      28,
+      49
+     ],
+     "deepseek": [
+      29,
+      56
+     ]
+    },
+    "real_yes": {
+     "judge": 0.9,
+     "gemma": 0.688,
+     "deepseek": 0.662
+    }
+   },
+   {
+    "metric": "correct",
+    "kappa": {
+     "gemma": [
+      0.857,
+      0.735,
+      0.954
+     ],
+     "deepseek": [
+      0.799,
+      0.659,
+      0.915
+     ]
+    },
+    "caught": {
+     "gemma": [
+      24,
+      26
+     ],
+     "deepseek": [
+      25,
+      31
+     ]
+    },
+    "real_yes": {
+     "judge": 0.912,
+     "gemma": 0.925,
+     "deepseek": 0.875
+    }
+   },
+   {
+    "metric": "citations_ok",
+    "kappa": {
+     "gemma": [
+      0.613,
+      0.418,
+      0.77
+     ],
+     "deepseek": [
+      0.383,
+      0.224,
+      0.544
+     ]
+    },
+    "caught": {
+     "gemma": [
+      18,
+      31
+     ],
+     "deepseek": [
+      18,
+      47
+     ]
+    },
+    "real_yes": {
+     "judge": 0.975,
+     "gemma": 0.9,
+     "deepseek": 0.75
+    }
+   }
+  ]
+ },
+ "gate": {
+  "threshold": 0.05,
+  "answers": [
+   {
+    "metric": "answered",
+    "n": 47,
+    "value": 0.894,
+    "gated": true
+   },
+   {
+    "metric": "gold_in_context",
+    "n": 47,
+    "value": 0.723,
+    "gated": true
+   },
+   {
+    "metric": "cites_gold",
+    "n": 47,
+    "value": 0.723,
+    "gated": true
+   },
+   {
+    "metric": "valid_citations",
+    "n": 42,
+    "value": 1.0,
+    "gated": true
+   },
+   {
+    "metric": "abstained",
+    "n": 5,
+    "value": 1.0,
+    "gated": true
+   },
+   {
+    "metric": "correct",
+    "n": 47,
+    "value": 0.83,
+    "gated": true
+   },
+   {
+    "metric": "faithful",
+    "n": 42,
+    "value": 0.905,
+    "gated": false
+   },
+   {
+    "metric": "citations_ok",
+    "n": 42,
+    "value": 0.976,
+    "gated": false
+   }
+  ],
+  "demo": {
+   "source": "Check comments on the pull request, second push (commit 68859d0)",
+   "pull_request": "https://github.com/beherarajesh90/rag-eval-gate/pull/1",
+   "date": "2026-12-10",
+   "change": "A dense result must score 0.80 instead of 0.64 before it counts",
+   "retrieval": {
+    "n": 84,
+    "metrics": {
+     "recall@4": {
+      "before": 0.845,
+      "after": 0.714,
+      "delta": [
+       -0.131,
+       -0.214,
+       -0.048
+      ]
+     },
+     "mrr@10": {
+      "before": 0.75,
+      "after": 0.644,
+      "delta": [
+       -0.106,
+       -0.171,
+       -0.041
+      ]
+     },
+     "ndcg@10": {
+      "before": 0.751,
+      "after": 0.656,
+      "delta": [
+       -0.095,
+       -0.157,
+       -0.038
+      ]
+     }
+    }
+   },
+   "smoke": {
+    "not_run": 29,
+    "of": 52
+   },
+   "flake_check": {
+    "commit": "bde3a51",
+    "runs": 22,
+    "failures": 0
+   }
+  }
+ }
 }

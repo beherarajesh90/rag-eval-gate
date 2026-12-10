@@ -17,7 +17,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from evals.judge.calibrate import agreement
+from evals.judge.rubric import RUBRIC_VERSION
+from evals.judge.schema import METRICS as JUDGE_METRICS
+from evals.judge.schema import read_examples
 from evals.metrics.stats import bootstrap_ci, paired_delta
+from evals.smoke.gate import GATED, REPORTED
 
 RESULTS = Path(__file__).resolve().parent / "results"
 TARGET = RESULTS.parents[1] / "frontend" / "src" / "data" / "evals-summary.json"
@@ -25,6 +30,11 @@ METRICS = ("recall@4", "mrr@10", "ndcg@10")
 STAGES = ("dense", "sparse", "fusion", "rerank")
 SERVED = "served"
 ABLATION_REFERENCE = "heading"
+EVALS = RESULTS.parent
+JUDGE_MODEL = "gemini-3.1-flash-lite"
+# File name per split of the judge's verdicts and of the two LLM labelers (rubric v2).
+LABEL_FILES = {"judge": f"judge-{RUBRIC_VERSION}-{{}}-{JUDGE_MODEL}.json", "gemma": f"gemma-labels-{RUBRIC_VERSION}-{{}}.json",
+               "deepseek": f"labels-{RUBRIC_VERSION}-deepseek-v4.1-flash-{{}}.json"}
 
 
 def _r(x: Any) -> Any:
@@ -100,7 +110,47 @@ def _paired_and_phrasing(systems: dict[str, Any], split: str) -> dict[str, Any]:
     return out
 
 
-def build(baseline: dict, bakeoff_dev: dict, bakeoff_test: dict, ablation: dict) -> dict[str, Any]:
+def judge_summary(v0: Path = EVALS / "judge" / "v0") -> dict[str, Any]:
+    """The judge against each LLM labeler over every answer (docs/judge-calibration.md). No human labels yet."""
+    labels: dict[str, dict[str, Any]] = {}
+    for who, pattern in LABEL_FILES.items():
+        labels[who] = {}
+        for split in ("dev", "test"):
+            data = json.loads((v0 / pattern.format(split)).read_text(encoding="utf-8"))
+            labels[who].update({v["id"]: v["labels"] for v in data["verdicts"] if v["labels"]})
+    examples = [e for e in read_examples(v0 / "examples.jsonl") if all(e.id in labels[w] for w in labels)]
+    ids = [e.id for e in examples]
+    real = [e.id for e in examples if e.kind == "real"]  # answers the demo's generator really gave
+    refs = ("gemma", "deepseek")
+    rows = []
+    for m in JUDGE_METRICS:
+        column = {who: [labels[who][i][m] for i in ids] for who in labels}
+        kappa, caught = {}, {}
+        for ref in refs:
+            a = agreement(column[ref], column["judge"])
+            kappa[ref] = _r([a["kappa"], *a["kappa_ci"]])
+            wrong = [i for i in ids if not labels[ref][i][m]]
+            caught[ref] = [sum(not labels["judge"][i][m] for i in wrong), len(wrong)]
+        rows.append({"metric": m, "kappa": kappa, "caught": caught,
+                     "real_yes": {who: _r(sum(labels[who][i][m] for i in real) / len(real)) for who in labels}})
+    return {"model": JUDGE_MODEL, "n": len(ids), "real_n": len(real), "metrics": rows}
+
+
+def gate_summary(smoke_baseline: dict, demo: dict) -> dict[str, Any]:
+    """What the pull-request gate compares against, and the deliberate bad change it failed."""
+    answers = []
+    for metric in (*GATED, *REPORTED):
+        values = [r["metrics"][metric] for r in smoke_baseline["per_question"]
+                  if r["status"] == "ok" and r["metrics"][metric] is not None]
+        if values:
+            answers.append({"metric": metric, "n": len(values), "value": _r(sum(values) / len(values)), "gated": metric in GATED})
+    return {"threshold": max(GATED.values()), "answers": answers, "demo": demo}
+
+
+def build(
+    baseline: dict, bakeoff_dev: dict, bakeoff_test: dict, ablation: dict,
+    judge: dict | None = None, gate: dict | None = None,
+) -> dict[str, Any]:
     retrieval = {}
     for split in ("test", "dev"):
         systems = {n: s["aggregate"][split]["all"] for n, s in baseline["systems"].items() if split in s["aggregate"]}
@@ -148,12 +198,14 @@ def build(baseline: dict, bakeoff_dev: dict, bakeoff_test: dict, ablation: dict)
         "retrieval": retrieval,
         "bakeoff": {"stages": stages, "confirm": confirm},
         "ablation": abl,
-    }
+    } | ({"judge": judge} if judge else {}) | ({"gate": gate} if gate else {})
 
 
 def build_from_files(results: Path = RESULTS) -> dict[str, Any]:
     load = lambda name: json.loads((results / name).read_text(encoding="utf-8"))
-    return build(load("baseline.json"), load("bakeoff-dev.json"), load("bakeoff-test.json"), load("ablation-dev.json"))
+    smoke = json.loads((results.parent / "smoke" / "baseline.json").read_text(encoding="utf-8"))
+    return build(load("baseline.json"), load("bakeoff-dev.json"), load("bakeoff-test.json"), load("ablation-dev.json"),
+                 judge=judge_summary(results.parent / "judge" / "v0"), gate=gate_summary(smoke, load("gate-demo.json")))
 
 
 def main(argv: list[str] | None = None) -> int:

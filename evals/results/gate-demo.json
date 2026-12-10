@@ -1,0 +1,16 @@
+{
+ "source": "Check comments on the pull request, second push (commit 68859d0)",
+ "pull_request": "https://github.com/beherarajesh90/rag-eval-gate/pull/1",
+ "date": "2026-12-10",
+ "change": "A dense result must score 0.80 instead of 0.64 before it counts",
+ "retrieval": {
+  "n": 84,
+  "metrics": {
+   "recall@4": {"before": 0.845, "after": 0.714, "delta": [-0.131, -0.214, -0.048]},
+   "mrr@10": {"before": 0.75, "after": 0.644, "delta": [-0.106, -0.171, -0.041]},
+   "ndcg@10": {"before": 0.751, "after": 0.656, "delta": [-0.095, -0.157, -0.038]}
+  }
+ },
+ "smoke": {"not_run": 29, "of": 52},
+ "flake_check": {"commit": "bde3a51", "runs": 22, "failures": 0}
+}

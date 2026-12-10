@@ -7,7 +7,7 @@ import styles from "./evals.module.css";
 
 export const metadata: Metadata = {
   title: "Evaluation results · Ask the FastAPI docs",
-  description: "Retrieval results, model bake-off and chunking ablation behind the FastAPI docs demo.",
+  description: "Retrieval results, model bake-off, answer judge and CI gate behind the FastAPI docs demo.",
 };
 
 const REPO = "https://github.com/beherarajesh90/rag-eval-gate";
@@ -22,6 +22,15 @@ const STAGE_TITLE: Record<string, string> = {
   sparse: "Sparse (keyword) model",
   fusion: "Dense alone or fused with sparse",
   rerank: "Reranker",
+};
+
+const METRIC_LABEL: Record<string, string> = {
+  answered: "Answerable questions answered",
+  gold_in_context: "Correct section given to the model",
+  cites_gold: "Correct section cited",
+  valid_citations: "Citations point at given passages",
+  abstained: "Unanswerable questions refused",
+  correct: "Answer correct (judge)",
 };
 
 type BakeoffRow = {
@@ -46,6 +55,9 @@ export default function EvalsPage() {
   const rows = retrievalRows(test.systems as Record<string, Metrics>, summary.served_system);
   const confirm = summary.bakeoff.confirm;
   const multiHop = test.multi_hop;
+  const judge = summary.judge;
+  const gate = summary.gate;
+  const demo = gate.demo;
 
   return (
     <main className={styles.main}>
@@ -274,17 +286,137 @@ export default function EvalsPage() {
       </section>
 
       <section>
+        <h2>The answer judge, against other models&apos; labels</h2>
+        <p className={styles.note}>
+          A language model ({judge.model}) judges each answer. It was compared with labels from two other models, Gemma 4
+          31B and DeepSeek V4.1 Flash, on {judge.n} answers, {judge.n - judge.real_n} of them built to be wrong. No person
+          has labelled these answers yet, so this shows how far models agree, not who is right. Cohen&apos;s kappa is 1
+          for full agreement and 0 for chance.
+        </p>
+        <IntervalChart
+          title="Judge agreement (kappa) with 95% interval, correct in green"
+          rows={judge.metrics.flatMap((m) =>
+            (["gemma", "deepseek"] as const).map((ref) => ({
+              label: `${m.metric}, ${ref === "gemma" ? "Gemma" : "DeepSeek"}`,
+              value: m.kappa[ref],
+              emphasis: m.metric === "correct",
+            })),
+          )}
+        />
+        <div className={styles.scroll}>
+          <table className={`${styles.table} ${styles.wrapHead}`}>
+            <thead>
+              <tr>
+                <th>Verdict</th>
+                <th>Kappa, Gemma</th>
+                <th>Kappa, DeepSeek</th>
+                <th>Says yes on {judge.real_n} real answers: judge / Gemma / DeepSeek</th>
+                <th>Their &quot;no&quot; also caught: Gemma / DeepSeek</th>
+              </tr>
+            </thead>
+            <tbody>
+              {judge.metrics.map((m) => (
+                <tr key={m.metric} className={m.metric === "correct" ? styles.served : undefined}>
+                  <td>{m.metric}</td>
+                  <td>{fmtInterval(m.kappa.gemma)}</td>
+                  <td>{fmtInterval(m.kappa.deepseek)}</td>
+                  <td>
+                    {m.real_yes.judge.toFixed(2)} / {m.real_yes.gemma.toFixed(2)} / {m.real_yes.deepseek.toFixed(2)}
+                  </td>
+                  <td>
+                    {m.caught.gemma[0]} of {m.caught.gemma[1]} / {m.caught.deepseek[0]} of {m.caught.deepseek[1]}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={styles.note}>
+          Only <em>correct</em> is steady enough to act on. The judge says yes to <em>faithful</em> far more often than
+          either labeler, so its faithful and citation rates are not published as quality figures. Details in the{" "}
+          <a href={`${REPO}/blob/master/docs/judge-calibration.md`}>calibration report</a>.
+        </p>
+      </section>
+
+      <section>
+        <h2>CI gate</h2>
+        <p className={styles.note}>
+          Every pull request reruns retrieval on the golden set and replays saved model replies for the dev questions. A
+          metric fails the check only when it drops by more than {gate.threshold} and the paired interval of the drop
+          leaves out zero. A missing reply also fails it.
+        </p>
+        <div className={styles.scroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Gated on answers (dev questions)</th>
+                <th>Questions</th>
+                <th>Current baseline</th>
+              </tr>
+            </thead>
+            <tbody>
+              {gate.answers
+                .filter((a) => a.gated)
+                .map((a) => (
+                  <tr key={a.metric}>
+                    <td>{METRIC_LABEL[a.metric] ?? a.metric}</td>
+                    <td>{a.n}</td>
+                    <td>{a.value.toFixed(3)}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+        <h3>A bad change it failed</h3>
+        <p className={styles.note}>
+          {demo.change}. It reads like a harmless tightening and every unit test passed, but the retrieval check failed (
+          <a href={demo.pull_request}>pull request</a>, {demo.date}, not merged).
+        </p>
+        <div className={styles.scroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Metric ({demo.retrieval.n} questions)</th>
+                <th>Before</th>
+                <th>After</th>
+                <th>Difference</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(demo.retrieval.metrics).map(([metric, r]) => (
+                <tr key={metric}>
+                  <td>{metric}</td>
+                  <td>{r.before.toFixed(3)}</td>
+                  <td>{r.after.toFixed(3)}</td>
+                  <td>
+                    {fmtDelta(r.delta)} <Verdict d={r.delta} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={styles.note}>
+          The answer check failed on that change too, but only because {demo.smoke.not_run} of {demo.smoke.of} questions
+          had no saved reply: it has not yet been shown catching worse answers. Flake check: {demo.flake_check.runs} runs
+          of an unchanged commit, {demo.flake_check.failures} failures.
+        </p>
+      </section>
+
+      <section>
         <h2>Not yet measured</h2>
         <ul className={styles.list}>
           <li>Answer quality and judge calibration against human labels (phase P2).</li>
-          <li>CI gate pass and fail history over time (phase P3).</li>
+          <li>Judge noise and bias on a second route; both were measured on one route only.</li>
+          <li>CI results over time. The nightly full run is not built (phase P3).</li>
           <li>Cost per query. The live demo uses free tiers only.</li>
         </ul>
       </section>
 
       <footer className={styles.footer}>
         <p>
-          Reproduce: <code>python -m evals.run_retrieval</code>, <code>python -m evals.bakeoff</code> and{" "}
+          Reproduce: <code>python -m evals.run_retrieval</code>, <code>python -m evals.bakeoff</code>,{" "}
+          <code>python -m evals.smoke.run</code> and{" "}
           <code>python -m evals.summary</code> in the <a href={REPO}>repository</a>. Golden set{" "}
           <code>{summary.golden_digest.slice(0, 12)}</code>, chunks <code>{summary.chunks_digest.slice(0, 12)}</code>.
         </p>

@@ -401,3 +401,7 @@ Both CI workflows were rerun 10 times on one unchanged commit: 22 runs including
 
 The branch was then opened as [pull request #1](https://github.com/beherarajesh90/rag-eval-gate/pull/1), in two pushes. The first, a comment-only change, passed both checks; the second, the threshold, failed both, and each posted its table as a comment. The retrieval table matches the local run. The smoke table shows no metric moving on the 23 questions it could replay and fails on the 29 it could not, which is the intended fail-closed behaviour but is not detection of worse answers.
 
+### The judge and the gate on the public results page
+
+`/evals` now has two more sections, built from committed files by `evals/summary.py` so the numbers cannot drift from the reports (a test compares them). One shows how far the judge agrees with the two labeling models, with intervals, and says plainly that no person has labelled the answers and that only `correct` is steady enough to act on. The other shows what the pull-request gate compares against, the bad change it failed, and that the answer check failed on it only for lack of saved replies. The demonstration's figures were copied from the pull request's check comments into `evals/results/gate-demo.json`; a test checks its "before" column against the committed retrieval baseline. There is no CI history chart, because there is no history to plot until the nightly run exists. The page was checked in the browser at laptop and phone width; one table that scrolled sideways on a laptop was fixed by letting its headings wrap.
+

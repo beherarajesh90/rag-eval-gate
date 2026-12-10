@@ -63,6 +63,12 @@
   font-weight: 600;
 }
 
+/* A table with explanatory column heads lets them wrap, so it fits without sideways scrolling on a laptop. */
+.wrapHead th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+
 .served td {
   font-weight: 600;
   background: var(--accent-soft);
