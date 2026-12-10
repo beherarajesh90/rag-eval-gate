@@ -93,12 +93,24 @@ The judge against each labeler, all answers judged so far:
 
 Read by the rule fixed above:
 
-- **citations_ok:** the judge agrees with Gemma more than with DeepSeek, and the gap excludes zero. The judge's yes-rate also sits closer to Gemma's, so this is **consistent with shared family or shared leniency; the two cannot be separated**. It is not reported as proven inflation.
+- **citations_ok:** the judge agrees with Gemma more than with DeepSeek, and the gap excludes zero. The judge's yes-rate also sits closer to Gemma's, so this is **consistent with shared family or shared leniency; the two cannot be separated**. It is not reported as proven inflation. The rule's second condition, that DeepSeek does at least as well as Gemma on the answers built to be wrong, was met (12 of 12 and 10 of 10 against 10 of 12 and 10 of 10), so the whole rule has been applied.
 - **faithful and correct:** no evidence of inflation. (On the test split alone faithful does show a gap, +0.15 [+0.03, +0.27]; it is a secondary figure with the same yes-rate caveat.)
 
 **Without any labels:** the judge rejected 9 of the 12 moved citations and 10 of 10 swapped answers (DeepSeek 12 and 10, Gemma 10 and 10).
 
 **What this means for the 80 real answers.** These are the answered golden questions, so the judge's yes-rates on them are what a headline number would show: faithful 0.90, correct 0.91, citations_ok 0.98. The labelers say faithful 0.69 and 0.66, correct 0.93 and 0.88, citations_ok 0.90 and 0.75. The judge is close on correct and **much too lenient on faithful**: it would overstate faithfulness by more than 20 points against either labeler. Until hand labels say who is right, the judge's absolute faithful and citations_ok rates must not be published as quality figures; its use is catching changes between runs, and correct is the metric it can carry.
+
+**How much of a real regression the judge would see.** Of the answers a labeler marks "no", the share the judge also marks "no":
+
+| Metric | where Gemma says no | where DeepSeek says no |
+|---|---|---|
+| faithful | 26 of 47 (55%) | 27 of 54 (50%) |
+| correct | 24 of 26 (92%) | 25 of 31 (81%) |
+| citations_ok | 18 of 31 (58%) | 18 of 46 (39%) |
+
+So if faithfulness got worse, the judge would show only about half of it. A CI gate that uses faithful or citations_ok has to set its thresholds with that in mind; correct is the metric the judge can carry.
+
+**Rule for reading the bias probes against noise** (2026-12-10, written before any noise figure exists). For each metric and probe, every answer gets two yes/no indicators: did the verdict differ under the probe, and did it differ on a plain rerun of the unchanged prompt, both against the same baseline. A probe counts as a bias only if the paired bootstrap interval, over answers, on the difference between the two flip rates excludes zero. Otherwise it is reported as "not distinguishable from run-to-run noise". With 5 to 10 flips in 122 this will rarely separate, so a null result is the expected outcome. Reading the v1 probe figures against a v2 noise figure would compare across rubric versions and is labelled as such.
 
 ## What is still needed
 
