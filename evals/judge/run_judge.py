@@ -19,6 +19,7 @@ from typing import Any
 from evals.judge.calibrate import report
 from evals.judge.gemini import BudgetExceeded, GeminiClient, JudgeCache
 from evals.judge.judge import PROMPT_DIGEST, run_judge
+from evals.judge.openrouter import OpenRouterClient
 from evals.judge.rubric import RUBRIC_VERSION
 from evals.judge.schema import Example, Labels, read_examples
 
@@ -50,13 +51,15 @@ def run(
         "agreement": agreement,
         "verdicts": [{**{k: v for k, v in asdict(x).items() if k != "labels"}, "labels": asdict(x.labels) if x.labels else None} for x in verdicts],
     }
+    if hasattr(client, "cost_usd"):  # paid provider: say what it cost and who served it
+        payload["meta"] |= {"cost_usd": round(client.cost_usd, 6), "providers": sorted(client.providers)}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     return payload
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Judge the examples of one split with Gemini.")
+    parser = argparse.ArgumentParser(description="Judge or label the examples of one split.")
     parser.add_argument("--env-file", type=Path)
     parser.add_argument("--split", choices=("dev", "test"), default="dev")
     parser.add_argument("--model", required=True)
@@ -65,6 +68,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--reference", choices=("owner", "gemma"), default="owner",
                         help="what to measure agreement against: the owner's labels, or Gemma's frozen LLM labels (D21)")
+    parser.add_argument("--provider", choices=("gemini", "openrouter"), default="gemini")
+    parser.add_argument("--budget-usd", type=float, default=0.0, help="OpenRouter spend limit; required for a model that is not :free")
     parser.add_argument("--min-interval", type=float, default=4.5, help="seconds between live calls (Gemma's 16K tokens a minute needs about 9)")
     args = parser.parse_args(argv)
 
@@ -73,14 +78,18 @@ def main(argv: list[str] | None = None) -> int:
     from rag.qdrant_index import load_env_file
 
     load_env_file(args.env_file)
-    key = os.environ.get("GEMINI_API_KEY", "")
+    key_name = "OPENROUTER_API_KEY" if args.provider == "openrouter" else "GEMINI_API_KEY"
+    key = os.environ.get(key_name, "")
     if not key:
-        print("GEMINI_API_KEY is not set (put it in .env)")
+        print(f"{key_name} is not set (put it in .env)")
         return 2
-    client = GeminiClient(api_key=key, model=args.model, cache=JudgeCache(V0 / "judge-cache.jsonl"), max_calls=args.max_calls,
-                          min_interval=args.min_interval, retries=3)
+    shared = {"cache": JudgeCache(V0 / "judge-cache.jsonl"), "max_calls": args.max_calls, "min_interval": args.min_interval, "retries": 3}
+    if args.provider == "openrouter":
+        client: Any = OpenRouterClient(key, args.model, budget_usd=args.budget_usd, **shared)
+    else:
+        client = GeminiClient(api_key=key, model=args.model, **shared)
     examples = [e for e in read_examples(V0 / "examples.jsonl") if e.split == args.split][: args.limit]
-    out = args.out or V0 / f"judge-{RUBRIC_VERSION}-{args.split}-{args.model}.json"
+    out = args.out or V0 / f"judge-{RUBRIC_VERSION}-{args.split}-{args.model.split('/')[-1].replace(':', '-')}.json"
     reference, reference_name = None, ""
     if args.reference == "gemma":
         from evals.judge.compare_labels import gemma_labels

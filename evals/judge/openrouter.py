@@ -1,0 +1,80 @@
+"""OpenRouter over REST, for a second labeler that is not made by Google (D23).
+
+Same behaviour as `GeminiClient` (cache, pacing, attempt cap, retry of transient errors, never of a
+429), plus a spend budget: a paid model cannot be called without one, and no new request is sent once
+the money reported by OpenRouter reaches it. Providers must honour the schema and must not collect
+the prompts. The key goes in the Authorization header only and never into an error message.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import httpx
+
+from evals.judge.gemini import BudgetExceeded, GeminiClient, JudgeError, _strip_fences
+
+API = "https://openrouter.ai/api/v1/chat/completions"
+
+
+def json_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """Gemini's schema dialect to strict JSON Schema, keeping the property order (evidence before verdicts)."""
+    out: dict[str, Any] = {"type": schema["type"].lower()}
+    if "items" in schema:
+        out["items"] = json_schema(schema["items"])
+    if "properties" in schema:
+        out["properties"] = {k: json_schema(v) for k, v in schema["properties"].items()}
+        out["required"] = schema["required"]
+        out["additionalProperties"] = False
+    return out
+
+
+class OpenRouterClient(GeminiClient):
+    def __init__(self, api_key: str, model: str, budget_usd: float = 0.0, **kwargs: Any) -> None:
+        if not model.endswith(":free") and budget_usd <= 0:
+            raise ValueError(f"{model} is a paid model: give it a budget in US dollars")
+        kwargs.setdefault("http", httpx.Client(timeout=180.0))  # reasoning models can take a minute
+        super().__init__(api_key, model, **kwargs)
+        self._budget = budget_usd
+        self.cost_usd = 0.0
+        self.providers: set[str] = set()
+
+    def _check_cap(self) -> None:
+        super()._check_cap()
+        if self._budget and self.cost_usd >= self._budget:
+            raise BudgetExceeded(f"budget of ${self._budget:.2f} reached (spent ${self.cost_usd:.4f})")
+
+    def _call(self, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        body = {
+            "model": self.model,
+            "temperature": 0,
+            "max_tokens": 8000,
+            "reasoning": {"effort": "low"},
+            "provider": {"require_parameters": True, "data_collection": "deny"},
+            "messages": [{"role": "user", "content": prompt}],
+            "response_format": {"type": "json_schema", "json_schema": {"name": "verdict", "strict": True, "schema": json_schema(schema)}},
+        }
+        try:
+            r = self._http.post(API, headers={"Authorization": f"Bearer {self._key}"}, json=body)
+        except httpx.HTTPError as exc:
+            raise JudgeError(f"OpenRouter request failed: {type(exc).__name__}", transient=True) from None
+        data = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+        code = r.status_code if r.status_code != 200 else int((data.get("error") or {}).get("code") or 200)
+        if code != 200:
+            raise JudgeError(f"OpenRouter returned HTTP {code}", rate_limited=code == 429, transient=code >= 500)
+        usage = data.get("usage") or {}
+        self.tokens_in += usage.get("prompt_tokens", 0)
+        self.tokens_out += usage.get("completion_tokens", 0)
+        self.cost_usd += usage.get("cost", 0) or 0
+        if data.get("provider"):
+            self.providers.add(data["provider"])
+        choices = data.get("choices") or []
+        text = ((choices[0].get("message") or {}).get("content") or "") if choices else ""
+        try:
+            value = json.loads(_strip_fences(text))
+        except json.JSONDecodeError:
+            raise JudgeError("OpenRouter reply was not valid JSON", transient=True) from None
+        if not isinstance(value, dict):
+            raise JudgeError("OpenRouter reply was not a JSON object")
+        return value

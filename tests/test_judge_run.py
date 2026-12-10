@@ -80,3 +80,15 @@ def test_owner_labels_made_under_another_rubric_are_left_out_and_counted(tmp_pat
     run(_Fake(), examples, split="dev", out=out, today="2026-12-10")
     agreement = json.loads(out.read_text(encoding="utf-8"))["agreement"]
     assert agreement["n"] == 1 and agreement["skipped_other_rubric"] == 1 and agreement["faithful"]["agreement"] == 1.0
+
+
+def test_a_paid_provider_run_records_what_it_cost_and_who_served_it(tmp_path):
+    class Paid(_Fake):
+        model = "vendor/flash"
+        cost_usd = 0.012345
+        providers = {"b-host", "a-host"}
+
+    out = tmp_path / "r.json"
+    run(Paid(), [_ex("a")], split="dev", out=out, today="2026-12-10")
+    meta = json.loads(out.read_text(encoding="utf-8"))["meta"]
+    assert meta["cost_usd"] == 0.012345 and meta["providers"] == ["a-host", "b-host"]
