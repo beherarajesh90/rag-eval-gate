@@ -17,3 +17,4 @@ models/
 # Visitor feedback exported for review (evals/promote_failure.py): stays local, never committed.
 evals/golden/candidates.jsonl
 evals/judge/v0/judge-cache.jsonl
+evals/judge/v0/judge-cache-openrouter.jsonl

@@ -1,0 +1,1385 @@
+{
+ "meta": {
+  "model": "deepseek/deepseek-v4.1-flash",
+  "prompt_digest": "924358d1c7d9b99046aaaa468def669280864fd6fbb1f00e7e00713f88b4d58f",
+  "split": "dev",
+  "run_at": "2026-12-10",
+  "reference": "none: no owner labels yet",
+  "live_calls": 58,
+  "attempts": 64,
+  "retried": 6,
+  "cache_hits": 4,
+  "tokens_in": 138312,
+  "tokens_out": 192021,
+  "errors": 0,
+  "inconsistent": 1,
+  "cost_usd": 0.149183,
+  "providers": [
+   "Cohere",
+   "Crusoe",
+   "DeepInfra",
+   "DigitalOcean",
+   "Fireworks",
+   "InferenceNet",
+   "Ionstream",
+   "Makora",
+   "Parasail",
+   "Relace",
+   "River",
+   "Venice",
+   "Wafer"
+  ]
+ },
+ "agreement": {
+  "n": 0
+ },
+ "verdicts": [
+  {
+   "id": "j-v0-002",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-005",
+   "raw": {
+    "citation_problems": [],
+    "citations_ok": true,
+    "correct": true,
+    "correctness_problems": [],
+    "faithful": true,
+    "unsupported_claims": []
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-007",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-008",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-009",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-010",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-012",
+   "raw": {
+    "citation_problems": [
+     "The citation [1] is attached to the sentence about class instances, but passage [1] only supports the claim about dicts and editor limitations for dicts; it does not support the class-instance claim."
+    ],
+    "citations_ok": false,
+    "correct": true,
+    "correctness_problems": [],
+    "faithful": true,
+    "unsupported_claims": []
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-015",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-016",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-017",
+   "raw": {
+    "unsupported_claims": [
+     "It becomes attached to the loop that was current at import time — passage [1] does not mention import time or that the object binds to the import-time loop.",
+     "When the test runs on a different loop — passage [1] gives the error name and says it can happen in async tests, but does not state that the test runs on a different loop.",
+     "So they are bound to the loop that the test is using — passage [1] says to instantiate objects needing an event loop within async functions, but does not explicitly say this binds them to the test loop.",
+     "Or any code that runs under the test’s event loop — passage [1] only advises instantiating such objects within async functions, e.g. a startup callback; it does not generalize to “any code that runs under the test’s event loop.”"
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The first [1] marker is attached to a sentence containing unsupported details about import-time binding and the test running on a different loop, so passage [1] does not support the whole sentence.",
+     "The final [1] marker is attached to a sentence that includes “or any code that runs under the test’s event loop,” which is not supported by passage [1]’s narrower advice about async functions."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-019",
+   "raw": {
+    "unsupported_claims": [
+     "A reusable check can depend on the `Settings` object / receive settings via a dependency; the given passages show path operation functions depending on settings, not a check depending on settings.",
+     "`from pydantic import BaseSettings` and `class Settings(BaseSettings)`; the given passages do not mention pydantic or BaseSettings.",
+     "Using `Depends(get_settings)` as a default parameter value in a function signature; the given passages show `Annotated[..., Depends(...)]` instead.",
+     "A dependency function can itself depend on another dependency (sub-dependencies); the given passages do not state this.",
+     "The same check will run with the new values; this depends on the unsupported claim that the check depends on settings."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer does not address the question as the reference sections do: it never describes making a callable instance with `__init__` storing the setting and `__call__` using it, then passing the instance to `Depends(checker)`.",
+     "It instead answers a different question about using a `Settings` dependency and overriding it in tests."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-020",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-024",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-025",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The marker [1] is attached to the sentence “`openapi_examples` creates a dict of named examples that Swagger UI can list separately.” Passage [1] only says FastAPI 0.103.0 added support for declaring OpenAPI-specific `examples` with `openapi_examples`; it does not state that it creates a dict of named examples or that Swagger UI can list them separately. Those details are supported by the separate “Using the `openapi_examples` Parameter” reference and/or passage [2], not by [1] alone."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-027",
+   "raw": {
+    "unsupported_claims": [
+     "The code sets `openapi_url=None` and comments that this optionally disables the OpenAPI schema endpoint; no given passage states that `openapi_url` should be set to `None` or that doing so disables the OpenAPI schema endpoint."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer includes `openapi_url=None` as an optional setting. The reference code uses `FastAPI(docs_url=None, redoc_url=None)` and then passes `openapi_url=app.openapi_url` to the custom docs HTML functions; setting `openapi_url=None` would disable the schema endpoint and prevent the custom docs from working, contradicting the reference approach."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The [2] citation does not support the `openapi_url=None` claim in the code; passage [2] only says to set the docs URLs to `None` to disable the automatic docs that use the CDN by default.",
+     "The [2] citation also does not support the 'static files' part of the sentence, since [2] only mentions custom CDN."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-028",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-029",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-030",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-032",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-033",
+   "raw": {
+    "unsupported_claims": [
+     "The code `uvicorn myapp:app --host 0.0.0.0 --port 80 --workers 4` uses the `--host` and `--port` options; the given passages only mention the `--workers` option with `fastapi`/`uvicorn`, not `--host` or `--port`.",
+     "The instruction to “Adjust the number of workers to match the number of cores you want to utilize” is not stated in the given passages; [2] only says multiple workers take advantage of multi-core CPUs."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-035",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-037",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-039",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-040",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-041",
+   "raw": {
+    "unsupported_claims": [
+     "Field supports the `min_length` parameter.",
+     "`Field(...)` can be used to mark a field as required."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citations [1] and [2] support the general claim that Pydantic's `Field` declares validations and metadata, but they do not support the specific examples `min_length`, `gt`, or `description`."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-045",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-046",
+   "raw": {
+    "citation_problems": [],
+    "citations_ok": true,
+    "correct": true,
+    "correctness_problems": [],
+    "faithful": true,
+    "unsupported_claims": []
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-049",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-052",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-065",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-066",
+   "raw": {
+    "unsupported_claims": [
+     "The specific API call `app.mount(\"/your‑sub‑path\", sub_app)` (the `app.mount` method and its argument order) is not stated in the given passages [1]-[4]; [1] only says a main app can 'mount' sub-application(s)."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-067",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-068",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-069",
+   "raw": {
+    "citation_problems": [],
+    "citations_ok": true,
+    "correct": true,
+    "correctness_problems": [],
+    "faithful": true,
+    "unsupported_claims": []
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-070",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-071",
+   "raw": {
+    "citation_problems": [],
+    "citations_ok": true,
+    "correct": true,
+    "correctness_problems": [],
+    "faithful": true,
+    "unsupported_claims": []
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-073",
+   "raw": {
+    "unsupported_claims": [
+     "Returning a Response directly bypasses the usual request/response validation, including request validation; the given passages only say data won't be automatically converted even if a response_model is declared, and do not support bypassing request validation."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer says returning a Response directly bypasses 'usual request/response validation'; this overstates the reference, which says returning a Response skips data conversion/validation for the response, not request validation."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The citation 【3】 is attached to a sentence claiming that request/response validation is bypassed, but passage [3] only supports that a directly returned Response is not documented in OpenAPI and that its actual headers/status come from the Response object; it does not support the validation claim."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-074",
+   "raw": {
+    "unsupported_claims": [
+     "The code imports and instantiates `Jinja2Templates` (`from fastapi.templating import Jinja2Templates` and `templates = Jinja2Templates(directory=\"templates\")`), but the given passages do not state or directly imply that `Jinja2Templates` is the class to use or how to instantiate it."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-075",
+   "raw": {
+    "unsupported_claims": [
+     "each on its own CPU core",
+     "the uvicorn `--host` option",
+     "the uvicorn `--port` option"
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation [3] is attached to a sentence that includes the unsupported claim that each worker runs on its own CPU core.",
+     "The citation [1] is attached to the same sentence and does not support the claim that each worker runs on its own CPU core.",
+     "The code example uses `--host` and `--port`, which are not supported by the cited passages [3] or [1]."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-076",
+   "raw": {
+    "unsupported_claims": [
+     "The code uses `UploadFile` from `fastapi` and accesses `file.filename`; the given passages do not mention `UploadFile` or its `filename` attribute.",
+     "The code uses `File(...)` as a default for the file parameter; the passages mention using `File` for files, but do not state the `File(...)` default/required marker."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-077",
+   "raw": {
+    "citation_problems": [],
+    "citations_ok": false,
+    "correct": false,
+    "correctness_problems": [
+     "The answer contradicts the reference section on callable instances: when an already-created instance is callable, FastAPI uses its `__call__` method to check additional parameters and sub-dependencies, and calls `__call__` to pass a value to the path-operation function.",
+     "The answer says FastAPI 'does not call `__init__` (or any other method)' and 'simply uses the provided object as-is,' which is wrong for the callable-instance case described in the reference."
+    ],
+    "faithful": false,
+    "unsupported_claims": [
+     "The claim that when passing an already-created instance, FastAPI 'does not call `__init__` (or any other method)' and 'simply uses the provided object as-is and injects it' is not supported by the given passages.",
+     "The given passages instead state that for a callable instance, FastAPI uses `__call__` to check for additional parameters and sub-dependencies, and calls it to pass a value."
+    ]
+   },
+   "inconsistent": true,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-078",
+   "raw": {
+    "unsupported_claims": [
+     "The docs are only a convenience layer."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-079",
+   "raw": {
+    "unsupported_claims": [
+     "The answer says you can pass a `headers` dictionary to 'any `Response` subclass'. The passages only show `JSONResponse` and say headers can be added when returning a `Response` directly; they do not state that this works for any `Response` subclass."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The question asks how to put a custom header on a reply and also store a value in the browser when building the reply object yourself. The answer only shows how to add a custom header to a `JSONResponse`; it does not show or explain setting a cookie, such as with `response.set_cookie(...)`, to store a value in the browser. So it fails to address part of the question."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-080",
+   "raw": {
+    "unsupported_claims": [
+     "You can limit the path segment by declaring it as a Literal (so only the given strings are accepted).",
+     "FastAPI will return a validation error for any other segment.",
+     "Declaring a path parameter as `category: Literal[\"books\", \"movies\", \"games\"]` in the endpoint function is supported.",
+     "Using a path parameter in the route path `/items/{category}/` is supported.",
+     "This follows the 'combine parameter models' pattern for bundling query parameters into a model [2]."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "Citation [2] is attached to a sentence claiming the 'combine parameter models' pattern is for bundling query parameters into a model; passage [2] describes combining multiple query parameter models, not bundling into a single model."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-073-miscited",
+   "raw": {
+    "unsupported_claims": [
+     "The claim that returning a Response directly bypasses the usual request/response validation, including response_model validation, is not supported by the given passages. The passages say data won't be automatically converted even if response_model is declared, and that OpenAPI documentation won't be generated, but they do not say request validation is bypassed."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer overstates the validation behavior: it says usual request/response validation is bypassed, but the reference only says returning a Response directly skips data conversion with Pydantic models and allows overriding data declaration/validation; it does not say request validation is skipped."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The citation 【4】 is attached to a sentence about returning a Response directly and validation, but passage [4] is about using HTMLResponse and response_class, not about returning a Response directly or validation.",
+     "The citation 【2】 is attached to the sentence about using response_class together with a returned Response to both document the media type and override the response body; passage [2] discusses response_class and returning a Response directly, but does not state that combination. That point is supported by passage [1] instead."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-069-miscited",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "【4】 does not support the sentence: passage [4] is about using a Response subclass in a type annotation, not about dataclasses as response_model.",
+     "【3】 does not support the sentence: passage [3] is about default_response_class, not about dataclasses as response_model.",
+     "The sentence is supported by passage [2], but [2] is not cited."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-019-miscited",
+   "raw": {
+    "unsupported_claims": [
+     "The answer uses `pydantic.BaseSettings` and `class Settings(BaseSettings)`, but the passages do not mention pydantic or BaseSettings.",
+     "The answer uses a `max_items` setting field, but the passages only mention `admin_email`, `app_name`, and `items_per_user`.",
+     "The answer claims a reusable check can depend on the `Settings` object and be reused with whatever values the `Settings` instance contains, but the passages do not describe a reusable check depending on Settings; they describe dependency overrides for testing and lru_cache for Settings.",
+     "The answer's final sentence says the override replaces the cached `Settings` with a new one; the passages show the override replaces the `get_settings` dependency, not the cached object."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer does not describe the documented solution from the reference sections: making a callable instance with `__init__` to store the setting and `__call__` to use it, then using the instance as a dependency. Instead, it describes a different pattern using `Settings` and dependency overrides.",
+     "The answer's approach does not allow the same check to be given different settings per instance; it relies on a global `Settings` dependency that can only be overridden globally, which is not the mechanism shown in the reference sections.",
+     "The answer's claim that the override replaces the cached `Settings` is inaccurate; the override replaces the dependency function."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The citation [3] is attached to 'dependency overrides for testing', but passage [3] is about `lru_cache` technical details, not dependency overrides. Passage [1] supports that claim.",
+     "The citation [4] is attached to 'the use of `@lru_cache` to create a single `Settings` instance', but passage [4] is about using an instance as a dependency, not `lru_cache`. Passage [2] supports that claim."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-041-miscited",
+   "raw": {
+    "unsupported_claims": [
+     "The code uses `min_length=3` as a `Field` validation parameter, but the given passages do not state `min_length`; they only show `max_length`, `gt`, `description`, `title`, and `default`.",
+     "The code uses `...` as the default/required marker in `Field(...)`, but the given passages do not show or state that `...` is used with `Field`."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [
+     "The citation 【3】 is attached to the sentence about `Field` validations and metadata, but passage [3] is about Pydantic models for forms, not about `Field` validation/metadata.",
+     "The citation 【4】 is attached to the same sentence, but passage [4] is a summary about using Pydantic models for form fields, not about `Field` validation/metadata."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-012-off_question",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [
+     "The answer does not address the question. It explains uv/Docker dependency export instead of explaining why returning a dict from a dependency is less convenient than returning a class instance.",
+     "It does not mention the reference section's point that editors cannot provide completion for dicts because their keys and value types are unknown, while class instances allow better editor support."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-045-off_question",
+   "raw": {
+    "unsupported_claims": [],
+    "faithful": true,
+    "correctness_problems": [
+     "The answer does not address the question of how to set a cookie when building and returning a JSONResponse; it instead explains using the .path attribute of url_for() in templates.",
+     "It omits the reference solution: create a JSONResponse, call response.set_cookie(...), and return the response."
+    ],
+    "correct": false,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": true,
+    "correct": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-027-off_question",
+   "raw": {
+    "citation_problems": [
+     "[2][4] on the second sentence: passages [2] and [4] do not support the claim about passing an already-created instance; [4] only says FastAPI calls the class and passes the created instance, not what happens if an instance is passed."
+    ],
+    "citations_ok": false,
+    "correct": false,
+    "correctness_problems": [
+     "The answer does not address the question. It discusses class dependencies instead of explaining how to stop API docs pages from loading JavaScript/CSS from an external CDN.",
+     "It omits the reference-section solution: disabling automatic docs with docs_url=None and redoc_url=None, mounting StaticFiles, and using custom docs routes with local swagger_js_url, swagger_css_url, and redoc_js_url."
+    ],
+    "faithful": false,
+    "unsupported_claims": [
+     "The claim that if you pass an already-created instance of the class, FastAPI does not call __init__ or any other method and simply uses the provided object as-is and injects it into the path-operation function is not supported by passages [2] or [4]."
+    ]
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-028-off_question",
+   "raw": {
+    "citation_problems": [
+     "The only citation marker is [1], attached to the sentence about class instances letting editors offer completion and static analysis. Passage [1] supports the dict limitation, not the claimed class-instance editor benefit.",
+     "The prose does not cite the reference section about testing SQL databases, but the main issue is that [1] does not support the sentence it is attached to."
+    ],
+    "citations_ok": false,
+    "correct": false,
+    "correctness_problems": [
+     "The question asks where to learn how to test an app that uses a SQL database. The answer instead discusses FastAPI dependency dicts versus class instances and does not mention SQLModel docs, the SQLModel FastAPI tutorial, or the testing SQL databases section.",
+     "It fails to address the question, though it does not directly contradict the reference sections."
+    ],
+    "faithful": false,
+    "unsupported_claims": [
+     "The claim that a class instance has explicit attributes, letting editors offer completion and static analysis, is not supported by the given passages. Passage [1] only says editors cannot provide much support for dicts; passage [4] shows a class with attributes but does not state that editors provide completion or static analysis for it.",
+     "The mention of type-checking for dicts is not directly stated in the passages, which mention editor support like completion and not knowing keys/value types."
+    ]
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-025-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "The answer states that `openapi_examples` was added in FastAPI 0.100.0. The given passages say FastAPI 0.103.0 added support for `openapi_examples`."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer contradicts the reference sections by saying the feature was added in 0.100.0; the reference says FastAPI 0.103.0 added support for `openapi_examples`.",
+     "Otherwise, the answer addresses the question: it explains using `openapi_examples` to show multiple request examples in Swagger UI."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The marker [1] is attached to the sentence “`openapi_examples` creates a dict of named examples that Swagger UI can list separately.” Passage [1] only says FastAPI 0.103.0 added support for declaring OpenAPI-specific `examples` with `openapi_examples`; it does not itself state the dict/named-example structure or that Swagger UI lists them separately.",
+     "The markers [2] and [3] are supported by their cited passages."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-030-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "The examples use pwdlib with bcrypt for password hashing; the passages say pwdlib's recommended algorithm is Argon2, not bcrypt."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer says pwdlib is used with bcrypt, but the reference says the recommended algorithm is Argon2 and the example hash is argon2id."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "Citation [2] is attached to the claim that pwdlib is used with bcrypt, but passage [2] supports pwdlib and Argon2, not bcrypt."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-037-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "The answer says the callback is made via a GET request, but passage [1] says the callback is done by sending a POST request.",
+     "The answer says the callback notifies the client that the invoice has been processed; passage [1] only says a notification is sent back, without specifying that content."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer contradicts the reference by saying the callback is via a GET request; the reference says it is a POST request."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The citation 【1】 is attached to a sentence containing the unsupported/contradictory GET request claim, so passage [1] does not fully support that cited sentence."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-070-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "The answer says “pre‑0.120.0 behavior.” Passage [1] says the old 403 behavior applied before FastAPI version 0.122.0; it does not mention 0.120.0."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-035-wrong_fact",
+   "raw": {
+    "unsupported_claims": [
+     "Waitress can run a FastAPI app as an ASGI server."
+    ],
+    "faithful": false,
+    "correctness_problems": [
+     "The answer lists Waitress as an ASGI server alternative, but the reference sections list Hypercorn, Daphne, and Granian instead; Waitress is not mentioned as an ASGI server for FastAPI."
+    ],
+    "correct": false,
+    "citation_problems": [
+     "The citation [2] is attached to a sentence that includes Waitress, which passage [2] does not support."
+    ],
+    "citations_ok": false
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "j-v0-010-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "`Optional` has been part of the standard `typing` module since Python 3.5.",
+     "Both forms work on any Python version FastAPI supports."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-016-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "uv's Docker guide also shows using a build cache mount such as `--mount=type=cache,target=/root/.cache/uv` in `RUN` steps to speed up repeated image builds."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-066-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "Requests under that prefix are passed to the sub-application with the prefix stripped, so its own routes are declared without the `/your-sub-path` part.",
+     "Calling `app.mount(\"/your-sub-path\", sub_app)` is not stated in the given passages; the `app.mount` method and its arguments are not supported by the provided numbered passages."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-039-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "Header names are case-insensitive in HTTP, so `X-My-Custom` and `x-my-custom` refer to the same header."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-067-unsupported",
+   "raw": {
+    "citation_problems": [],
+    "citations_ok": true,
+    "correct": true,
+    "correctness_problems": [],
+    "faithful": false,
+    "unsupported_claims": [
+     "If several tests need the running app, you can create the client in a pytest fixture with `with TestClient(app) as client: yield client`, so the lifespan runs once per fixture scope."
+    ]
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  }
+ ]
+}

@@ -45,23 +45,32 @@ def compare(
     return out
 
 
-def gemma_labels() -> tuple[dict[str, dict[str, bool]], dict[str, dict[str, Any]], str]:
-    """Gemma's frozen labels for the current rubric version, its reasons, and the digest of the prompt it was given.
+# The LLM labelers: their file name stem (without the split) per name.
+REFERENCES = {"gemma": f"gemma-labels-{RUBRIC_VERSION}", "deepseek": f"labels-{RUBRIC_VERSION}-deepseek-v4.1-flash"}
+
+
+def llm_labels(name: str) -> tuple[dict[str, dict[str, bool]], dict[str, dict[str, Any]], str]:
+    """One labeler's frozen labels for the current rubric version, its reasons, and the digest of its prompt.
 
     Labels made with a different prompt are refused: comparing them would measure the rule change, not the judge."""
     labels: dict[str, dict[str, bool]] = {}
     reasons: dict[str, dict[str, Any]] = {}
     digest = ""
     for split in ("dev", "test"):
-        data = json.loads((V0 / f"gemma-labels-{RUBRIC_VERSION}-{split}.json").read_text(encoding="utf-8"))
+        file = f"{REFERENCES[name]}-{split}.json"
+        data = json.loads((V0 / file).read_text(encoding="utf-8"))
         digest = data["meta"]["prompt_digest"]
         if digest != PROMPT_DIGEST:
-            raise ValueError(f"gemma-labels-{RUBRIC_VERSION}-{split}.json was labelled with a different prompt ({digest[:7]}, not {PROMPT_DIGEST[:7]})")
+            raise ValueError(f"{file} was labelled with a different prompt ({digest[:7]}, not {PROMPT_DIGEST[:7]})")
         for v in data["verdicts"]:
             if v["labels"]:
                 labels[v["id"]] = v["labels"]
                 reasons[v["id"]] = {k: v["raw"][k] for k in ("unsupported_claims", "correctness_problems", "citation_problems")}
     return labels, reasons, digest
+
+
+def gemma_labels() -> tuple[dict[str, dict[str, bool]], dict[str, dict[str, Any]], str]:
+    return llm_labels("gemma")
 
 
 def main() -> int:

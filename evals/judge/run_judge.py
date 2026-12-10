@@ -66,8 +66,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int)
     parser.add_argument("--max-calls", type=int, default=120, help="stop before more live calls than this (daily limit is 500)")
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--reference", choices=("owner", "gemma"), default="owner",
-                        help="what to measure agreement against: the owner's labels, or Gemma's frozen LLM labels (D21)")
+    parser.add_argument("--reference", choices=("owner", "gemma", "deepseek"), default="owner",
+                        help="what to measure agreement against: the owner's labels, or a labeler's frozen LLM labels (D21, D23)")
     parser.add_argument("--provider", choices=("gemini", "openrouter"), default="gemini")
     parser.add_argument("--budget-usd", type=float, default=0.0, help="OpenRouter spend limit; required for a model that is not :free")
     parser.add_argument("--min-interval", type=float, default=4.5, help="seconds between live calls (Gemma's 16K tokens a minute needs about 9)")
@@ -83,7 +83,8 @@ def main(argv: list[str] | None = None) -> int:
     if not key:
         print(f"{key_name} is not set (put it in .env)")
         return 2
-    shared = {"cache": JudgeCache(V0 / "judge-cache.jsonl"), "max_calls": args.max_calls, "min_interval": args.min_interval, "retries": 3}
+    cache_file = "judge-cache-openrouter.jsonl" if args.provider == "openrouter" else "judge-cache.jsonl"
+    shared = {"cache": JudgeCache(V0 / cache_file), "max_calls": args.max_calls, "min_interval": args.min_interval, "retries": 3}
     if args.provider == "openrouter":
         client: Any = OpenRouterClient(key, args.model, budget_usd=args.budget_usd, **shared)
     else:
@@ -91,12 +92,13 @@ def main(argv: list[str] | None = None) -> int:
     examples = [e for e in read_examples(V0 / "examples.jsonl") if e.split == args.split][: args.limit]
     out = args.out or V0 / f"judge-{RUBRIC_VERSION}-{args.split}-{args.model.split('/')[-1].replace(':', '-')}.json"
     reference, reference_name = None, ""
-    if args.reference == "gemma":
-        from evals.judge.compare_labels import gemma_labels
+    if args.reference != "owner":
+        from evals.judge.compare_labels import llm_labels
 
-        raw, _, digest = gemma_labels()
+        raw, _, digest = llm_labels(args.reference)
+        who = {"gemma": "Gemma 4 31B", "deepseek": "DeepSeek V4.1 Flash"}[args.reference]
         reference = {i: Labels(**v) for i, v in raw.items()}
-        reference_name = f"Gemma 4 31B labels (LLM labels, no human review; rubric {RUBRIC_VERSION}, labelled with prompt {digest[:7]})"
+        reference_name = f"{who} labels (LLM labels, no human review; rubric {RUBRIC_VERSION}, labelled with prompt {digest[:7]})"
     try:
         payload = run(client, examples, args.split, out, dt.date.today().isoformat(), reference, reference_name)
     except BudgetExceeded as exc:

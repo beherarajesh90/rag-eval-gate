@@ -39,6 +39,10 @@ class OpenRouterClient(GeminiClient):
         self._budget = budget_usd
         self.cost_usd = 0.0
         self.providers: set[str] = set()
+        self._last_provider = ""
+
+    def _cache_extra(self) -> dict[str, str]:
+        return {"provider": self._last_provider}
 
     def _check_cap(self) -> None:
         super()._check_cap()
@@ -67,8 +71,9 @@ class OpenRouterClient(GeminiClient):
         self.tokens_in += usage.get("prompt_tokens", 0)
         self.tokens_out += usage.get("completion_tokens", 0)
         self.cost_usd += usage.get("cost", 0) or 0
-        if data.get("provider"):
-            self.providers.add(data["provider"])
+        self._last_provider = data.get("provider") or ""
+        if self._last_provider:
+            self.providers.add(self._last_provider)
         choices = data.get("choices") or []
         text = ((choices[0].get("message") or {}).get("content") or "") if choices else ""
         try:

@@ -55,20 +55,24 @@ class JudgeCache:
     def __init__(self, path: Path) -> None:
         self.path = path
         self._data: dict[str, dict[str, Any]] = {}
+        self.skipped = 0  # unreadable lines (two processes appending at once); their items are simply asked again
         if path.exists():
             for line in path.read_text(encoding="utf-8").splitlines():
                 if line.strip():
-                    row = json.loads(line)
-                    self._data[row["key"]] = row["value"]
+                    try:
+                        row = json.loads(line)
+                        self._data[row["key"]] = row["value"]
+                    except (json.JSONDecodeError, KeyError, TypeError):
+                        self.skipped += 1
 
     def get(self, key: str) -> dict[str, Any] | None:
         return self._data.get(key)
 
-    def put(self, key: str, value: dict[str, Any]) -> None:
+    def put(self, key: str, value: dict[str, Any], **extra: str) -> None:
         self._data[key] = value
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open("a", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps({"key": key, "value": value}, ensure_ascii=False) + "\n")
+            f.write(json.dumps({"key": key, "value": value, **extra}, ensure_ascii=False) + "\n")
             f.flush()
             os.fsync(f.fileno())
 
@@ -121,8 +125,12 @@ class GeminiClient:
         self.live_calls += 1
         value = self._call_with_retries(prompt, schema)
         if self._cache:
-            self._cache.put(key, value)
+            self._cache.put(key, value, **self._cache_extra())
         return value
+
+    def _cache_extra(self) -> dict[str, str]:
+        """Extra fields stored beside a cached reply (nothing for Gemini)."""
+        return {}
 
     def _check_cap(self) -> None:
         if self._max_calls is not None and self.attempts >= self._max_calls:
