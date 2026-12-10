@@ -5,7 +5,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 ## P0: Walking skeleton
 - [x] Create the standalone `rag-eval-gate` repo and verify `git rev-parse --show-toplevel` (D11)
 - [x] Create public GitHub remote for the nested repo; copy planning docs into its `docs/`
-- [ ] Verify current free-tier limits (HF Spaces, Vercel, Groq, Gemini); record date in `docs/DEPLOYMENT.md` (Groq, HF, Render, Vercel done 2026-12-02; Gemini pending for P2)
+- [x] Verify current free-tier limits (HF Spaces, Vercel, Groq, Gemini); record date in `docs/DEPLOYMENT.md` (Groq, HF, Render, Vercel done 2026-12-02; Gemini 2026-12-06 in `docs/EVAL_STRATEGY.md`)
 - [x] `data/fetch_docs.py`: clone FastAPI docs at pinned SHA, `docs/en` only
 - [x] Inspect raw markdown: `docs_src` include directives, mkdocstrings stubs; record findings in `docs/DECISIONS.md`
 - [x] Markdown heading-aware chunker; write `chunks.jsonl`
@@ -57,11 +57,11 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Judge harness: `evals/judge/` (schema, Gemini client with cache, pacing and call cap, prompt, kappa report); one call per answer returns faithful, correct and citations_ok. Relevance is dropped (almost always true) and abstention stays rule-based
 - [ ] Run the judge over golden v0 answers and report the three metrics (after calibration)
 - [x] Claude drafted labels for 122 judge examples (80 real answers, 42 negatives) in `evals/judge/v0/`
-- [ ] **Owner:** label the 122 examples with `python -m evals.judge.label evals/judge/v0/examples.jsonl` (41 are blind and come first); about 150 would be the target, so more real answers can follow after the first batch
-- [ ] Record `label_origin` per item; report correction rate and blind-subset agreement
+- [ ] **Owner:** label the 122 examples, test split first: `python -m evals.judge.label evals/judge/v0/examples.jsonl --split test --no-drafts` (blind ones come first), then `--split dev`; about 150 would be the target, so more real answers can follow after the first batch
+- [ ] Record `label_origin` per item; report correction rate and blind-subset agreement (built: the labelling tool records it and `python -m evals.judge.owner_report` reports both; needs the owner's labels)
 - [ ] Judge prompt chosen on dev (needs owner labels); kappa on test; bias tests
-- [ ] Free-tier call arithmetic; fix smoke set size
-- [ ] Publish `docs/judge-calibration.md`
+- [x] Free-tier call arithmetic (`docs/EVAL_STRATEGY.md`); smoke set fixed at all 52 dev questions (D25)
+- [ ] Publish `docs/judge-calibration.md` against human labels (the report against LLM labels is public)
 
 ## P3: CI gate
 - [x] LLM response cache (hash of prompt, model, params); commit smoke cache (`evals/smoke/cache/`, D25)

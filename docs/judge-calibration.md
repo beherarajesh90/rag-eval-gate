@@ -137,7 +137,7 @@ Read by the rules written before these runs (difference in flip rate against the
 
 ## What is still needed
 
-1. The owner's hand labels on a sample (the blind third first), then agreement against those. Label the blind third in the labelling tool before opening any file in `evals/judge/v0/` (the drafts, Gemma's labels and the judge result files all carry verdicts for the blind answers), so that sample stays unanchored.
+1. The owner's hand labels on a sample (the blind third first), then agreement against those. Label the blind third in the labelling tool before opening any file in `evals/judge/v0/` (the drafts, Gemma's labels and the judge result files all carry verdicts for the blind answers), so that sample stays unanchored. Test split first: `python -m evals.judge.label evals/judge/v0/examples.jsonl --split test --no-drafts`. Then `python -m evals.judge.owner_report` compares the owner's labels with the judge's and both labelers' committed verdicts, with no model call and without writing to the examples. It works on a partly labelled split.
 2. A self-preference check. (The noise floor was measured on the Vertex route; see above.)
 3. Deferred by the owner on 2026-12-10: the same noise and bias figures on the free AI Studio route. The first attempt failed on HTTP 503 (service unavailable) from Google before it produced a figure. The code rule and the `【n】` question are decided (D22). The test split has now informed a rule change (the `【n】` question came to light by reading its errors), so v2 test figures are not a clean held-out result and must say so. Any prompt revision beyond the rules waits for hand labels. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
 

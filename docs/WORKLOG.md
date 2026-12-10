@@ -409,3 +409,7 @@ The branch was then opened as [pull request #1](https://github.com/beherarajesh9
 
 The "What failed" section listed hosting, model and frontend faults. The more useful failures for this project are in the evaluation itself: a judge far kinder than the labelers on faithfulness, a planned gate test the retrieval check could never have caught, checks that fail without blocking a merge, an outage that used up two runs' call limits, pacing above the token limit, a billing route outside the spend limit, and a commit that went out over a failing test. Each is now listed with what changed and what is still open. For labelling by hand, `python -m evals.judge.label` gained `--split` and `--no-drafts`, so the owner can label the test answers without seeing any model's draft.
 
+
+### Ready for the hand labels
+
+The owner will label by hand, so the comparison was built before any label exists: `python -m evals.judge.owner_report` reads the labelled examples and the committed verdicts of the judge, Gemma and DeepSeek, and reports each one's agreement with the owner per split, with intervals. It calls no model and never writes to the examples. A dry run on a copy of the real file, with made-up labels for part of the test split, went through the labelling tool, a quit and the report; those figures mean nothing and were not kept. Labels made under another rubric version are left out and counted.
