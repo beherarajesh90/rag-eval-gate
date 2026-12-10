@@ -145,6 +145,16 @@ More detail: `docs/ARCHITECTURE.md`, `docs/EVAL_STRATEGY.md`, `docs/DEPLOYMENT.m
 - **A homepage example answered wrongly.** "How do I declare a path parameter?" retrieves a request-body passage, and the answer claims a path parameter can be a Pydantic model. It gave the same wrong answer on both of two runs. The example now shows a different dev-only question, and the failure is kept as a case for the P2 judge to catch.
 - **A results page compared the wrong things.** The first `/evals` chunking column compared BM25 on new chunks against hybrid on old ones, so it measured a change of retrieval system as much as a change of chunking. Differences are now paired against the same system.
 
+The measuring tools failed too:
+
+- **The judge is much kinder than the labelers on faithfulness.** On the 80 real golden answers it calls 90% faithful; the two LLM labelers say 69% and 66%. Agreement is moderate (kappa 0.52 and 0.46), so its faithfulness rate is not quoted as quality, and the gate acts only on `correct`. Still open: no person has labelled the answers ([calibration](docs/judge-calibration.md)).
+- **The planned gate test would have missed its target.** The plan was to show that retrieving one passage instead of four gets blocked. The retrieval check searches at its own fixed depths and never reads `top_k`, so it would have passed that change. Only the answer check would have failed it, and only because no saved replies match. The demonstration changes the dense score floor instead ([pull request #1](https://github.com/beherarajesh90/rag-eval-gate/pull/1)).
+- **A failed check is not a blocked merge, and a failed smoke check is not always a worse answer.** `master` has no branch protection rule that requires the checks; the bad pull request was closed by hand. Its answer check failed because 29 of 52 questions had no saved reply, not because it judged any answer worse.
+- **A server outage used up two runs' call limits.** Google answered HTTP 503 (service unavailable). Every retry counted against the cap while the loop moved on to the next answer, so two runs spent their caps and saved almost nothing. A run now stops after five failed calls in a row, and the noise run resumes where it stopped.
+- **The eval runs were paced over the free token limit.** The interval between calls was chosen when a request cost about 750 tokens. With the current retriever it costs about 1,300 on average, so the pauses became longer.
+- **Four paid test calls took a billing route the spend limit could not see.** The routing service sent them through a provider key attached to the account, and the replies were cached under keys that another route would have reused. The runs now pin the host, and the host is part of the cache key.
+- **A commit went out with a failing test.** `pytest | tail && git commit` returns the exit status of `tail`, not of `pytest` (commit `5a77c8e`). Test runs before a commit now keep pytest's own exit status. Still open: the failing test's name was not captured, and seven reruns and CI passed, so the suite may have a flaky test.
+
 Each one is written up with dates in `docs/WORKLOG.md`.
 
 ## Contamination
@@ -152,7 +162,7 @@ Each one is written up with dates in `docs/WORKLOG.md`.
 Every LLM has read the FastAPI docs, so an LLM can answer many of these questions without retrieval. Here is what that does and does not affect:
 - **Not affected directly:** every number published so far is a retrieval metric, computed with no LLM.
 - **Affected indirectly: question wording.** Half the golden questions use the docs' own words on purpose, and that half is at the ceiling (served recall@4 1.00 on test). The paraphrase half, at 0.72, is the realistic figure. Even the paraphrases were written by a model that had read the docs, so real users' questions may be harder still.
-- **Affected: answer correctness.** It would look good even with bad retrieval. Answer metrics are not published yet.
+- **Affected: answer correctness.** It would look good even with bad retrieval. No correctness figure is quoted as a quality result yet.
 - **Planned guards (P2, not done):** a closed-book row (the generator with no passages) next to the retrieval rows, and questions about behavior that changed after the models' training cutoffs.
 - **In place today:** the bake-off chose on dev and touched test once, and the example questions on the homepage are dev-only. Their answers are saved and cannot be rated, and `promote_failure` flags any rated question that matches a dev-only one, so it never enters the test split.
 
