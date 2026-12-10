@@ -53,6 +53,14 @@ Run on `gemini-3.1-flash-lite` over all 122 answers, with no reference labels: e
 - **What is missing:** the judge's own run-to-run noise. Gemini at temperature 0 is not guaranteed to return identical replies, so some of these flips may be noise and not bias. A rerun of the unchanged prompt without the cache would give that floor; it needs about 122 calls and waits for the daily limit on this model to reset.
 - **Not run:** self-preference, which needs answers written by a Gemini generator.
 
+## Rubric v2: the rule for reading the second reference, written before the numbers
+
+DeepSeek V4.1 Flash labels the same 122 answers as a second, non-Google reference (D23). The question is whether the judge's agreement with Gemma is inflated by their shared family. The rule, fixed in advance (2026-12-10):
+
+- Inflation is reported only if kappa(judge, Gemma) minus kappa(judge, DeepSeek), paired over the same answers, has a 95% interval that excludes zero on a metric, **and** DeepSeek does at least as well as Gemma on the answers built to be wrong by rule. Otherwise a weaker labeler would look like inflation.
+- Anything else is reported as no evidence of inflation, which is not the same as evidence of none.
+- Claude's drafts are left out of every v2 agreement figure, because they follow the v1 code rule.
+
 ## What is still needed
 
 1. The owner's hand labels on a sample (the blind third first), then agreement against those. Label the blind third in the labelling tool before opening any file in `evals/judge/v0/` (the drafts, Gemma's labels and the judge result files all carry verdicts for the blind answers), so that sample stays unanchored.
