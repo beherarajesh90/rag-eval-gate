@@ -5,63 +5,63 @@
   "split": "test",
   "run_at": "2026-12-10",
   "reference": "Gemma 4 31B labels (LLM labels, no human review; rubric v2, labelled with prompt 924358d)",
-  "live_calls": 59,
-  "attempts": 60,
-  "retried": 1,
-  "cache_hits": 0,
-  "tokens_in": 112417,
-  "tokens_out": 4790,
-  "errors": 1,
+  "live_calls": 2,
+  "attempts": 4,
+  "retried": 2,
+  "cache_hits": 58,
+  "tokens_in": 3451,
+  "tokens_out": 162,
+  "errors": 0,
   "inconsistent": 1
  },
  "agreement": {
-  "n": 58,
+  "n": 60,
   "faithful": {
-   "n": 58,
-   "agreement": 0.8275862068965517,
-   "kappa": 0.5892,
+   "n": 60,
+   "agreement": 0.8333333333333334,
+   "kappa": 0.6193,
    "kappa_ci": [
-    0.3448,
-    0.8017
+    0.3919,
+    0.814
    ],
-   "human_true_rate": 0.6551724137931034,
-   "judge_true_rate": 0.7586206896551724,
+   "human_true_rate": 0.6333333333333333,
+   "judge_true_rate": 0.7333333333333333,
    "confusion": {
     "tp": 36,
     "fp": 8,
     "fn": 2,
-    "tn": 12
+    "tn": 14
    }
   },
   "correct": {
-   "n": 58,
-   "agreement": 0.9655172413793104,
-   "kappa": 0.9102,
+   "n": 60,
+   "agreement": 0.9666666666666667,
+   "kappa": 0.9112,
    "kappa_ci": [
-    0.7611,
+    0.7634,
     1.0
    ],
-   "human_true_rate": 0.7586206896551724,
-   "judge_true_rate": 0.7241379310344828,
+   "human_true_rate": 0.7666666666666667,
+   "judge_true_rate": 0.7333333333333333,
    "confusion": {
-    "tp": 42,
+    "tp": 44,
     "fp": 0,
     "fn": 2,
     "tn": 14
    }
   },
   "citations_ok": {
-   "n": 58,
-   "agreement": 0.8793103448275862,
-   "kappa": 0.6947,
+   "n": 60,
+   "agreement": 0.8833333333333333,
+   "kappa": 0.6983,
    "kappa_ci": [
-    0.4559,
-    0.8842
+    0.4706,
+    0.8861
    ],
-   "human_true_rate": 0.6896551724137931,
-   "judge_true_rate": 0.7758620689655172,
+   "human_true_rate": 0.7,
+   "judge_true_rate": 0.7833333333333333,
    "confusion": {
-    "tp": 39,
+    "tp": 41,
     "fp": 6,
     "fn": 1,
     "tn": 12
@@ -1261,11 +1261,45 @@
   },
   {
    "id": "j-v0-021-unsupported",
-   "raw": {},
+   "raw": {
+    "unsupported_claims": [
+     "In VS Code you can also right‑click the gutter and choose Add Conditional Breakpoint… to pause only when an expression is true."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
    "inconsistent": false,
-   "error": "Gemini returned HTTP 429",
-   "rate_limited": true,
-   "labels": null
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "j-v0-014-unsupported",
+   "raw": {
+    "unsupported_claims": [
+     "Values that are already set as real environment variables take precedence over the ones read from the .env file."
+    ],
+    "faithful": false,
+    "correctness_problems": [],
+    "correct": true,
+    "citation_problems": [],
+    "citations_ok": true
+   },
+   "inconsistent": false,
+   "error": "",
+   "rate_limited": false,
+   "labels": {
+    "faithful": false,
+    "correct": true,
+    "citations_ok": true
+   }
   }
  ]
 }

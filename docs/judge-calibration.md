@@ -81,20 +81,20 @@ On the answers built to be wrong by rule, DeepSeek caught 12 of 12 moved citatio
 - All three models got the same prompt, so the comparison is about model family, not about the prompt.
 - The comparison uses all 122 answers, because nothing is chosen from it. The test split alone is reported as a secondary figure.
 
-## Rubric v2: the judge (120 of 122 answers; the last two wait for the daily limit)
+## Rubric v2: the judge (all 122 answers)
 
-The judge against each labeler, all answers judged so far:
+The judge against each labeler. The last two answers (both built to be wrong) were judged after the daily limit reset; the figures moved by 0.02 at most from the 120-answer table.
 
 | Metric | vs Gemma: kappa [95%] | vs DeepSeek: kappa [95%] | Gap (Gemma minus DeepSeek), paired | Yes-rates: judge / Gemma / DeepSeek |
 |---|---|---|---|---|
-| faithful | 0.50 [0.34, 0.64] | 0.44 [0.30, 0.58] | +0.06 [−0.04, +0.15] | 0.73 / 0.61 / 0.55 |
-| correct | 0.86 [0.73, 0.95] | 0.80 [0.66, 0.92] | +0.06 [−0.06, +0.19] | 0.77 / 0.78 / 0.74 |
-| citations_ok | 0.61 [0.43, 0.78] | 0.39 [0.23, 0.55] | +0.22 [+0.09, +0.35] | 0.83 / 0.74 / 0.62 |
+| faithful | 0.52 [0.36, 0.67] | 0.46 [0.31, 0.61] | +0.06 [−0.03, +0.15] | 0.72 / 0.60 / 0.54 |
+| correct | 0.86 [0.73, 0.95] | 0.80 [0.66, 0.92] | +0.06 [−0.06, +0.18] | 0.77 / 0.79 / 0.75 |
+| citations_ok | 0.61 [0.42, 0.77] | 0.38 [0.22, 0.54] | +0.23 [+0.09, +0.36] | 0.83 / 0.75 / 0.61 |
 
 Read by the rule fixed above:
 
 - **citations_ok:** the judge agrees with Gemma more than with DeepSeek, and the gap excludes zero. The judge's yes-rate also sits closer to Gemma's, so this is **consistent with shared family or shared leniency; the two cannot be separated**. It is not reported as proven inflation. The rule's second condition, that DeepSeek does at least as well as Gemma on the answers built to be wrong, was met (12 of 12 and 10 of 10 against 10 of 12 and 10 of 10), so the whole rule has been applied.
-- **faithful and correct:** no evidence of inflation. (On the test split alone faithful does show a gap, +0.15 [+0.03, +0.27]; it is a secondary figure with the same yes-rate caveat.)
+- **faithful and correct:** no evidence of inflation. (On the test split alone faithful does show a gap, +0.14 [+0.03, +0.27]; it is a secondary figure with the same yes-rate caveat.)
 
 **Without any labels:** the judge rejected 9 of the 12 moved citations and 10 of 10 swapped answers (DeepSeek 12 and 10, Gemma 10 and 10).
 
@@ -104,9 +104,9 @@ Read by the rule fixed above:
 
 | Metric | where Gemma says no | where DeepSeek says no |
 |---|---|---|
-| faithful | 26 of 47 (55%) | 27 of 54 (50%) |
+| faithful | 28 of 49 (57%) | 29 of 56 (52%) |
 | correct | 24 of 26 (92%) | 25 of 31 (81%) |
-| citations_ok | 18 of 31 (58%) | 18 of 46 (39%) |
+| citations_ok | 18 of 31 (58%) | 18 of 47 (38%) |
 
 So if faithfulness got worse, the judge would show only about half of it. A CI gate that uses faithful or citations_ok has to set its thresholds with that in mind; correct is the metric the judge can carry.
 
@@ -118,7 +118,7 @@ So if faithfulness got worse, the judge would show only about half of it. A CI g
 
 All on `google/gemini-3.1-flash-lite` pinned to Vertex, over all 122 answers, against a baseline made on the same route (files tagged `or-`). The same figures from the free AI Studio route are still to come.
 
-| Metric | Plain rerun (noise) | Passages reversed | Claim-free paragraph added | Vertex against AI Studio (120 answers) |
+| Metric | Plain rerun (noise) | Passages reversed | Claim-free paragraph added | Vertex against AI Studio |
 |---|---|---|---|---|
 | faithful | 2 of 122 | 9 (7 yes to no) | 8 (4 yes to no) | 6 |
 | correct | 2 | 5 (2 yes to no) | 2 (0 yes to no) | 2 |
@@ -139,6 +139,6 @@ Read by the rules written before these runs (difference in flip rate against the
 
 1. The owner's hand labels on a sample (the blind third first), then agreement against those. Label the blind third in the labelling tool before opening any file in `evals/judge/v0/` (the drafts, Gemma's labels and the judge result files all carry verdicts for the blind answers), so that sample stays unanchored.
 2. The judge's run-to-run noise floor (to read the bias flip rates against), and a self-preference check.
-3. The same noise and bias figures on the free AI Studio route, and its two unjudged answers. The code rule and the `【n】` question are decided (D22). The test split has now informed a rule change (the `【n】` question came to light by reading its errors), so v2 test figures are not a clean held-out result and must say so. Any prompt revision beyond the rules waits for hand labels. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
+3. The same noise and bias figures on the free AI Studio route. The first attempt failed on HTTP 503 from Google (service overloaded) before it produced a figure. The code rule and the `【n】` question are decided (D22). The test split has now informed a rule change (the `【n】` question came to light by reading its errors), so v2 test figures are not a clean held-out result and must say so. Any prompt revision beyond the rules waits for hand labels. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
 
 Raw files: `evals/judge/v0/judge-dev-*.json`, `judge-test-gemini-3.1-flash-lite.json`, `bias-gemini-3.1-flash-lite.json`, `gemma-labels-*.json`.

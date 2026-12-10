@@ -382,3 +382,10 @@ With a fresh Vertex baseline, a plain rerun changed about 2% of verdicts. Agains
 The point of the cache is that an unchanged pull request cannot flake, and the price is that rerunning it proves nothing about noise. Injected failures show the gate trips at 4 newly wrong answers of 47. Still to do: show it blocking a real generation regression (a weakened system prompt), and measure how much the generator itself varies when nothing is cached.
 
 Two holes in the cache key were closed after review. The runner had its own copy of the generator parameters, so a change to the client's defaults would have replayed old answers; client and key now read one dict. And a local `.env` could have chosen another model for the rows it wrote; model settings now come from the code. CI was also made replay-only, so it needs no repository secrets and spends none of the quota the demo shares.
+
+### The last two answers, and a day lost to an overloaded server
+
+After the daily limit reset, the two unjudged answers were judged, so the v2 judge table now covers all 122. No conclusion changed: the largest movement was 0.02, and the citations gap still excludes zero (+0.23 [+0.09, +0.36]).
+
+The AI Studio noise and bias runs that followed produced no result. Google answered with HTTP 503 (overloaded); three probe calls an hour later got the same reply. Our client retries a 503 three times and every attempt counts against the run's call cap, while the loop around it carries on to the next answer. So a server outage used up the caps of both runs (140 and 260 attempts) almost without saving a reply, and the noise runner, which writes its file only at the end, lost what it had. Two fixes follow: stop a run after several answers in a row fail this way, and let the noise runner keep its partial replies.
+
