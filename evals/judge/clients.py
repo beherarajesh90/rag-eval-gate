@@ -29,7 +29,9 @@ def make_client(
     **options: Any,
 ) -> GeminiClient:
     options.setdefault("retries", 3)
-    cache = JudgeCache(cache_dir / _CACHE_FILES[provider]) if cached else None
+    cache = options.pop("cache", None)  # an explicit cache (the noise run's resume file) wins
+    if cache is None and cached:
+        cache = JudgeCache(cache_dir / _CACHE_FILES[provider])
     if provider == "gemini":
         return GeminiClient(api_key=api_key, model=model, cache=cache, **options)
     if model.startswith("google/"):

@@ -5,7 +5,7 @@ import json
 import httpx
 import pytest
 
-from evals.judge.gemini import BudgetExceeded, GeminiClient, JudgeCache, JudgeError
+from evals.judge.gemini import BudgetExceeded, GeminiClient, JudgeCache, JudgeError, ServiceUnavailable
 
 SCHEMA = {"type": "OBJECT", "properties": {"ok": {"type": "BOOLEAN"}}, "required": ["ok"]}
 KEY = "secret-key-value-123"
@@ -183,3 +183,31 @@ def test_token_usage_is_totalled(tmp_path):
     c.generate_json("a", SCHEMA)
     c.generate_json("b", SCHEMA)
     assert c.tokens_in == 200 and c.tokens_out == 14
+
+
+def test_a_run_of_failed_calls_stops_the_client_instead_of_spending_the_cap(tmp_path):
+    sent = []
+
+    def handler(req):
+        sent.append(1)
+        return httpx.Response(503)
+
+    c = _client(handler, tmp_path, retries=3, max_calls=100, stop_after_failures=3)
+    for prompt in ("a", "b"):
+        with pytest.raises(JudgeError):
+            c.generate_json(prompt, SCHEMA)
+    with pytest.raises(ServiceUnavailable, match="3 calls in a row failed.*HTTP 503"):
+        c.generate_json("c", SCHEMA)
+    assert len(sent) == 12  # three items with four attempts each, then nothing more
+    assert issubclass(ServiceUnavailable, BudgetExceeded)  # every runner already stops cleanly on that
+
+
+def test_a_reply_from_the_server_ends_the_run_of_failures(tmp_path):
+    replies = iter([httpx.Response(503), _reply({"ok": True}), httpx.Response(503), httpx.Response(400), httpx.Response(503)])
+    c = _client(lambda req: next(replies), tmp_path, stop_after_failures=2)
+    for prompt in ("a", "b", "c", "d", "e"):
+        try:
+            c.generate_json(prompt, SCHEMA)
+        except JudgeError:
+            pass
+    assert c.attempts == 5  # never two outages in a row, so never stopped

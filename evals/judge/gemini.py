@@ -35,6 +35,12 @@ class BudgetExceeded(Exception):
     """The run's cap on live calls was reached; stop cleanly and resume later."""
 
 
+class ServiceUnavailable(BudgetExceeded):
+    """Several calls in a row failed despite retries. Carrying on would spend the cap on an outage.
+
+    A subclass of BudgetExceeded, so every runner stops the same clean way."""
+
+
 class JudgeClient(Protocol):
     def generate_json(self, prompt: str, schema: dict[str, Any]) -> dict[str, Any]: ...
 
@@ -89,6 +95,7 @@ class GeminiClient:
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
         retries: int = 0,
+        stop_after_failures: int = 5,
     ) -> None:
         self._key = api_key
         self.model = model
@@ -99,6 +106,9 @@ class GeminiClient:
         self._sleep = sleep
         self._clock = clock
         self._retries = retries
+        self._stop_after_failures = stop_after_failures
+        self._failed_in_row = 0  # calls that used up their retries since the server last answered
+        self._last_failure = ""
         self._last_call: float | None = None
         self.live_calls = 0  # logical calls that missed the cache
         self.attempts = 0  # HTTP requests sent, retries included; this is what the cap limits
@@ -116,6 +126,7 @@ class GeminiClient:
         if self._cache and (hit := self._cache.get(key)) is not None:
             self.cache_hits += 1
             return hit
+        self._check_service()
         self._check_cap()
         if self._last_call is not None:
             wait = self._min_interval - (self._clock() - self._last_call)
@@ -123,7 +134,14 @@ class GeminiClient:
                 self._sleep(wait)
         self._last_call = self._clock()
         self.live_calls += 1
-        value = self._call_with_retries(prompt, schema)
+        try:
+            value = self._call_with_retries(prompt, schema)
+        except JudgeError as exc:
+            self._failed_in_row = self._failed_in_row + 1 if exc.transient else 0
+            self._last_failure = str(exc)
+            self._check_service()
+            raise
+        self._failed_in_row = 0
         if self._cache:
             self._cache.put(key, value, **self._cache_extra())
         return value
@@ -131,6 +149,10 @@ class GeminiClient:
     def _cache_extra(self) -> dict[str, str]:
         """Extra fields stored beside a cached reply (nothing for Gemini)."""
         return {}
+
+    def _check_service(self) -> None:
+        if self._failed_in_row >= self._stop_after_failures:
+            raise ServiceUnavailable(f"{self._failed_in_row} calls in a row failed, last: {self._last_failure}")
 
     def _check_cap(self) -> None:
         if self._max_calls is not None and self.attempts >= self._max_calls:
