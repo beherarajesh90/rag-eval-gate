@@ -68,7 +68,6 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Cost guard: max calls per run (`--max-calls`; tokens are bounded by the per-call limits)
 - [x] `ci_gate.py`: threshold plus paired-bootstrap rule vs `baseline.json` (retrieval metrics, P1d)
 - [x] `ci-smoke.yml` with PR comment diff table; fork PRs retrieval-only
-- [ ] Repository secrets `GROQ_API_KEY` and `GEMINI_API_KEY` (owner), needed only when a change misses the cache
 - [ ] `nightly-eval.yml` writing `latest.json` and `history.jsonl`
 - [ ] Bad-PR test blocks; neutral-PR test passes 10 reruns
 

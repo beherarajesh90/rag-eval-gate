@@ -50,7 +50,9 @@ def gate(baseline: dict, latest: dict) -> tuple[bool, str]:
                      f"| [{low:+.3f}, {high:+.3f}] | {verdict} |")
     if lost:
         why = "; ".join(f"{i}: {rows[i].get('reason', '?') if i in rows else 'missing'}" for i in lost[:5])
-        lines += ["", f"FAIL: {len(lost)} baseline questions did not run ({why}{'; ...' if len(lost) > 5 else ''})."]
+        lines += ["", f"FAIL: {len(lost)} baseline questions did not run ({why}{'; ...' if len(lost) > 5 else ''}).",
+                  "If retrieval, a prompt or a model changed, refresh locally with "
+                  "`python -m evals.smoke.run --env-file .env --out evals/smoke/latest.json` and commit `evals/smoke/cache/`."]
     return ok, "\n".join(lines)
 
 

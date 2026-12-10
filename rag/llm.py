@@ -20,6 +20,15 @@ class LLMClient(Protocol):
     def stream(self, messages: list[dict[str, str]]) -> Iterator[str]: ...
 
 
+def generation_params(
+    model: str, max_completion_tokens: int = 1024, reasoning_effort: str = "low", temperature: float = 0
+) -> dict[str, Any]:
+    """Everything but the messages that shapes a reply. The client sends it and the smoke gate's
+    cache is keyed on it, so a change here is a cache miss rather than a stale replay."""
+    return {"model": model, "temperature": temperature, "reasoning_effort": reasoning_effort,
+            "include_reasoning": False, "max_completion_tokens": max_completion_tokens}
+
+
 class GroqClient:
     """Streams answer text from Groq.
 
@@ -45,23 +54,12 @@ class GroqClient:
             # friendly error. Short timeout so a stuck call fails fast.
             client = groq.Groq(api_key=api_key, max_retries=0, timeout=30.0)
         self._client = client
-        self._model = model
-        self._max_completion_tokens = max_completion_tokens
-        self._reasoning_effort = reasoning_effort
-        self._temperature = temperature
+        self._params = generation_params(model, max_completion_tokens, reasoning_effort, temperature)
 
     def stream(self, messages: list[dict[str, str]]) -> Iterator[str]:
         response = None
         try:
-            response = self._client.chat.completions.create(
-                model=self._model,
-                messages=messages,
-                stream=True,
-                temperature=self._temperature,
-                reasoning_effort=self._reasoning_effort,
-                include_reasoning=False,
-                max_completion_tokens=self._max_completion_tokens,
-            )
+            response = self._client.chat.completions.create(messages=messages, stream=True, **self._params)
             for chunk in response:
                 if not chunk.choices:
                     continue
@@ -73,7 +71,7 @@ class GroqClient:
                 if finish == "length":
                     # Reasoning plus answer hit max_completion_tokens: the answer is cut off.
                     log.warning("LLM answer truncated: finish_reason=length (max_completion_tokens=%d)",
-                                self._max_completion_tokens)
+                                self._params["max_completion_tokens"])
         except LLMError:
             raise
         except Exception as exc:  # provider SDK errors, network errors

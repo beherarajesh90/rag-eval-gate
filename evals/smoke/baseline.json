@@ -4,6 +4,7 @@
    "model": "openai/gpt-oss-120b",
    "temperature": 0,
    "reasoning_effort": "low",
+   "include_reasoning": false,
    "max_completion_tokens": 1024
   },
   "prompt_digest": "2aacac260cab0557bb24225dd6be5be4d5205c7ffda0ada20d66187a3dd60bf3",

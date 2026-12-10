@@ -3,9 +3,9 @@
 Usage: python -m evals.smoke.run --out evals/smoke/latest.json [--env-file .env]
 
 With no change to retrieval, the prompts or the models, every reply is cached and no key is
-needed. A change misses the cache and calls Groq (generator) and Gemini (judge) under caps;
-without a key those items are "not run" and the gate fails. Running it locally with keys
-writes the new replies into `evals/smoke/cache/`, to be committed with the change.
+needed. CI only replays (`--max-calls 0`): a change misses the cache, its items are "not run"
+and the gate fails until the author runs this locally with keys (`--env-file .env`), which
+calls Groq and Gemini under the cap, and commits the new rows in `evals/smoke/cache/`.
 
 Only the dev split runs: the test split stays out of anything that is tuned against.
 Unanswerable questions are scored on abstention by rule; an abstention on an answerable
@@ -21,6 +21,7 @@ import json
 import os
 import sys
 from collections.abc import Iterable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +31,9 @@ from evals.judge.build_examples import real_example, rebuild_passages, reference
 from evals.judge.gemini import BudgetExceeded, GeminiClient, JudgeCache, JudgeClient
 from evals.judge.judge import PROMPT_DIGEST, judge_example
 from evals.smoke.generator import CachedGenerator
+from rag.config import Settings
 from rag.generate import SYSTEM_PROMPT
+from rag.llm import generation_params
 from rag.types import Chunk
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,6 +42,13 @@ CACHE_DIR = ROOT / "evals" / "smoke" / "cache"
 JUDGE_MODEL = "gemini-3.1-flash-lite"
 JUDGED = ("correct", "faithful", "citations_ok")
 RULED = ("answered", "gold_in_context", "cites_gold", "valid_citations")
+
+
+def smoke_settings() -> Settings:
+    """Model, `top_k` and paths come from the code, so a change to them is a reviewed change and a
+    local `.env` cannot write cache rows that CI never looks up. Only where the model files are
+    cached comes from the environment."""
+    return replace(Settings(), model_cache_dir=os.environ.get("MODEL_CACHE_DIR") or Settings().model_cache_dir)
 
 
 def score(item: GoldenItem, retriever: Any, generator: Any, judge: JudgeClient, chunks: Iterable[Chunk], k: int) -> dict[str, Any]:
@@ -72,22 +82,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m evals.smoke.run", description="Answer and judge the dev questions.")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--env-file", type=Path, help="read GROQ_API_KEY and GEMINI_API_KEY from this file")
-    parser.add_argument("--max-calls", type=int, default=80, help="live calls allowed to each model")
+    parser.add_argument("--max-calls", type=int, default=80, help="live calls allowed to each model; 0 replays only")
+    parser.add_argument("--generator-cache", type=Path, default=CACHE_DIR / "generator.jsonl")
+    parser.add_argument("--judge-cache", type=Path, default=CACHE_DIR / "judge.jsonl")
     args = parser.parse_args(argv)
 
     from evals.run_retrieval import served_systems
     from rag.build_chunks import chunk_digest, read_chunks
-    from rag.config import Settings
     from rag.llm import GroqClient
     from rag.qdrant_index import load_env_file
 
     load_env_file(args.env_file)
-    settings = Settings.from_env()
-    groq_key, gemini_key = settings.groq_api_key, os.environ.get("GEMINI_API_KEY", "")
-    params = {"model": settings.generator_model, "temperature": 0, "reasoning_effort": "low", "max_completion_tokens": 1024}
+    settings = smoke_settings()
+    groq_key, gemini_key = os.environ.get("GROQ_API_KEY", ""), os.environ.get("GEMINI_API_KEY", "")
+    params = generation_params(settings.generator_model)
     live = GroqClient(api_key=groq_key, model=settings.generator_model) if groq_key else None
-    generator = CachedGenerator(live, params, JudgeCache(CACHE_DIR / "generator.jsonl"), args.max_calls)
-    judge = GeminiClient(gemini_key, JUDGE_MODEL, cache=JudgeCache(CACHE_DIR / "judge.jsonl"),
+    generator = CachedGenerator(live, params, JudgeCache(args.generator_cache), args.max_calls)
+    judge = GeminiClient(gemini_key, JUDGE_MODEL, cache=JudgeCache(args.judge_cache),
                          max_calls=args.max_calls if gemini_key else 0, retries=3)
     chunks = read_chunks(Path(settings.chunks_path))
     retriever = served_systems(settings, ["served"])["served"]

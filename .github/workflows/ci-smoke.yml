@@ -1,8 +1,7 @@
-# Generation and judge gate on the dev questions (D25). An unchanged pull request is answered
-# from the committed caches in evals/smoke/cache/ and needs no key. A change to retrieval, the
-# prompts or the models misses the cache and calls Groq and Gemini under caps; without the
-# repository secrets GROQ_API_KEY and GEMINI_API_KEY those items are "not run" and the job
-# fails. Fork pull requests never see secrets, so the job is skipped for them (not passed).
+# Generation and judge gate on the dev questions (D25). Replay only: answers and verdicts come
+# from the committed caches in evals/smoke/cache/, so it needs no secrets and spends no quota.
+# A change to retrieval, a prompt or a model misses the cache and fails until the author
+# refreshes the cache locally and commits it (python -m evals.smoke.run --env-file .env ...).
 name: ci-smoke
 
 on:
@@ -15,7 +14,6 @@ permissions:
 
 jobs:
   smoke:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -41,11 +39,8 @@ jobs:
       - name: Download the embedding model
         run: python -m rag.embed --download --cache-dir "$MODEL_CACHE_DIR"
       - name: Answer and judge the dev questions
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         # The gate below decides; it fails on any item that did not run, or on a missing file.
-        run: python -m evals.smoke.run --out evals/smoke/latest.json || true
+        run: python -m evals.smoke.run --max-calls 0 --out evals/smoke/latest.json || true
       - name: Gate against the baseline
         run: |
           set -o pipefail

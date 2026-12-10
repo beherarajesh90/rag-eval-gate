@@ -49,3 +49,10 @@ def test_a_different_judge_is_not_compared():
     for change in ({"judge_model": "other"}, {"judge_route": "openrouter"}, {"judge_prompt_digest": "q"}):
         ok, table = gate(_payload(_rows()), _payload(_rows(), **change))
         assert not ok and "refresh" in table
+
+
+def test_a_miss_says_how_to_refresh_the_cache():
+    latest = _rows()
+    latest[0] = {"id": "q00", "status": "not run", "reason": "answer not cached"}
+    table = gate(_payload(_rows()), _payload(latest))[1]
+    assert "python -m evals.smoke.run --env-file .env" in table and "evals/smoke/cache/" in table

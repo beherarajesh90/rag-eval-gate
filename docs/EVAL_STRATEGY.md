@@ -81,7 +81,7 @@ Judge settings: temperature 0, structured JSON output, different provider from t
 
 Gate rule: fail only if a metric drops past its threshold AND the paired-bootstrap confidence interval for the delta excludes 0 versus `baseline.json`. The baseline changes only through an explicit PR.
 
-The smoke gate as built (D25) runs all 52 dev questions from committed caches (`evals/smoke/`), not a sample of 30. A change to retrieval, `top_k` or a prompt misses the cache; refresh with `python -m evals.smoke.run --env-file .env --out evals/smoke/latest.json`, commit the new cache rows, and copy `latest.json` over `baseline.json` only when the new numbers are intended.
+The smoke gate as built (D25) runs all 52 dev questions from committed caches (`evals/smoke/`), not a sample of 30. CI only replays and holds no secrets. A change to retrieval, `top_k` or a prompt misses the cache; the author refreshes with `python -m evals.smoke.run --env-file .env --out evals/smoke/latest.json`, commit the new cache rows, and copy `latest.json` over `baseline.json` only when the new numbers are intended.
 
 Guards
 - Hard cost guard: maximum LLM calls and tokens per run; exceeding it aborts the run and fails closed.
