@@ -155,10 +155,10 @@ The built negatives lift these. On the 9 real answers alone, as counts of "yes" 
 | correct | 9 | 8 yes, agrees on 8 | 8 yes, agrees on 8 | 8 yes, agrees on 8 |
 | citations_ok | 7 | 8 yes, agrees on 6 | 8 yes, agrees on 6 | 6 yes, agrees on 4 |
 
-- **faithful:** the owner agrees with the judge on all 9 real answers. The labelers say yes less often than either. That is a first hint that on this metric the labelers are the strict side, not that the judge is lenient. Nine answers cannot settle it.
-- **correct:** the owner said yes to every real answer, so kappa says nothing there.
+- **faithful:** the owner agrees with the judge on all 9 real answers. The labelers say yes less often than either. That is a first hint that on this metric the labelers are the strict side, not that the judge is lenient. Nine answers cannot settle it, and the next two points weigh against it: a labeller who accepts too readily would also agree with a lenient judge.
+- **correct:** the owner said yes to every real answer, so kappa says nothing there. Over all 20 the judge, Gemma and DeepSeek disagree with the owner on the same two answers: all three say no, the owner said yes. On Claude's reading of both (not a human check) the models are right. One is a swapped answer about a different subject from its question, and one is a real answer that names a different mechanism from the reference section. The labels are left as recorded, since they can no longer be redone blind. So the 0.69 above rests on these two, and it says little about the judge.
 - **citations_ok:** the weakest metric again.
-- **A check on the labels:** of the built negatives in this sample, the owner marked "no" on the targeted metric for 2 of 2 changed facts and 3 of 3 added unsupported sentences (faithful), 3 of 4 moved citations (citations_ok) and 1 of 2 swapped answers (correct).
+- **A check on the labels:** of the built negatives in this sample, the owner marked "no" on the targeted metric for 2 of 2 changed facts (faithful and correct), 3 of 3 added unsupported sentences (faithful), 3 of 4 moved citations (citations_ok) and 1 of 2 swapped answers (correct).
 - **Against Claude's drafts** on the 19 blind answers (drafts written under the older code rule): faithful agrees on 95%, correct on 89%, citations_ok on 63%.
 
 ## What is still needed
@@ -167,4 +167,4 @@ The built negatives lift these. On the 9 real answers alone, as counts of "yes" 
 2. A self-preference check. (The noise floor was measured on the Vertex route; see above.)
 3. Deferred by the owner on 2026-12-10: the same noise and bias figures on the free AI Studio route. The first attempt failed on HTTP 503 (service unavailable) from Google before it produced a figure. The code rule and the `【n】` question are decided (D22). The test split has now informed a rule change (the `【n】` question came to light by reading its errors), so v2 test figures are not a clean held-out result and must say so. Any prompt revision beyond the rules waits for hand labels. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
 
-Raw files: `evals/judge/v0/judge-dev-*.json`, `judge-test-gemini-3.1-flash-lite.json`, `bias-gemini-3.1-flash-lite.json`, `gemma-labels-*.json`.
+Raw files: `evals/judge/v0/judge-dev-*.json`, `judge-test-gemini-3.1-flash-lite.json`, `bias-gemini-3.1-flash-lite.json`, `gemma-labels-*.json`, `owner-v2-test.json`.
