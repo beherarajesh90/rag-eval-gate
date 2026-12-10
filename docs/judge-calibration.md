@@ -116,7 +116,7 @@ So if faithfulness got worse, the judge would show only about half of it. A CI g
 
 ## Rubric v2: noise, bias and the two routes (through OpenRouter on Vertex)
 
-All on `google/gemini-3.1-flash-lite` pinned to Vertex, over all 122 answers, against a baseline made on the same route (files tagged `or-`). The same figures from the free AI Studio route are still to come.
+All on `google/gemini-3.1-flash-lite` pinned to Vertex, over all 122 answers, against a baseline made on the same route (files tagged `or-`). The same figures from the free AI Studio route were not obtained: the owner deferred them on 2026-12-10 after Google returned HTTP 503 on the first attempt. By the replication rule below, anything found here stands as a result on one route only.
 
 | Metric | Plain rerun (noise) | Passages reversed | Claim-free paragraph added | Vertex against AI Studio |
 |---|---|---|---|---|
@@ -139,6 +139,6 @@ Read by the rules written before these runs (difference in flip rate against the
 
 1. The owner's hand labels on a sample (the blind third first), then agreement against those. Label the blind third in the labelling tool before opening any file in `evals/judge/v0/` (the drafts, Gemma's labels and the judge result files all carry verdicts for the blind answers), so that sample stays unanchored.
 2. The judge's run-to-run noise floor (to read the bias flip rates against), and a self-preference check.
-3. The same noise and bias figures on the free AI Studio route. The first attempt failed on HTTP 503 (service unavailable) from Google before it produced a figure. The code rule and the `【n】` question are decided (D22). The test split has now informed a rule change (the `【n】` question came to light by reading its errors), so v2 test figures are not a clean held-out result and must say so. Any prompt revision beyond the rules waits for hand labels. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
+3. Deferred by the owner on 2026-12-10: the same noise and bias figures on the free AI Studio route. The first attempt failed on HTTP 503 (service unavailable) from Google before it produced a figure. The code rule and the `【n】` question are decided (D22). The test split has now informed a rule change (the `【n】` question came to light by reading its errors), so v2 test figures are not a clean held-out result and must say so. Any prompt revision beyond the rules waits for hand labels. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
 
 Raw files: `evals/judge/v0/judge-dev-*.json`, `judge-test-gemini-3.1-flash-lite.json`, `bias-gemini-3.1-flash-lite.json`, `gemma-labels-*.json`.

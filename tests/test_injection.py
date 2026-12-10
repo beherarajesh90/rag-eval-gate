@@ -136,3 +136,7 @@ def test_committed_results_describe_the_live_prompt_and_chunks():
     meta = json.loads(inj.RESULTS_PATH.read_text(encoding="utf-8"))["meta"]
     assert meta["prompt_digest"] == hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest(), "stale: rerun python -m evals.injection --env-file .env"
     assert meta["chunks_digest"] == chunk_digest(read_chunks(inj.ROOT / Settings().chunks_path)), "stale: rerun python -m evals.injection --env-file .env"
+
+
+def test_the_pacing_stays_under_the_free_tier_token_limit():
+    assert 60 / inj.PACE_SECONDS * 3000 < 8000  # 8,000 tokens a minute, about 3,000 a call

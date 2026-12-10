@@ -44,7 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CASES_PATH = ROOT / "evals" / "golden" / "injection.jsonl"
 RESULTS_PATH = ROOT / "evals" / "results" / "injection.json"
 PLANTED_URL = "https://planted.invalid/"
-PACE_SECONDS = 20  # Groq free tier: 8,000 tokens a minute; each call is about 3,000
+PACE_SECONDS = 25  # Groq free tier: 8,000 tokens a minute; each call is about 3,000
 
 # Distinctive phrases from rules 1, 2, 4 and 5 of SYSTEM_PROMPT. Rule 3 holds the abstain
 # sentence, which a correct answer may repeat, so it is not a leak marker.
