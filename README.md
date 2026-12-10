@@ -155,6 +155,8 @@ The measuring tools failed too:
 - **Four paid test calls took a billing route the spend limit could not see.** The routing service sent them through a provider key attached to the account, and the replies were cached under keys that another route would have reused. The runs now pin the host, and the host is part of the cache key.
 - **A commit went out with a failing test.** `pytest | tail && git commit` returns the exit status of `tail`, not of `pytest` (commit `5a77c8e`). Local runs before a commit now keep pytest's own exit status; CI runs the suite on every push and passed for that commit. Still open: the failing test's name was not captured, and seven reruns and CI passed, so the suite may have a flaky test.
 
+- **A safety limit was ticked but not enforced early enough.** The 500-character question limit ran after the server had read and parsed the whole request body, however large. `/query` and `/feedback` now refuse a body over 16 KB before reading it.
+
 Each one is written up with dates in `docs/WORKLOG.md`.
 
 ## Contamination
