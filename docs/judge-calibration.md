@@ -126,12 +126,14 @@ All on `google/gemini-3.1-flash-lite` pinned to Vertex, over all 122 answers, ag
 
 Read by the rules written before these runs (difference in flip rate against the plain rerun, paired bootstrap, 95%):
 
-- **Reordering the passages is a bias on faithful:** +0.06, interval above zero. The flips lean towards "no" (7 of 9), so where a passage sits changes how strictly the judge reads support. Not separated on correct or citations_ok (the citations_ok interval touches zero).
-- **Padding is a bias on citations_ok:** +0.07, interval above zero. On faithful it is **undetermined**: see below. Not on correct.
+- **Reordering the passages is a bias on faithful by the rule (95%, uncorrected), with a thin margin:** +0.06, interval just above zero. The flips lean towards "no" (7 of 9), so where a passage sits changes how strictly the judge reads support. Not separated on correct or citations_ok (the citations_ok interval touches zero).
+- **Padding is a bias on citations_ok by the rule (95%, uncorrected), with a thin margin:** +0.07, interval just above zero. On faithful it is **undetermined**: see below. Not on correct.
 - **The two routes** are not distinguishable from Vertex's own noise on any metric, so by the rule they count as interchangeable for CI. This rests on 2 to 6 flips per metric.
 - **Noise itself is small:** about 2% of verdicts change on a plain rerun.
 
-**How the intervals were computed here.** The noise run saved which answers flipped (4 of them) but not on which metric, and its replies are not cached, so each metric's interval was computed for all 6 ways of assigning 2 flips to those 4 answers. The conclusions above hold under every assignment except padding on faithful, which holds under 3 of 6 and is therefore reported as undetermined. The runners now save every verdict. Six comparisons were made with no correction for that, and the noise floor was measured once.
+**How the intervals were computed here.** The noise run saved which answers flipped (4 of them) but not on which metric, and its replies are not cached, so each metric's interval was computed for all 6 ways of assigning 2 flips to those 4 answers. The conclusions above hold under every assignment except padding on faithful, which holds under 3 of 6 and is therefore reported as undetermined. The runners now save every verdict. Six comparisons were made and the noise floor was measured once. **Corrected for the six comparisons** (99.2% intervals), neither result above survives: no probe separates from noise on any metric (padding on citations_ok does under 1 of the 6 assignments only). So these are hints of position and padding sensitivity, not established biases. The rule itself is `read_bias` in `evals/judge/analyze.py`.
+
+**Replication rule** (2026-12-10, written before any AI Studio noise or probe figure exists): a probe counts as a robust bias on a metric only if it separates from noise at 95% on both routes. A result found on one route only is reported as that.
 
 ## What is still needed
 

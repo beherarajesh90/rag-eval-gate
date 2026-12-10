@@ -49,3 +49,25 @@ def test_paired_rate_difference_separates_a_clear_gap_and_not_an_identical_one()
     none = [False] * 120
     r = paired_rate_difference(many, none)
     assert r["difference"] == round(40 / 120, 4) and r["ci"][0] > 0
+
+
+def test_a_wider_level_gives_a_wider_interval():
+    from evals.judge.analyze import paired_rate_difference
+
+    a, b = [True] * 12 + [False] * 108, [True] * 2 + [False] * 118
+    narrow, wide = paired_rate_difference(a, b), paired_rate_difference(a, b, level=0.992)
+    assert wide["ci"][0] < narrow["ci"][0] and wide["ci"][1] >= narrow["ci"][1]
+
+
+def test_read_bias_applies_the_rule_per_metric_and_probe():
+    from evals.judge.analyze import read_bias
+
+    yes = {"faithful": True, "correct": True, "citations_ok": True}
+    no_faithful = {**yes, "faithful": False}
+    ids = [f"e{i:03d}" for i in range(100)]
+    base = {i: yes for i in ids}
+    noise = {i: yes for i in ids}
+    probes = {"position_swap": {i: (no_faithful if n < 30 else yes) for n, i in enumerate(ids)}}
+    r = read_bias(base, noise, probes)
+    assert r["position_swap"]["faithful"]["separated"] and r["position_swap"]["faithful"]["flips"] == 30
+    assert r["position_swap"]["faithful"]["noise_flips"] == 0 and not r["position_swap"]["correct"]["separated"]

@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from evals.judge.calibrate import RESAMPLES, cohen_kappa
-from evals.judge.schema import Example, Labels
+from evals.judge.schema import METRICS, Example, Labels
 
 NEGATIVES = {"miscited": "citations_ok", "off_question": "correct"}
 
@@ -44,13 +44,36 @@ def paired_kappa_difference(ref: Sequence[bool], judge_a: Sequence[bool], judge_
     return {"difference": None if point is None else round(point, 4), "ci": ci}
 
 
-def paired_rate_difference(flags_a: Sequence[bool], flags_b: Sequence[bool], seed: int = 0) -> dict[str, Any]:
-    """Share of True in `flags_a` minus `flags_b` (one flag per answer, same answers), with a 95% bootstrap interval.
+def paired_rate_difference(flags_a: Sequence[bool], flags_b: Sequence[bool], seed: int = 0, level: float = 0.95) -> dict[str, Any]:
+    """Share of True in `flags_a` minus `flags_b` (one flag per answer, same answers), with a bootstrap interval at `level`.
 
     Used to read a flip rate against another: a bias probe against plain reruns, or one route against another."""
     n = len(flags_a)
     pairs = [int(a) - int(b) for a, b in zip(flags_a, flags_b, strict=True)]
     rng = random.Random(seed)
-    samples = sorted(sum(pairs[rng.randrange(n)] for _ in range(n)) / n for _ in range(RESAMPLES))
-    ci = [round(samples[int(0.025 * len(samples))], 4), round(samples[int(0.975 * len(samples)) - 1], 4)]
+    resamples = RESAMPLES if level <= 0.95 else RESAMPLES * 10  # the far tails need more draws
+    samples = sorted(sum(pairs[rng.randrange(n)] for _ in range(n)) / n for _ in range(resamples))
+    tail = (1 - level) / 2
+    ci = [round(samples[int(tail * len(samples))], 4), round(samples[int((1 - tail) * len(samples)) - 1], 4)]
     return {"difference": round(sum(pairs) / n, 4), "ci": ci}
+
+
+def read_bias(
+    base: Mapping[str, Mapping[str, bool]], noise: Mapping[str, Mapping[str, bool]],
+    probes: Mapping[str, Mapping[str, Mapping[str, bool]]], level: float = 0.95,
+) -> dict[str, dict[str, dict[str, Any]]]:
+    """The pre-written rule: per probe and metric, is the flip rate against `base` higher or lower than a plain rerun's?
+
+    All three arguments hold verdicts per answer id (noise and probes as saved by their runners). Only answers
+    present in the base, the rerun and the probe are compared. `separated` means the interval excludes zero."""
+    out: dict[str, dict[str, dict[str, Any]]] = {}
+    for name, verdicts in probes.items():
+        ids = sorted(set(base) & set(noise) & set(verdicts))
+        out[name] = {}
+        for m in METRICS:
+            probe_flips = [verdicts[i][m] != base[i][m] for i in ids]
+            noise_flips = [noise[i][m] != base[i][m] for i in ids]
+            r = paired_rate_difference(probe_flips, noise_flips, level=level)
+            out[name][m] = r | {"n": len(ids), "flips": sum(probe_flips), "noise_flips": sum(noise_flips),
+                                "separated": r["ci"][0] > 0 or r["ci"][1] < 0}
+    return out
