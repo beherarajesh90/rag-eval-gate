@@ -302,3 +302,17 @@ def test_build_app_survives_damaged_dense_meta(tmp_path, monkeypatch):
     (tmp_path / "dense" / "meta.json").write_text("[]", encoding="utf-8")
     health = TestClient(build_app()).get("/health").json()
     assert health["retrieval"] == "bm25" and health["dense"] == "off"
+
+
+def test_an_unexpected_error_is_logged_without_its_message(caplog):
+    message = " ".join(("api-key=SECRET123", "How do I secret?"))  # not in the raising line, which the stack quotes
+
+    class Broken:
+        def stream(self, messages):
+            raise RuntimeError(message)
+            yield ""
+
+    resp = _client(llm=Broken()).post("/query", json={"question": "How do I secret?"})
+    assert _events(resp)[-1]["type"] == "error"
+    assert "RuntimeError" in caplog.text and "SECRET123" not in caplog.text and "How do I secret" not in caplog.text
+    assert "test_app.py" in caplog.text  # the stack is still there to debug with

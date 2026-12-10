@@ -413,3 +413,9 @@ The "What failed" section listed hosting, model and frontend faults. The more us
 ### Ready for the hand labels
 
 The owner will label by hand, so the comparison was built before any label exists: `python -m evals.judge.owner_report` reads the labelled examples and the committed verdicts of the judge, Gemma and DeepSeek, and reports each one's agreement with the owner per split, with intervals. It calls no model and never writes to the examples. A dry run on a copy of the real file, with made-up labels for part of the test split, went through the labelling tool, a quit and the report; those figures mean nothing and were not kept. Labels made under another rubric version are left out and counted.
+
+The report also shows real answers on their own, since the built negatives lift kappa, and it withholds kappa where the owner gave the same answer throughout.
+
+### Walking the safety checklist
+
+Checking each line of the public demo's checklist against the code found two gaps. FastAPI reads and parses the whole request body before an endpoint runs, so the 500-character limit and the rate limits came after a read with no bound, on a 512 MB instance whose limit counters reset when it restarts. A small ASGI middleware now refuses a body over 16 KB on `/query` and `/feedback` before it is read; the largest valid question is about 6 KB. And two log lines, plus the reason shown on `/health`, printed raw exception text from client libraries, which can carry a URL, the question or a key. They now give the type and HTTP status, and keep messages only from the project's own errors. The stream's error log keeps the stack and drops the message. All of it was written test-first.

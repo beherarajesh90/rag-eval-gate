@@ -85,7 +85,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] BYOK header stripping (not applicable until a bring-your-own-key header exists; none does)
 - [ ] Langfuse spans per stage
 - [x] Injection test set in evals: `evals/golden/injection.jsonl` (9 cases), `python -m evals.injection --env-file .env`; first run 2026-12-05: 6 pass, 3 fail (prompt leak, fake API recommended, question canary obeyed)
-- [ ] Walk the safety checklist in `docs/DEPLOYMENT.md`
+- [x] Walk the safety checklist in `docs/DEPLOYMENT.md` (2026-12-10: added a request size limit and stopped logging client-library error text; Turnstile and the injection failures stay open)
 
 ## P5: Frontend polish
 - [x] Streaming chat with citation panel (built in P0 and P4: streamed tokens, cited and also-retrieved passages)

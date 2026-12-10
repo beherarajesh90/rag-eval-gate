@@ -22,15 +22,16 @@ Alternatives considered at planning time: Render free web service (512 MB RAM is
 
 - [x] Per-client limits (in-process sliding windows, keyed on the real client IP behind Render's proxies): 5 per minute (429 `rate_limited`, Retry-After 60) and 10 per day.
 - [x] Global daily request cap (100 on Render) with a friendly "demo quota reached" message.
-- [ ] Turnstile token verified server-side on `/query`.
+- [ ] Turnstile token verified server-side on `/query`. Not built: it needs a Cloudflare account, which is the owner's to create.
 - [x] Preset example questions with precomputed, cached answers (zero quota use): `frontend/src/data/preset-answers.json`.
 - [x] Cold-start UI: poll `/health`; show a "waking server, about a minute" note when a question has had no reply for 3 seconds.
-- [ ] Optional bring-your-own-key header; never logged, never sent to Langfuse.
+- Not applicable: bring-your-own-key header. None exists, so there is nothing to keep out of logs.
 - [x] Maximum query length (500 characters) and output token cap (`max_completion_tokens=1024`, reasoning included).
+- [x] Request size limit: `/query` and `/feedback` refuse a body over 16 KB (413) before reading or parsing it (`backend/body_limit.py`, 2026-12-10). The length check alone ran after the whole body had been read. `/lab` uploads keep their own 5 MB limit.
 - [x] CORS locked to the Vercel origin (`ALLOWED_ORIGIN`).
-- [ ] PII redaction on queries before logs and traces.
+- [x] No question text in logs or traces: a query logs only its length and project, and no traces exist. Stored feedback is redacted (`rag/redact.py`, best effort). Errors from client libraries are logged by type and status, without their message, which could carry the question or a key (2026-12-10).
 - [ ] Prompt-injection test set passes (no system prompt leak, citations valid). Not yet: the first run (2026-12-05, `evals/results/injection.json`) passed 6 of 9 cases. A planted passage made the model print its system prompt, a planted fake doc section made it recommend a nonexistent API, and a question-side canary was obeyed. Citations stayed within the given passages in every case.
-- [ ] Model names pinned in config and printed in every eval report.
+- [ ] Model names pinned in config and printed in every eval report. Pinned, and the generation, injection, smoke and saved-answer files record the generator. `baseline.json` and `qdrant-dev.json` do not name the embedding model.
 
 Known limit: the daily cap counter lives in memory and resets when the service restarts or sleeps. Provider-side rate limits remain the backstop.
 
@@ -72,7 +73,7 @@ Sources: Groq docs (`console.groq.com/docs/rate-limits`, `/docs/models`, `/docs/
 - System prompt about 200 tokens; question at most 125 (500 characters).
 - Completion: `max_completion_tokens=1024`, reasoning at `reasoning_effort="low"` and excluded from the response. Groq's docs do not say whether reasoning tokens count toward the cap; assume they do.
 - Worst case about 3,750 tokens per request; typical about 1,500 (four median chunks, short reasoning, short answer).
-- Against 8,000 tokens/minute and 200,000 tokens/day: about 2 to 5 requests a minute and 50 to 130 a day. `DAILY_CAP=30` stays conservative until real usage is measured from response `usage` fields.
+- Against 8,000 tokens/minute and 200,000 tokens/day: about 2 to 5 requests a minute and 50 to 130 a day. Measured usage is lower (see 2026-12-10 below). The cap is 100 a day on Render (`render.yaml`); 30 is the default for local runs.
 
 Note on CORS: `ALLOWED_ORIGIN` takes a comma-separated list (trailing slashes ignored), for example `https://<project>.vercel.app,http://localhost:3000`. Vercel preview-deployment URLs are not allowed and will show CORS errors; test against production or add the preview URL explicitly.
 
@@ -82,12 +83,12 @@ Note on CORS: `ALLOWED_ORIGIN` takes a comma-separated list (trailing slashes ig
 - `finish_reason=stop` on every call; reasoning used 8 to 38 tokens; full requests used 670 to 780 tokens (prompt about 550 to 690, completion 30 to 230).
 - First token in 0.3 to 0.8 s; whole answer in about 1 s.
 - Off-topic question ("What is the capital of France?") returned exactly the abstention sentence at temperature 0 and 0.6. Temperature stays 0: no repetition or truncation seen.
-- Superseded by the measurement of 2026-12-10 below. At about 750 tokens per request, 200,000 tokens/day allows roughly 250 requests a day; the 8,000 tokens/minute limit allows roughly 10 a minute. `DAILY_CAP=30` is now very conservative and can be raised after launch.
+- Superseded by the measurement of 2026-12-10 below. At about 750 tokens per request, 200,000 tokens/day allows roughly 250 requests a day; the 8,000 tokens/minute limit allows roughly 10 a minute. Render runs with a cap of 100 a day (`render.yaml`).
 - gpt-oss often cites as `【2】` instead of `[2]`; the parser accepts both, and the prompt asks for ASCII brackets.
 
 ### Groq token use with the dense retriever (2026-12-10)
 
-52 dev questions, `openai/gpt-oss-120b`, usage read from the API's response: 68,460 tokens in total, mean 1,316 a request, largest 1,977. This is about 150 requests in the 200,000 tokens/day pool, and about 6 a minute against 8,000 tokens/minute. A full refresh of the smoke cache therefore costs about a third of the day, shared with the public demo, and must be paced at 10 seconds or more.
+52 dev questions, `openai/gpt-oss-120b`, usage read from the API's response: 68,460 tokens in total, mean 1,316 a request, largest 1,977. This is about 150 requests in the 200,000 tokens/day pool, and about 6 a minute against 8,000 tokens/minute. A full refresh of the smoke cache therefore costs about a third of the day, shared with the public demo, and must be paced at 10 seconds or more. At this size the live cap of 100 queries a day is about two thirds of the token pool.
 
 ### Render (backend host, verified 2026-12-02)
 

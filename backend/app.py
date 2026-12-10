@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import traceback
 import uuid
 from collections.abc import Iterator
 from pathlib import Path
@@ -21,6 +22,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict
 
+from backend.body_limit import BodyLimit
 from backend.feedback import AnswerLog, FeedbackStore, MemoryFeedbackStore
 from backend.lab import LabSessions, lab_router
 from backend.limits import DailyCap, SlidingWindowLimiter
@@ -35,6 +37,8 @@ log = logging.getLogger(__name__)
 GENERIC_ERROR_MESSAGE = "Something went wrong while answering. Please try again."
 QUOTA_REACHED = {"error": "quota_reached"}
 RATE_LIMITED = {"error": "rate_limited"}
+# The largest valid /query body is about 6 KB: 500 characters, each an escaped surrogate pair.
+MAX_JSON_BYTES = 16 * 1024
 
 
 class Index(Protocol):
@@ -75,6 +79,8 @@ def _sse(event: dict[str, Any]) -> str:
 def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_store: FeedbackStore | None = None,
                lab_sessions: LabSessions | None = None) -> FastAPI:
     app = FastAPI(title="rag-eval-gate", docs_url=None, redoc_url=None)
+    # Added before CORS, so CORS wraps it and the browser can read a refusal.
+    app.add_middleware(BodyLimit, max_bytes=MAX_JSON_BYTES, paths=("/query", "/feedback"))
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.allowed_origins),
@@ -138,8 +144,10 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
                         })
                         event = {**event, "answer_id": answer_id}
                     yield _sse(event)
-            except Exception:
-                log.exception("unexpected error while streaming an answer")
+            except Exception as exc:
+                # The stack without the message: a message can carry the question or a key.
+                log.error("unexpected error while streaming an answer (%s)\n%s", type(exc).__name__,
+                          "".join(traceback.format_tb(exc.__traceback__)))
                 yield _sse({"type": "error", "message": GENERIC_ERROR_MESSAGE})
 
         return StreamingResponse(

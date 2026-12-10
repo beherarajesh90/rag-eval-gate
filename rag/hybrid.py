@@ -22,7 +22,7 @@ import numpy as np
 
 from rag.bm25 import BM25Index, index_text, tokenize_query
 from rag.config import MIN_DENSE_SCORE
-from rag.dense import DenseIndex
+from rag.dense import DenseIndex, DenseUnavailable
 from rag.fusion import rrf
 from rag.types import Hit
 
@@ -30,6 +30,15 @@ log = logging.getLogger(__name__)
 
 # Minimum cosine between the deployed model's embedding of chunk 0 and its committed row.
 PARITY_MIN = 0.99
+
+
+def _describe(error: Exception) -> str:
+    """What to log or show in /health. Only our own messages: a client library's may carry a key,
+    a URL or the question, so for those the type and any HTTP status."""
+    if isinstance(error, DenseUnavailable):
+        return f"{type(error).__name__}: {error}"
+    status = getattr(error, "status_code", None)
+    return type(error).__name__ + (f" status={status}" if status else "")
 
 
 class HybridRetriever:
@@ -74,9 +83,9 @@ class HybridRetriever:
             probe = np.asarray(embedder.embed_documents([index_text(self._dense.chunk(0))]))[0]
             cosine = float(np.dot(probe, self._dense.vector(0)))
             if cosine < PARITY_MIN:
-                raise RuntimeError(f"model output differs from committed vectors (cosine {cosine:.3f})")
+                raise DenseUnavailable(f"model output differs from committed vectors (cosine {cosine:.3f})")
         except Exception as e:  # any failure leaves BM25 serving
-            self._reason = f"{type(e).__name__}: {e}"
+            self._reason = _describe(e)
             self._state = "off"
             log.warning("dense retrieval off: %s", self._reason)
             return
@@ -114,7 +123,7 @@ class HybridRetriever:
             semantic = self._dense.search(vector, max(k, self._candidates), project)
         except Exception as e:
             self._query_failures += 1
-            log.warning("dense retrieval failed (%d so far), answering with BM25: %s", self._query_failures, e)
+            log.warning("dense retrieval failed (%d so far), answering with BM25: %s", self._query_failures, _describe(e))
             return lexical[:k]
         confident = bool(semantic) and semantic[0].score >= self._min_dense_score
         if not lexical and not confident:

@@ -102,7 +102,7 @@ def test_load_failure_keeps_bm25_and_reports_reason():
     r = _hybrid(loader=broken)
     status = r.status()
     assert status["retrieval"] == "bm25" and status["dense"] == "off"
-    assert "no model" in status["reason"]
+    assert status["reason"] == "RuntimeError"
     assert [h.chunk.id for h in r.search("Path parameters", 1)] == ["path"]
 
 
@@ -256,3 +256,29 @@ def test_store_open_failure_leaves_bm25():
     status = r.status()
     assert status["retrieval"] == "bm25" and "QDRANT_URL is not set" in status["reason"]
     assert [h.chunk.id for h in r.search("Path parameters", 1)] == ["path"]
+
+
+SECRET = "api-key=SECRET123 https://cluster.example my website question"
+
+
+def test_a_load_error_message_reaches_neither_the_status_nor_the_log(caplog):
+    class Refused(Exception):
+        status_code = 403
+
+    def broken():
+        raise Refused(SECRET)
+
+    r = HybridRetriever(BM25Index.build(CHUNKS), _dense(), broken)
+    r.load()
+    assert r.status()["reason"] == "Refused status=403"
+    assert "SECRET123" not in caplog.text and "Refused status=403" in caplog.text
+
+
+def test_a_query_error_message_is_not_logged(caplog):
+    class Leaky(FakeEmbedder):
+        def embed_query(self, text):
+            raise RuntimeError(SECRET)
+
+    r = _hybrid(Leaky())
+    r.search("my website question", 1)
+    assert "RuntimeError" in caplog.text and "SECRET123" not in caplog.text and "website" not in caplog.text
