@@ -359,6 +359,6 @@ The advisor caught a gap the version guards did not cover: the owner's own label
 
 Gemma relabelled under rubric v2, and the owner allowed a cheap paid model on OpenRouter, so `deepseek/deepseek-v4.1-flash` labelled the same 122 answers as a second, non-Google reference (D23). DeepSeek cost $0.26, twice my first estimate and inside the $0.20 per split cap. Gemma's run hit many 503 overloads (192 requests for 122 answers) and needed a second pass for the last three.
 
-The advisor asked for a check that the rule change moved only what it should. It did, mostly: citations_ok flipped on 26 of 119 answers (24 to yes, 20 of those with `【】` markers), correct on 1, faithful on only 2. I had expected the scaffolding rule to move faithfulness more; it did not, at least for Gemma.
+The advisor asked for a check that the rule change moved only what it should. It did, mostly: citations_ok flipped on 27 of 122 answers (25 to yes, 21 of those with `【】` markers), correct on 1, faithful on only 2. I had expected the scaffolding rule to move faithfulness more; it did not, at least for Gemma.
 
 The two labelers agree at kappa 0.82 on faithful, 0.84 on correct and 0.52 on citations_ok, and `compare_labels` now compares them instead of comparing Gemma with Claude's v1-rule drafts, which would have mixed rules. The judge's own v2 figures are not run yet; they wait for the daily limit on the judge model.

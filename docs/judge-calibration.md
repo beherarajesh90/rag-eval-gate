@@ -63,7 +63,7 @@ DeepSeek V4.1 Flash labels the same 122 answers as a second, non-Google referenc
 
 ## Rubric v2: the two labelers (done; the judge's v2 run is not)
 
-**What the rule change moved** (Gemma's labels, v1 against v2, 119 answers labelled in both): citations_ok changed on 26 answers, 24 from no to yes (20 of them use `【】`) and 2 from yes to no, taking the yes-rate from 0.57 to 0.76. faithful changed on 2 answers and correct on 1, all from no to yes. So almost all of the change is the citation form; the scaffolding rule barely moved Gemma's faithfulness labels.
+**What the rule change moved** (Gemma's labels, v1 against v2, all 122 answers): citations_ok changed on 27 answers, 25 from no to yes (21 of them use `【】`) and 2 from yes to no, taking the yes-rate from 0.56 to 0.75. faithful changed on 2 answers and correct on 1, all from no to yes. So almost all of the change is the citation form; the scaffolding rule barely moved Gemma's faithfulness labels.
 
 **How far two labelers agree** (Gemma 4 31B against DeepSeek V4.1 Flash, both under v2, all 122 answers). This is the ceiling to read any judge figure against, not a measure of correctness.
 
@@ -74,6 +74,12 @@ DeepSeek V4.1 Flash labels the same 122 answers as a second, non-Google referenc
 | citations_ok | 0.79 | 0.52 [0.36, 0.66] | 0.61 | 0.75 |
 
 On the answers built to be wrong by rule, DeepSeek caught 12 of 12 moved citations and 10 of 10 swapped answers; Gemma caught 10 of 12 and 10 of 10. Citations_ok stays the weak metric even between two labelers under the clarified rule. `evals/judge/v0/disagreements.json` now lists the 21 non-blind answers the two labelers disagree on.
+
+**Amendment to the reading rule** (2026-12-10, made after the two labelers' numbers were known and before any v2 judge number existed):
+
+- Every judge-against-reference kappa is shown with both yes-rates. DeepSeek says yes to citations_ok less often than Gemma (0.61 against 0.75), so a lenient judge can score a higher kappa against Gemma only because their yes-rates line up. If a gap appears on a metric where the judge's yes-rate is closer to Gemma's than to DeepSeek's, it is reported as "consistent with shared family or shared leniency; the two cannot be separated", not as inflation.
+- All three models got the same prompt, so the comparison is about model family, not about the prompt.
+- The comparison uses all 122 answers, because nothing is chosen from it. The test split alone is reported as a secondary figure.
 
 ## What is still needed
 
