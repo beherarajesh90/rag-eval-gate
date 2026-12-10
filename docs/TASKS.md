@@ -67,7 +67,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] LLM response cache (hash of prompt, model, params); commit smoke cache (`evals/smoke/cache/`, D25)
 - [x] Cost guard: max calls per run (`--max-calls`; tokens are bounded by the per-call limits)
 - [x] `ci_gate.py`: threshold plus paired-bootstrap rule vs `baseline.json` (retrieval metrics, P1d)
-- [x] `ci-smoke.yml` with PR comment diff table; fork PRs retrieval-only
+- [x] `ci-smoke.yml` with PR comment diff table; fork PRs run both checks (no secrets needed), but the comment step cannot post with a fork's read-only token
 - [ ] `nightly-eval.yml` writing `latest.json` and `history.jsonl`
 - [x] Bad-PR test fails both checks ([pull request #1](https://github.com/beherarajesh90/rag-eval-gate/pull/1), 2026-12-10); a neutral commit passed 10 reruns. Merging is not prevented: `master` has no branch protection rule requiring the checks
 

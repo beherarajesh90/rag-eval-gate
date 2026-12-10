@@ -185,9 +185,9 @@ The local default is `RETRIEVAL=hybrid`; add `RETRIEVAL=dense` to `.env` to matc
 
 ## Roadmap
 
-- **Done:** walking skeleton (P0); loaders, chunking, hybrid and dense retrieval, golden v0, ablation, retrieval gate (P1); Qdrant Cloud and the model bake-off (P1e); `/evals`, streaming chat, thumbs feedback, PII redaction (P5); thumbs-down to golden-set candidates (P6); saved answers for the example questions (P4); the Ingestion Lab's load, chunk and retrieve steps (P1b).
+- **Done:** walking skeleton (P0); loaders, chunking, hybrid and dense retrieval, golden v0, ablation, retrieval gate (P1); Qdrant Cloud and the model bake-off (P1e); `/evals`, streaming chat, thumbs feedback, PII redaction (P5); thumbs-down to golden-set candidates (P6); saved answers for the example questions (P4); the Ingestion Lab's load, chunk and retrieve steps (P1b); answer scoring by rules, an LLM judge measured against LLM labels and bias probes on one route (P2, interim); the pull-request gate on retrieval and answers (P3).
 - **Next:**
-  - P2: answer metrics, an LLM judge from a different provider than the generator, calibrated against human labels on a held-out split, plus bias tests and the closed-book row.
+  - P2: calibration of the judge against human labels on a held-out split, and the closed-book row.
   - P3: the nightly full run (the pull-request gate is built).
   - P4: Turnstile, tracing; P2 also hardens the prompt against the injection failures.
 - **Later:** the Lab's audit step (P3b), URL ingestion with SSRF checks, dense retrieval in the Lab.
