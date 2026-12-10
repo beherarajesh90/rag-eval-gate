@@ -19,6 +19,7 @@ from typing import Any
 from evals.judge.calibrate import report
 from evals.judge.gemini import BudgetExceeded, GeminiClient, JudgeCache
 from evals.judge.judge import PROMPT_DIGEST, run_judge
+from evals.judge.rubric import RUBRIC_VERSION
 from evals.judge.schema import Example, Labels, read_examples
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -79,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     client = GeminiClient(api_key=key, model=args.model, cache=JudgeCache(V0 / "judge-cache.jsonl"), max_calls=args.max_calls,
                           min_interval=args.min_interval, retries=3)
     examples = [e for e in read_examples(V0 / "examples.jsonl") if e.split == args.split][: args.limit]
-    out = args.out or V0 / f"judge-{args.split}-{args.model}.json"
+    out = args.out or V0 / f"judge-{RUBRIC_VERSION}-{args.split}-{args.model}.json"
     reference, reference_name = None, ""
     if args.reference == "gemma":
         from evals.judge.compare_labels import gemma_labels

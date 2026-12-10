@@ -38,7 +38,7 @@ def _describe(e: Example, note: str, position: str, full: bool = False) -> str:
     lines += [f"[{p.n}] ({p.source}#{p.anchor}) {cut(p.text)}" for p in e.passages]
     lines += ["", "Reference sections:"] + [f"({p.source}#{p.anchor}) {cut(p.text)}" for p in e.reference]
     if e.draft is not None:
-        lines += ["", f"Claude's draft: {_flags(e.draft)}" + (f"  ({note})" if note else "")]
+        lines += ["", f"Claude's draft (written under the older, stricter code rule): {_flags(e.draft)}" + (f"  ({note})" if note else "")]
     return "\n".join(lines)
 
 

@@ -35,9 +35,9 @@ Grade three things by these rules:
 """ + RUBRIC + """
 
 Before each verdict, write the evidence in its list, then decide:
-1. unsupported_claims: every claim in the answer, code included, that the given passages do not support. Set faithful to true only if the list is empty.
+1. unsupported_claims: every claim in the answer, including claims its code makes about the library, that the given passages do not support. Set faithful to true only if the list is empty.
 2. correctness_problems: every statement that contradicts the reference sections, and whether the answer fails to address the question or answers a different one. Set correct to true only if the list is empty.
-3. citation_problems: every [n] marker in the prose whose passage does not support its sentence, and a note if the prose has no [n] marker at all. Set citations_ok to true only if the list is empty."""
+3. citation_problems: every citation marker in the prose whose passage does not support its sentence, and a note if the prose has no marker at all. Set citations_ok to true only if the list is empty."""
 
 PROMPT_DIGEST = hashlib.sha256(PROMPT_TEMPLATE.encode("utf-8")).hexdigest()
 

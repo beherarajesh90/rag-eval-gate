@@ -29,6 +29,7 @@ from typing import Any
 from evals.judge.build_examples import _CODE
 from evals.judge.gemini import BudgetExceeded, GeminiClient, JudgeCache
 from evals.judge.judge import PROMPT_DIGEST, run_judge
+from evals.judge.rubric import RUBRIC_VERSION
 from evals.judge.schema import METRICS, Example, Labels, read_examples
 
 # [1], [1, 3], and the 【1†L1-L9】 form gpt-oss writes (digits, then an optional suffix, then the closing bracket).
@@ -78,7 +79,9 @@ def flip_rates(base: Mapping[str, Labels], new: Mapping[str, Labels]) -> dict[st
 def _baseline(model: str) -> dict[str, Labels]:
     labels: dict[str, Labels] = {}
     for split in ("dev", "test"):
-        data = json.loads((V0 / f"judge-{split}-{model}.json").read_text(encoding="utf-8"))
+        data = json.loads((V0 / f"judge-{RUBRIC_VERSION}-{split}-{model}.json").read_text(encoding="utf-8"))
+        if data["meta"]["prompt_digest"] != PROMPT_DIGEST:
+            raise ValueError(f"the {split} verdicts for {model} were made with a different prompt; rerun run_judge first")
         labels.update({v["id"]: Labels(**v["labels"]) for v in data["verdicts"] if v["labels"]})
     return labels
 
@@ -116,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
         print("GEMINI_API_KEY is not set (put it in .env)")
         return 2
     client = GeminiClient(api_key=key, model=args.model, cache=JudgeCache(V0 / "judge-cache.jsonl"), max_calls=args.max_calls, retries=3)
-    out = V0 / f"bias-{args.model}.json"
+    out = V0 / f"bias-{RUBRIC_VERSION}-{args.model}.json"
     try:
         payload = run(client, read_examples(V0 / "examples.jsonl"), _baseline(args.model), out, dt.date.today().isoformat())
     except BudgetExceeded as exc:

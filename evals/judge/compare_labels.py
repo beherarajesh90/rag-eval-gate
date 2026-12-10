@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import Any
 
 from evals.judge.calibrate import agreement
+from evals.judge.judge import PROMPT_DIGEST
+from evals.judge.rubric import RUBRIC_VERSION
 from evals.judge.schema import METRICS, Example, read_examples
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -44,13 +46,17 @@ def compare(
 
 
 def gemma_labels() -> tuple[dict[str, dict[str, bool]], dict[str, dict[str, Any]], str]:
-    """Gemma's frozen labels, its reasons, and the digest of the prompt it was given."""
+    """Gemma's frozen labels for the current rubric version, its reasons, and the digest of the prompt it was given.
+
+    Labels made with a different prompt are refused: comparing them would measure the rule change, not the judge."""
     labels: dict[str, dict[str, bool]] = {}
     reasons: dict[str, dict[str, Any]] = {}
     digest = ""
     for split in ("dev", "test"):
-        data = json.loads((V0 / f"gemma-labels-{split}.json").read_text(encoding="utf-8"))
+        data = json.loads((V0 / f"gemma-labels-{RUBRIC_VERSION}-{split}.json").read_text(encoding="utf-8"))
         digest = data["meta"]["prompt_digest"]
+        if digest != PROMPT_DIGEST:
+            raise ValueError(f"gemma-labels-{RUBRIC_VERSION}-{split}.json was labelled with a different prompt ({digest[:7]}, not {PROMPT_DIGEST[:7]})")
         for v in data["verdicts"]:
             if v["labels"]:
                 labels[v["id"]] = v["labels"]

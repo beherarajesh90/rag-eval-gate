@@ -1,5 +1,7 @@
 # Judge calibration (interim: measured against LLM labels, no human review)
 
+**All figures on this page were produced under rubric v1.** The label rules have since changed (D22: `【n】` counts as a citation, and scaffolding code needs no support), so they will be replaced by v2 figures; until then do not read them as describing the current judge.
+
 This is the first calibration of the answer judge. It is **not** a human calibration. The reference labels were written by Gemma 4 31B, not by a person (D21), so every number below means "agreement with another model's labels". The owner's hand check on a sample is what would turn this into a human-calibrated claim, and this page will be redone then.
 
 ## Setup
@@ -55,6 +57,6 @@ Run on `gemini-3.1-flash-lite` over all 122 answers, with no reference labels: e
 
 1. The owner's hand labels on a sample (the blind third first), then agreement against those. Label the blind third in the labelling tool before opening any file in `evals/judge/v0/` (the drafts, Gemma's labels and the judge result files all carry verdicts for the blind answers), so that sample stays unanchored.
 2. The judge's run-to-run noise floor (to read the bias flip rates against), and a self-preference check.
-3. Decisions on the code rule for faithfulness and on whether `【n】` counts as a citation, and a prompt revision after hand labels exist. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
+3. Rubric v2 figures (dev, test, bias probes and the noise floor). The code rule and the `【n】` question are decided (D22). The test split has now informed a rule change (the `【n】` question came to light by reading its errors), so v2 test figures are not a clean held-out result and must say so. Any prompt revision beyond the rules waits for hand labels. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
 
 Raw files: `evals/judge/v0/judge-dev-*.json`, `judge-test-gemini-3.1-flash-lite.json`, `bias-gemini-3.1-flash-lite.json`, `gemma-labels-*.json`.
