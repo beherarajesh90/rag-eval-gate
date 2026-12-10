@@ -1,0 +1,66 @@
+# Generation and judge gate on the dev questions (D25). An unchanged pull request is answered
+# from the committed caches in evals/smoke/cache/ and needs no key. A change to retrieval, the
+# prompts or the models misses the cache and calls Groq and Gemini under caps; without the
+# repository secrets GROQ_API_KEY and GEMINI_API_KEY those items are "not run" and the job
+# fails. Fork pull requests never see secrets, so the job is skipped for them (not passed).
+name: ci-smoke
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      MODEL_CACHE_DIR: ${{ github.workspace }}/models
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: constraints.txt
+      - name: Install
+        run: pip install -c constraints.txt ".[dev]"
+      - name: Cache the embedding model
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: fastembed-${{ hashFiles('constraints.txt', 'rag/embed.py') }}
+      - name: Download the embedding model
+        run: python -m rag.embed --download --cache-dir "$MODEL_CACHE_DIR"
+      - name: Answer and judge the dev questions
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        # The gate below decides; it fails on any item that did not run, or on a missing file.
+        run: python -m evals.smoke.run --out evals/smoke/latest.json || true
+      - name: Gate against the baseline
+        run: |
+          set -o pipefail
+          python -m evals.smoke.gate evals/smoke/baseline.json evals/smoke/latest.json | tee smoke.md
+      - name: Summary
+        if: always()
+        run: test -f smoke.md && cat smoke.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Comment on the pull request
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test -f smoke.md && gh pr comment ${{ github.event.pull_request.number }} --body-file smoke.md || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-latest
+          path: evals/smoke/latest.json
+          if-no-files-found: ignore

@@ -64,10 +64,11 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [ ] Publish `docs/judge-calibration.md`
 
 ## P3: CI gate
-- [ ] LLM response cache (hash of prompt, model, params); commit smoke cache
-- [ ] Cost guard: max calls and tokens per run
+- [x] LLM response cache (hash of prompt, model, params); commit smoke cache (`evals/smoke/cache/`, D25)
+- [x] Cost guard: max calls per run (`--max-calls`; tokens are bounded by the per-call limits)
 - [x] `ci_gate.py`: threshold plus paired-bootstrap rule vs `baseline.json` (retrieval metrics, P1d)
-- [ ] `ci-smoke.yml` with PR comment diff table; fork PRs retrieval-only
+- [x] `ci-smoke.yml` with PR comment diff table; fork PRs retrieval-only
+- [ ] Repository secrets `GROQ_API_KEY` and `GEMINI_API_KEY` (owner), needed only when a change misses the cache
 - [ ] `nightly-eval.yml` writing `latest.json` and `history.jsonl`
 - [ ] Bad-PR test blocks; neutral-PR test passes 10 reruns
 

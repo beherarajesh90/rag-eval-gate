@@ -18,3 +18,6 @@ models/
 evals/golden/candidates.jsonl
 evals/judge/v0/judge-cache.jsonl
 evals/judge/v0/judge-cache-openrouter.jsonl
+
+# One smoke run (evals/smoke); the committed files are baseline.json and cache/.
+evals/smoke/latest.json

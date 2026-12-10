@@ -1,0 +1,808 @@
+{
+ "meta": {
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "temperature": 0,
+   "reasoning_effort": "low",
+   "max_completion_tokens": 1024
+  },
+  "prompt_digest": "2aacac260cab0557bb24225dd6be5be4d5205c7ffda0ada20d66187a3dd60bf3",
+  "chunks_digest": "837d7f3ac48f95e356805b89a161492c0c0f8261056eb600c4ee87c7f6f316ad",
+  "top_k": 4,
+  "judge_model": "gemini-3.1-flash-lite",
+  "judge_route": "gemini",
+  "judge_prompt_digest": "924358d1c7d9b99046aaaa468def669280864fd6fbb1f00e7e00713f88b4d58f",
+  "split": "dev",
+  "run_at": "2026-12-10",
+  "live_calls": {
+   "generator": 0,
+   "judge": 0
+  },
+  "cache_hits": {
+   "generator": 52,
+   "judge": 42
+  }
+ },
+ "per_question": [
+  {
+   "id": "v0-002",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-005",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-007",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-008",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-009",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-010",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-012",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-013",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": null,
+    "abstained": null,
+    "correct": false,
+    "faithful": null,
+    "citations_ok": null
+   }
+  },
+  {
+   "id": "v0-015",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-016",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-017",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-019",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-020",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-022",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": null,
+    "abstained": null,
+    "correct": false,
+    "faithful": null,
+    "citations_ok": null
+   }
+  },
+  {
+   "id": "v0-024",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-025",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-026",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": null,
+    "abstained": null,
+    "correct": false,
+    "faithful": null,
+    "citations_ok": null
+   }
+  },
+  {
+   "id": "v0-027",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": false,
+    "faithful": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-028",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-029",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-030",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-032",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-033",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-035",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-036",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": null,
+    "abstained": null,
+    "correct": false,
+    "faithful": null,
+    "citations_ok": null
+   }
+  },
+  {
+   "id": "v0-037",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-039",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-040",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-041",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-045",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-046",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-049",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-052",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-065",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-066",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-067",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-068",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-069",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-070",
+   "category": "single-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-071",
+   "category": "multi-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": true,
+    "cites_gold": true,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-072",
+   "category": "multi-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": false,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": null,
+    "abstained": null,
+    "correct": false,
+    "faithful": null,
+    "citations_ok": null
+   }
+  },
+  {
+   "id": "v0-073",
+   "category": "multi-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-074",
+   "category": "multi-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-077",
+   "category": "multi-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": false,
+    "faithful": false,
+    "citations_ok": false
+   }
+  },
+  {
+   "id": "v0-078",
+   "category": "multi-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-079",
+   "category": "multi-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": false,
+    "faithful": false,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-080",
+   "category": "multi-hop",
+   "status": "ok",
+   "metrics": {
+    "answered": true,
+    "gold_in_context": false,
+    "cites_gold": false,
+    "valid_citations": true,
+    "abstained": null,
+    "correct": true,
+    "faithful": true,
+    "citations_ok": true
+   }
+  },
+  {
+   "id": "v0-091",
+   "category": "unanswerable",
+   "status": "ok",
+   "metrics": {
+    "answered": null,
+    "gold_in_context": null,
+    "cites_gold": null,
+    "valid_citations": null,
+    "abstained": true,
+    "correct": null,
+    "faithful": null,
+    "citations_ok": null
+   }
+  },
+  {
+   "id": "v0-093",
+   "category": "unanswerable",
+   "status": "ok",
+   "metrics": {
+    "answered": null,
+    "gold_in_context": null,
+    "cites_gold": null,
+    "valid_citations": null,
+    "abstained": true,
+    "correct": null,
+    "faithful": null,
+    "citations_ok": null
+   }
+  },
+  {
+   "id": "v0-095",
+   "category": "unanswerable",
+   "status": "ok",
+   "metrics": {
+    "answered": null,
+    "gold_in_context": null,
+    "cites_gold": null,
+    "valid_citations": null,
+    "abstained": true,
+    "correct": null,
+    "faithful": null,
+    "citations_ok": null
+   }
+  },
+  {
+   "id": "v0-097",
+   "category": "unanswerable",
+   "status": "ok",
+   "metrics": {
+    "answered": null,
+    "gold_in_context": null,
+    "cites_gold": null,
+    "valid_citations": null,
+    "abstained": true,
+    "correct": null,
+    "faithful": null,
+    "citations_ok": null
+   }
+  },
+  {
+   "id": "v0-099",
+   "category": "unanswerable",
+   "status": "ok",
+   "metrics": {
+    "answered": null,
+    "gold_in_context": null,
+    "cites_gold": null,
+    "valid_citations": null,
+    "abstained": true,
+    "correct": null,
+    "faithful": null,
+    "citations_ok": null
+   }
+  }
+ ]
+}

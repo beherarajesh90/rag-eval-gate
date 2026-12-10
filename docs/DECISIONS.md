@@ -99,6 +99,14 @@ Decided 2026-12-10 by the owner ("use openrouter"), rather than waiting for the 
 - **Spend limits:** `--budget-usd` per run, inside the key's $1 limit.
 - **Unchanged:** the public demo never uses a paid key. Paid judging in a nightly CI would be a recurring cost and is the owner's decision.
 
+### D25. The pull-request smoke gate runs all dev questions from committed caches
+Decided 2026-12-10 (delegated by the owner: take decisions on your own).
+- **Scope:** all 52 dev questions of golden v0, not a sample of about 30. A cached reply costs nothing, and more questions give the paired bootstrap more power. The test split never runs here.
+- **Gated** (drop over 0.05 and the 95% paired-bootstrap interval excludes 0): answered, gold in context, cites gold, valid citations, abstained, and the judge's `correct`. **Shown, not gated:** `faithful` and `citations_ok`, which the judge cannot carry. The thresholds are the retrieval gate's and were set before the baseline was built.
+- **Caches:** generator and judge replies are committed in `evals/smoke/cache/`, keyed on everything sent (so a change to retrieval, `top_k` or a prompt is a miss). The older item-level reuse in `evals/generation.py` is not used: it ignores `top_k` and the passages.
+- **Fails closed:** an item that did not run or is missing fails; a different judge model, route or judge prompt is not compared. Fork pull requests have no secrets, so the job is skipped for them.
+- **What it can see:** about 4 of 47 answers newly wrong (8.5%), 3 of 5 for abstention, and the judge itself misses 8 to 19% of the answers a labeler calls wrong. Judge noise alone (2 of 122 verdicts per rerun) caused a false failure in 4 of 2,000 simulated runs. Generator noise on a cache miss is not measured yet.
+
 ## Open questions
 
 1. ~~Repo location and name.~~ Resolved: D11. Repo folder name `rag-eval-gate`; confirm the GitHub repo name when creating the remote.

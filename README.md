@@ -13,9 +13,9 @@ Question answering over the FastAPI documentation with numbered citations, and a
 |---|---|
 | Retrieval quality (recall, MRR, nDCG, with intervals) | measured on 94 golden questions, gated in CI |
 | Model and chunking choices | chosen by a staged bake-off and an ablation on dev, confirmed once on test |
-| Answer quality (faithfulness, correctness, citations, abstention) | partly: abstention and whether answers cite the right page are measured without a judge (see below); faithfulness and correctness are **not yet**, they need the LLM judge (P2) |
+| Answer quality (faithfulness, correctness, citations, abstention) | abstention and citations are checked by rule; an LLM judge scores correctness and is compared with two LLM labelers, **no human yet**. Its faithfulness rate is far more lenient than theirs and is not quoted ([calibration](docs/judge-calibration.md)) |
 | Judge calibration against human labels (Cohen's kappa) | **not yet** (P2) |
-| CI gate on answers, not only retrieval | **not yet** (P3) |
+| CI gate on answers, not only retrieval | built: the 52 dev questions, gated on rules and the judge's `correct`. It catches about 4 newly wrong answers of 47, not less; not yet shown blocking a real prompt regression |
 | Prompt injection | 9 deterministic cases, one run: 6 passed; hardening the prompt is P2 (see below) |
 
 The golden labels have not been reviewed by a human. Claude drafted the 94 questions and a separate Claude agent, with a fresh context, checked every one: 50 accepted, 44 corrected, 6 rejected. Drafter and reviewer share a model family, so they can share blind spots (decision D18 in `docs/DECISIONS.md`). Treat the numbers below as model-labelled until a human spot check is published.
