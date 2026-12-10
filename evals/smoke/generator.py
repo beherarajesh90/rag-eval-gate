@@ -21,13 +21,13 @@ from rag.llm import LLMClient, LLMError
 class CachedGenerator:
     def __init__(
         self, live: LLMClient | None, params: dict[str, Any], cache: JudgeCache, max_calls: int,
-        min_interval: float = 8.0, sleep: Callable[[float], None] = time.sleep,
+        min_interval: float = 12.0, sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._live = live
         self._params = params
         self._cache = cache
         self._max_calls = max_calls
-        self._min_interval = min_interval  # Groq free tier: 8,000 tokens a minute
+        self._min_interval = min_interval  # Groq free tier: 8,000 tokens a minute; a request is about 1,300
         self._sleep = sleep
         self.live_calls = 0
         self.cache_hits = 0

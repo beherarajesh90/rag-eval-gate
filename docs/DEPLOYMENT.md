@@ -82,8 +82,12 @@ Note on CORS: `ALLOWED_ORIGIN` takes a comma-separated list (trailing slashes ig
 - `finish_reason=stop` on every call; reasoning used 8 to 38 tokens; full requests used 670 to 780 tokens (prompt about 550 to 690, completion 30 to 230).
 - First token in 0.3 to 0.8 s; whole answer in about 1 s.
 - Off-topic question ("What is the capital of France?") returned exactly the abstention sentence at temperature 0 and 0.6. Temperature stays 0: no repetition or truncation seen.
-- At about 750 tokens per request, 200,000 tokens/day allows roughly 250 requests a day; the 8,000 tokens/minute limit allows roughly 10 a minute. `DAILY_CAP=30` is now very conservative and can be raised after launch.
+- Superseded by the measurement of 2026-12-10 below. At about 750 tokens per request, 200,000 tokens/day allows roughly 250 requests a day; the 8,000 tokens/minute limit allows roughly 10 a minute. `DAILY_CAP=30` is now very conservative and can be raised after launch.
 - gpt-oss often cites as `【2】` instead of `[2]`; the parser accepts both, and the prompt asks for ASCII brackets.
+
+### Groq token use with the dense retriever (2026-12-10)
+
+52 dev questions, `openai/gpt-oss-120b`, usage read from the API's response: 68,460 tokens in total, mean 1,316 a request, largest 1,977. This is about 150 requests in the 200,000 tokens/day pool, and about 6 a minute against 8,000 tokens/minute. A full refresh of the smoke cache therefore costs about a third of the day, shared with the public demo, and must be paced at 10 seconds or more.
 
 ### Render (backend host, verified 2026-12-02)
 

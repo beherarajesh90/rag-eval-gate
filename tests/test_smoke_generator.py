@@ -49,3 +49,12 @@ def test_the_live_call_cap_fails_closed_and_empty_answers_are_not_cached(tmp_pat
 
     "".join(_gen(tmp_path, Empty()).stream(MSGS))
     assert not (tmp_path / "g.jsonl").exists()
+
+
+def test_the_default_pacing_stays_under_the_free_tier_token_limit(tmp_path):
+    waits = []
+    gen = CachedGenerator(Live(), PARAMS, JudgeCache(tmp_path / "g.jsonl"), max_calls=10, sleep=waits.append)
+    for text in ("one", "two"):
+        "".join(gen.stream([{"role": "user", "content": text}]))
+    # 8,000 tokens a minute; a request averaged 1,316 tokens when measured, with the dense retriever
+    assert len(waits) == 1 and 60 / waits[0] * 1316 < 8000

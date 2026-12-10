@@ -41,7 +41,7 @@ from rag.pipeline import Retriever, answer_stream
 ROOT = Path(__file__).resolve().parents[1]
 ITEMS_PATH = ROOT / "evals" / "golden" / "v0" / "items.jsonl"
 RESULTS_PATH = ROOT / "evals" / "results" / "generation.json"
-PACE_SECONDS = 8  # Groq free tier: 8,000 tokens a minute; one answer is roughly 750 to 1,500 tokens
+PACE_SECONDS = 12  # Groq free tier: 8,000 tokens a minute; one answer is about 1,300 (measured 2026-12-10)
 
 ANSWERABLE_METRICS = ("answered", "gold_in_context", "cites_gold", "valid_citations", "cited_any")
 
