@@ -1,6 +1,9 @@
 """Owner labelling tool for judge examples (P2b): blind first, draft hidden for blind, one line per answer."""
 
-from evals.judge.label import label
+import io
+import sys
+
+from evals.judge.label import label, main
 from evals.judge.rubric import RUBRIC_VERSION
 from evals.judge.schema import Example, Labels, Passage, read_examples, write_examples
 
@@ -113,3 +116,27 @@ def test_enter_does_not_accept_a_draft_written_under_older_rules(tmp_path):
 def test_every_owner_label_records_the_rubric_version_it_was_made_under(tmp_path):
     _, out, _ = _run(tmp_path, [_ex("a"), _ex("b", blind=True)], ["yyy", "yyn"])
     assert [e.rubric_version for e in out] == [RUBRIC_VERSION, RUBRIC_VERSION]
+
+
+def test_one_split_can_be_labelled_with_every_draft_hidden(tmp_path):
+    path = tmp_path / "e.jsonl"
+    write_examples([_ex("a", split="test"), _ex("b"), _ex("c", split="test", blind=True)], path)
+    it = iter(["", "yyy", "ynn"])  # Enter must not accept a draft that is not shown
+    shown: list[str] = []
+    left = label(path, ask=lambda p: next(it), show=shown.append, notes={"a": "a note"}, split="test", drafts=False)
+    text = "\n".join(shown)
+    assert "Claude's draft" not in text and "a note" not in text and "Q b?" not in text and "2 of 2" in text
+    out = {e.id: e for e in read_examples(path)}
+    assert left == 0 and out["b"].status == "draft"
+    assert {out[i].label_origin for i in ("a", "c")} == {"human_written"}
+
+
+def test_the_command_prints_fullwidth_citation_markers_on_a_console_that_is_not_utf8(tmp_path, monkeypatch):
+    path = tmp_path / "e.jsonl"
+    write_examples([_ex("a", answer="See 【1】.")], path)
+    raw = io.BytesIO()
+    monkeypatch.setattr("sys.stdout", io.TextIOWrapper(raw, encoding="cp1252"))
+    monkeypatch.setattr("builtins.input", lambda prompt="": "q")
+    assert main([str(path), "--no-drafts", "--drafts", str(tmp_path / "none.json")]) == 0
+    sys.stdout.flush()
+    assert "【1】".encode() in raw.getvalue()

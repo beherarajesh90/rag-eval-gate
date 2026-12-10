@@ -1,6 +1,9 @@
 """Label judge examples: one line per answer, for example `yyn`.
 
-Usage: python -m evals.judge.label evals/judge/v0/examples.jsonl
+Usage: python -m evals.judge.label evals/judge/v0/examples.jsonl [--split test] [--no-drafts]
+
+`--no-drafts` hides every draft and note, so no label is anchored by another model's. `--split`
+keeps to one split.
 
 The three letters answer, in order: faithful? correct? citations_ok? (y or n each). Blind examples
 come first and show no draft: label them from the text alone. For the rest, Claude's draft is
@@ -50,14 +53,18 @@ def _parse(text: str) -> Labels | None:
     return Labels(**{m: c == "y" for m, c in zip(METRICS, text, strict=True)})
 
 
-def label(path: Path, *, ask: Callable[[str], str], show: Callable[[str], None], notes: dict[str, str]) -> int:
+def label(
+    path: Path, *, ask: Callable[[str], str], show: Callable[[str], None], notes: dict[str, str],
+    split: str | None = None, drafts: bool = True,
+) -> int:
     examples = read_examples(path)
+    wanted = [i for i, e in enumerate(examples) if split is None or e.split == split]
     # A seeded shuffle hides how the file was built; blind examples still come first.
-    shuffled = list(range(len(examples)))
+    shuffled = list(wanted)
     random.Random(0).shuffle(shuffled)
     order = sorted(shuffled, key=lambda i: not examples[i].blind)
-    left = lambda: sum(e.status == "draft" for e in examples)  # noqa: E731
-    show(f"{left()} to label ({sum(e.status == 'draft' and e.blind for e in examples)} blind, shown first)")
+    left = lambda: sum(examples[i].status == "draft" for i in wanted)  # noqa: E731
+    show(f"{left()} to label ({sum(examples[i].status == 'draft' and examples[i].blind for i in wanted)} blind, shown first)")
     show("The rules, as the judge gets them:\n" + RUBRIC)
     # A draft written under older rules is shown for information only: accepting it would record the old rule as yours.
     enter_accepts = DRAFT_RUBRIC_VERSION == RUBRIC_VERSION
@@ -65,24 +72,25 @@ def label(path: Path, *, ask: Callable[[str], str], show: Callable[[str], None],
         e = examples[idx]
         if e.status != "draft":
             continue
-        position = f"{rank} of {len(examples)}"
-        show(_describe(e, notes.get(e.id, ""), position))
+        position = f"{rank} of {len(wanted)}"
+        shown = e if drafts else replace(e, draft=None)  # hidden, not removed from the file
+        show(_describe(shown, notes.get(e.id, ""), position))
         while True:
-            reply = ask(HELP if enter_accepts and not e.blind else HELP_BLIND).strip()
+            reply = ask(HELP if enter_accepts and shown.draft is not None else HELP_BLIND).strip()
             low = reply.lower()
             if low == "q":
                 return left()
             if low == "s":
                 break
             if low == "p":
-                show(_describe(e, notes.get(e.id, ""), position, full=True))
+                show(_describe(shown, notes.get(e.id, ""), position, full=True))
                 continue
             if low == "h":
                 show("The rules, as the judge gets them:\n" + RUBRIC)
                 continue
             if low == "x":
                 examples[idx] = replace(e, status="rejected", reviewed_by="owner")
-            elif low == "" and e.draft is not None and enter_accepts:
+            elif low == "" and shown.draft is not None and enter_accepts:
                 examples[idx] = replace(e, human=e.draft, status="accepted", label_origin="human_reviewed", reviewed_by="owner",
                                         rubric_version=RUBRIC_VERSION)
             else:
@@ -90,7 +98,7 @@ def label(path: Path, *, ask: Callable[[str], str], show: Callable[[str], None],
                 if labels is None:
                     show("needs y or n three times, for example yyn")
                     continue
-                origin = "human_written" if e.blind else ("human_reviewed" if labels == e.draft else "human_corrected")
+                origin = "human_written" if shown.draft is None else ("human_reviewed" if labels == e.draft else "human_corrected")
                 examples[idx] = replace(e, human=labels, status="accepted", label_origin=origin, reviewed_by="owner",
                                         rubric_version=RUBRIC_VERSION)
             write_examples(examples, path)
@@ -102,11 +110,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m evals.judge.label", description="Label judge examples.")
     parser.add_argument("examples", type=Path)
     parser.add_argument("--drafts", type=Path, default=Path("evals/judge/v0/drafts.json"), help="Claude's draft notes")
+    parser.add_argument("--split", choices=("dev", "test"), help="label only this split")
+    parser.add_argument("--no-drafts", action="store_true", help="hide every draft and note (labels nothing else shaped)")
     args = parser.parse_args(argv)
+    # Answers carry 【1】 markers, which a Windows console or pipe in a legacy code page cannot print.
+    if reconfigure := getattr(sys.stdout, "reconfigure", None):
+        reconfigure(encoding="utf-8", errors="replace")
     notes = {}
     if args.drafts.exists():
         notes = {k: v.get("note", "") for k, v in json.loads(args.drafts.read_text(encoding="utf-8")).items()}
-    left = label(args.examples, ask=input, show=print, notes=notes)
+    left = label(args.examples, ask=input, show=print, notes=notes, split=args.split, drafts=not args.no_drafts)
     print(f"{left} left to label")
     return 0
 

@@ -92,7 +92,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Cold-start wake-up UI (`/health` polling and the wake note)
 - [x] Answers rendered as markdown (react-markdown, no raw HTML, no images) with `[n]` markers linked to their source (`frontend/src/components/Answer.tsx`)
 - [x] Design pass, mobile and accessibility checks: shared colour tokens with dark-mode contrast, Geist font applied, underlined links, visible focus, 44 px touch targets on touch screens, labelled Lab inputs
-- [x] Charts on `/evals`: dot-and-interval charts for the test split (recall@4, MRR@10) and each bake-off stage (`frontend/src/components/IntervalChart.tsx`); judge calibration and CI history charts wait for P2 and P3
+- [x] Charts on `/evals`: dot-and-interval charts for the test split (recall@4, MRR@10) and each bake-off stage (`frontend/src/components/IntervalChart.tsx`); the judge chart followed (see below), a CI history chart waits for the nightly run
 - [x] `/evals` (retrieval part): test-split table, bake-off with latency, test confirmation, chunking ablation; built from `frontend/src/data/evals-summary.json` (`python -m evals.summary`)
 - [x] `/evals`: judge agreement against LLM labels and the CI gate (baseline, the failed bad change, flake check), 2026-12-10
 - [ ] `/evals`: calibration against human labels (after hand labels), CI results over time (after the nightly run), cost per query

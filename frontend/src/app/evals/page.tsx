@@ -407,7 +407,7 @@ export default function EvalsPage() {
         <h2>Not yet measured</h2>
         <ul className={styles.list}>
           <li>Answer quality and judge calibration against human labels (phase P2).</li>
-          <li>Judge noise and bias on a second route; both were measured on one route only.</li>
+          <li>Whether the judge&apos;s sensitivity to passage order and filler is real: hints on one route, not confirmed.</li>
           <li>CI results over time. The nightly full run is not built (phase P3).</li>
           <li>Cost per query. The live demo uses free tiers only.</li>
         </ul>
