@@ -419,3 +419,7 @@ The report also shows real answers on their own, since the built negatives lift 
 ### Walking the safety checklist
 
 Checking each line of the public demo's checklist against the code found two gaps. FastAPI reads and parses the whole request body before an endpoint runs, so the 500-character limit and the rate limits came after a read with no bound, on a 512 MB instance whose limit counters reset when it restarts. A small ASGI middleware now refuses a body over 16 KB on `/query` and `/feedback` before it is read; the largest valid question is about 6 KB. And two log lines, plus the reason shown on `/health`, printed raw exception text from client libraries, which can carry a URL, the question or a key. They now give the type and HTTP status, and keep messages only from the project's own errors. The stream's error log keeps the stack and drops the message. All of it was written test-first.
+
+## P2b: the first human labels (2026-12-11)
+
+The owner labelled 20 test answers by hand, with drafts hidden, and the comparison ran from committed verdicts with no model call. The judge agrees with the owner on faithfulness for 19 of 20, and on all 9 real answers among them, where the two labelling models said yes less often. That cuts against the reading that the judge is simply lenient on faithfulness, but nine real answers cannot settle it. Citations are the weak metric against a person too. Twenty labels are too few to quote, so the public page says only that labelling has started; the figures are in `docs/judge-calibration.md`.

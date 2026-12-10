@@ -1,0 +1,384 @@
+{
+ "rubric_version": "v2",
+ "caveat": "v2 test figures are not a clean held-out result: reading test-split errors led to a rule change (see docs/judge-calibration.md).",
+ "dev": {
+  "total": 62,
+  "labelled": 0,
+  "rejected": 0,
+  "skipped_other_rubric": 0,
+  "blind": 0,
+  "origins": {},
+  "against_owner": {
+   "judge": {
+    "n": 0
+   },
+   "gemma": {
+    "n": 0
+   },
+   "deepseek": {
+    "n": 0
+   }
+  },
+  "real": {
+   "labelled": 0,
+   "against_owner": {
+    "judge": {
+     "n": 0
+    },
+    "gemma": {
+     "n": 0
+    },
+    "deepseek": {
+     "n": 0
+    }
+   }
+  }
+ },
+ "test": {
+  "total": 60,
+  "labelled": 20,
+  "rejected": 0,
+  "skipped_other_rubric": 0,
+  "blind": 19,
+  "origins": {
+   "human_written": 20
+  },
+  "against_owner": {
+   "judge": {
+    "n": 20,
+    "faithful": {
+     "n": 20,
+     "agreement": 0.95,
+     "kappa": 0.8864,
+     "kappa_ci": [
+      0.6154,
+      1.0
+     ],
+     "human_true_rate": 0.65,
+     "judge_true_rate": 0.7,
+     "confusion": {
+      "tp": 13,
+      "fp": 1,
+      "fn": 0,
+      "tn": 6
+     }
+    },
+    "correct": {
+     "n": 20,
+     "agreement": 0.9,
+     "kappa": 0.6923,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "human_true_rate": 0.85,
+     "judge_true_rate": 0.75,
+     "confusion": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 2,
+      "tn": 3
+     }
+    },
+    "citations_ok": {
+     "n": 20,
+     "agreement": 0.7,
+     "kappa": 0.4,
+     "kappa_ci": [
+      0.0179,
+      0.7826
+     ],
+     "human_true_rate": 0.5,
+     "judge_true_rate": 0.7,
+     "confusion": {
+      "tp": 9,
+      "fp": 5,
+      "fn": 1,
+      "tn": 5
+     }
+    }
+   },
+   "gemma": {
+    "n": 20,
+    "faithful": {
+     "n": 20,
+     "agreement": 0.9,
+     "kappa": 0.7802,
+     "kappa_ci": [
+      0.4595,
+      1.0
+     ],
+     "human_true_rate": 0.65,
+     "judge_true_rate": 0.65,
+     "confusion": {
+      "tp": 12,
+      "fp": 1,
+      "fn": 1,
+      "tn": 6
+     }
+    },
+    "correct": {
+     "n": 20,
+     "agreement": 0.9,
+     "kappa": 0.6923,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "human_true_rate": 0.85,
+     "judge_true_rate": 0.75,
+     "confusion": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 2,
+      "tn": 3
+     }
+    },
+    "citations_ok": {
+     "n": 20,
+     "agreement": 0.7,
+     "kappa": 0.4,
+     "kappa_ci": [
+      0.0179,
+      0.7826
+     ],
+     "human_true_rate": 0.5,
+     "judge_true_rate": 0.7,
+     "confusion": {
+      "tp": 9,
+      "fp": 5,
+      "fn": 1,
+      "tn": 5
+     }
+    }
+   },
+   "deepseek": {
+    "n": 20,
+    "faithful": {
+     "n": 20,
+     "agreement": 0.85,
+     "kappa": 0.7,
+     "kappa_ci": [
+      0.3636,
+      1.0
+     ],
+     "human_true_rate": 0.65,
+     "judge_true_rate": 0.5,
+     "confusion": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 3,
+      "tn": 7
+     }
+    },
+    "correct": {
+     "n": 20,
+     "agreement": 0.9,
+     "kappa": 0.6923,
+     "kappa_ci": [
+      0.0,
+      1.0
+     ],
+     "human_true_rate": 0.85,
+     "judge_true_rate": 0.75,
+     "confusion": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 2,
+      "tn": 3
+     }
+    },
+    "citations_ok": {
+     "n": 20,
+     "agreement": 0.5,
+     "kappa": 0.0,
+     "kappa_ci": [
+      -0.4141,
+      0.4059
+     ],
+     "human_true_rate": 0.5,
+     "judge_true_rate": 0.5,
+     "confusion": {
+      "tp": 5,
+      "fp": 5,
+      "fn": 5,
+      "tn": 5
+     }
+    }
+   }
+  },
+  "real": {
+   "labelled": 9,
+   "against_owner": {
+    "judge": {
+     "n": 9,
+     "faithful": {
+      "n": 9,
+      "agreement": 1.0,
+      "kappa": 1.0,
+      "kappa_ci": [
+       1.0,
+       1.0
+      ],
+      "human_true_rate": 0.8888888888888888,
+      "judge_true_rate": 0.8888888888888888,
+      "confusion": {
+       "tp": 8,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      }
+     },
+     "correct": {
+      "n": 9,
+      "agreement": 0.8888888888888888,
+      "kappa": null,
+      "kappa_ci": null,
+      "human_true_rate": 1.0,
+      "judge_true_rate": 0.8888888888888888,
+      "confusion": {
+       "tp": 8,
+       "fp": 0,
+       "fn": 1,
+       "tn": 0
+      },
+      "kappa_note": "your labels are all yes"
+     },
+     "citations_ok": {
+      "n": 9,
+      "agreement": 0.6666666666666666,
+      "kappa": -0.1739,
+      "kappa_ci": [
+       -0.4211,
+       0.0
+      ],
+      "human_true_rate": 0.7777777777777778,
+      "judge_true_rate": 0.8888888888888888,
+      "confusion": {
+       "tp": 6,
+       "fp": 2,
+       "fn": 1,
+       "tn": 0
+      }
+     }
+    },
+    "gemma": {
+     "n": 9,
+     "faithful": {
+      "n": 9,
+      "agreement": 0.8888888888888888,
+      "kappa": 0.6087,
+      "kappa_ci": [
+       0.0,
+       1.0
+      ],
+      "human_true_rate": 0.8888888888888888,
+      "judge_true_rate": 0.7777777777777778,
+      "confusion": {
+       "tp": 7,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      }
+     },
+     "correct": {
+      "n": 9,
+      "agreement": 0.8888888888888888,
+      "kappa": null,
+      "kappa_ci": null,
+      "human_true_rate": 1.0,
+      "judge_true_rate": 0.8888888888888888,
+      "confusion": {
+       "tp": 8,
+       "fp": 0,
+       "fn": 1,
+       "tn": 0
+      },
+      "kappa_note": "your labels are all yes"
+     },
+     "citations_ok": {
+      "n": 9,
+      "agreement": 0.6666666666666666,
+      "kappa": -0.1739,
+      "kappa_ci": [
+       -0.4211,
+       0.0
+      ],
+      "human_true_rate": 0.7777777777777778,
+      "judge_true_rate": 0.8888888888888888,
+      "confusion": {
+       "tp": 6,
+       "fp": 2,
+       "fn": 1,
+       "tn": 0
+      }
+     }
+    },
+    "deepseek": {
+     "n": 9,
+     "faithful": {
+      "n": 9,
+      "agreement": 0.7777777777777778,
+      "kappa": 0.4,
+      "kappa_ci": [
+       0.0,
+       1.0
+      ],
+      "human_true_rate": 0.8888888888888888,
+      "judge_true_rate": 0.6666666666666666,
+      "confusion": {
+       "tp": 6,
+       "fp": 0,
+       "fn": 2,
+       "tn": 1
+      }
+     },
+     "correct": {
+      "n": 9,
+      "agreement": 0.8888888888888888,
+      "kappa": null,
+      "kappa_ci": null,
+      "human_true_rate": 1.0,
+      "judge_true_rate": 0.8888888888888888,
+      "confusion": {
+       "tp": 8,
+       "fp": 0,
+       "fn": 1,
+       "tn": 0
+      },
+      "kappa_note": "your labels are all yes"
+     },
+     "citations_ok": {
+      "n": 9,
+      "agreement": 0.4444444444444444,
+      "kappa": -0.3636,
+      "kappa_ci": [
+       -0.6154,
+       0.0
+      ],
+      "human_true_rate": 0.7777777777777778,
+      "judge_true_rate": 0.6666666666666666,
+      "confusion": {
+       "tp": 4,
+       "fp": 2,
+       "fn": 3,
+       "tn": 0
+      }
+     }
+    }
+   }
+  },
+  "blind_against_claude_drafts": {
+   "n": 19,
+   "faithful": {
+    "agreement": 0.9473684210526315
+   },
+   "correct": {
+    "agreement": 0.8947368421052632
+   },
+   "citations_ok": {
+    "agreement": 0.631578947368421
+   }
+  }
+ }
+}

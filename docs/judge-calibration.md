@@ -1,4 +1,4 @@
-# Judge calibration (interim: measured against LLM labels, no human review)
+# Judge calibration (interim: mostly measured against LLM labels; first 20 human labels on 2026-12-11)
 
 **Current figures are the rubric v2 ones** (D22: `【n】` counts as a citation, and scaffolding code needs no support); see "Rubric v2" below. The sections before it were produced under rubric v1 and are kept as the record of how the judge was chosen. `gemini-3.1-flash-lite` stays the judge; the evidence for picking it over 3.5 is from v1.
 
@@ -135,9 +135,35 @@ Read by the rules written before these runs (difference in flip rate against the
 
 **Replication rule** (2026-12-10, written before any AI Studio noise or probe figure exists): a probe counts as a robust bias on a metric only if it separates from noise at 95% on both routes. A result found on one route only is reported as that.
 
+## First human labels (2026-12-11, 20 of 60 test answers)
+
+The owner labelled 20 test answers by hand with drafts hidden: all 19 blind ones and one more. 9 are real answers and 11 were built to be wrong. This is too few to quote as a calibration. It is one labeller, passages were shown cut at 500 characters unless opened in full, and, as for every v2 test figure, this is not a clean held-out result. No model was called: `python -m evals.judge.owner_report --out evals/judge/v0/owner-v2-test.json`.
+
+Agreement with the owner on all 20 (raw agreement; kappa with 95% bootstrap interval):
+
+| Metric | Judge | Gemma | DeepSeek |
+|---|---|---|---|
+| faithful | 0.95; 0.89 [0.62, 1.00] | 0.90; 0.78 [0.46, 1.00] | 0.85; 0.70 [0.36, 1.00] |
+| correct | 0.90; 0.69 [0.00, 1.00] | 0.90; 0.69 [0.00, 1.00] | 0.90; 0.69 [0.00, 1.00] |
+| citations_ok | 0.70; 0.40 [0.02, 0.78] | 0.70; 0.40 [0.02, 0.78] | 0.50; 0.00 [−0.41, 0.41] |
+
+The built negatives lift these. On the 9 real answers alone, as counts of "yes" and of answers where the model agreed with the owner:
+
+| Metric | Owner says yes | Judge | Gemma | DeepSeek |
+|---|---|---|---|---|
+| faithful | 8 | 8 yes, agrees on 9 | 7 yes, agrees on 8 | 6 yes, agrees on 7 |
+| correct | 9 | 8 yes, agrees on 8 | 8 yes, agrees on 8 | 8 yes, agrees on 8 |
+| citations_ok | 7 | 8 yes, agrees on 6 | 8 yes, agrees on 6 | 6 yes, agrees on 4 |
+
+- **faithful:** the owner agrees with the judge on all 9 real answers. The labelers say yes less often than either. That is a first hint that on this metric the labelers are the strict side, not that the judge is lenient. Nine answers cannot settle it.
+- **correct:** the owner said yes to every real answer, so kappa says nothing there.
+- **citations_ok:** the weakest metric again.
+- **A check on the labels:** of the built negatives in this sample, the owner marked "no" on the targeted metric for 2 of 2 changed facts and 3 of 3 added unsupported sentences (faithful), 3 of 4 moved citations (citations_ok) and 1 of 2 swapped answers (correct).
+- **Against Claude's drafts** on the 19 blind answers (drafts written under the older code rule): faithful agrees on 95%, correct on 89%, citations_ok on 63%.
+
 ## What is still needed
 
-1. The owner's hand labels on a sample (the blind third first), then agreement against those. Label the blind third in the labelling tool before opening any file in `evals/judge/v0/` (the drafts, Gemma's labels and the judge result files all carry verdicts for the blind answers), so that sample stays unanchored. Test split first: `python -m evals.judge.label evals/judge/v0/examples.jsonl --split test --no-drafts`. Then `python -m evals.judge.owner_report` compares the owner's labels with the judge's and both labelers' committed verdicts, with no model call and without writing to the examples. It works on a partly labelled split.
+1. More hand labels from the owner: the other 40 test answers, then dev. Label the blind third in the labelling tool before opening any file in `evals/judge/v0/` (the drafts, Gemma's labels and the judge result files all carry verdicts for the blind answers), so that sample stays unanchored. Test split first: `python -m evals.judge.label evals/judge/v0/examples.jsonl --split test --no-drafts`. Then `python -m evals.judge.owner_report` compares the owner's labels with the judge's and both labelers' committed verdicts, with no model call and without writing to the examples. It works on a partly labelled split.
 2. A self-preference check. (The noise floor was measured on the Vertex route; see above.)
 3. Deferred by the owner on 2026-12-10: the same noise and bias figures on the free AI Studio route. The first attempt failed on HTTP 503 (service unavailable) from Google before it produced a figure. The code rule and the `【n】` question are decided (D22). The test split has now informed a rule change (the `【n】` question came to light by reading its errors), so v2 test figures are not a clean held-out result and must say so. Any prompt revision beyond the rules waits for hand labels. Prompt changes wait for human labels, so nothing is tuned against LLM labels.
 

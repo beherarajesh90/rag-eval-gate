@@ -289,9 +289,10 @@ export default function EvalsPage() {
         <h2>The answer judge, against other models&apos; labels</h2>
         <p className={styles.note}>
           A language model ({judge.model}) judges each answer. It was compared with labels from two other models, Gemma 4
-          31B and DeepSeek V4.1 Flash, on {judge.n} answers, {judge.n - judge.real_n} of them built to be wrong. No person
-          has labelled these answers yet, so this shows how far models agree, not who is right. Cohen&apos;s kappa is 1
-          for full agreement and 0 for chance.
+          31B and DeepSeek V4.1 Flash, on {judge.n} answers, {judge.n - judge.real_n} of them built to be wrong. These
+          figures use no human labels, so they show how far models agree, not who is right. Hand labelling of the test
+          answers has started; there are too few to show here (see the calibration report). Cohen&apos;s kappa is 1 for
+          full agreement and 0 for chance.
         </p>
         <IntervalChart
           title="Judge agreement (kappa) with 95% interval, correct in green"
@@ -406,7 +407,7 @@ export default function EvalsPage() {
       <section>
         <h2>Not yet measured</h2>
         <ul className={styles.list}>
-          <li>Answer quality and judge calibration against human labels (phase P2).</li>
+          <li>Answer quality, and judge calibration against enough human labels to quote (phase P2).</li>
           <li>Whether the judge&apos;s sensitivity to passage order and filler is real: hints on one route, not confirmed.</li>
           <li>CI results over time. The nightly full run is not built (phase P3).</li>
           <li>Cost per query. The live demo uses free tiers only.</li>
