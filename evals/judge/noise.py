@@ -14,6 +14,7 @@ import datetime as dt
 import json
 import sys
 from collections.abc import Mapping
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -39,8 +40,11 @@ def run(client: Any, examples: list[Example], baseline: Mapping[str, Labels], ou
                  "live_calls": client.live_calls, "attempts": client.attempts, "retried": client.retried,
                  "errors": sum(bool(v.error) for v in verdicts)},
         "noise": flip_rates(baseline, new),
+        "verdicts": {i: asdict(v) for i, v in sorted(new.items())},
         "flipped_ids": sorted(i for i in new if any(getattr(baseline[i], m) != getattr(new[i], m) for m in METRICS)),
     }
+    if hasattr(client, "cost_usd"):
+        payload["meta"] |= {"cost_usd": round(client.cost_usd, 6), "providers": sorted(client.providers)}
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     return payload
 

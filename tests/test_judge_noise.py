@@ -37,3 +37,4 @@ def test_noise_is_the_flip_rate_of_a_second_identical_run(tmp_path):
     data = json.loads(out.read_text(encoding="utf-8"))
     assert data["noise"]["n"] == 2 and data["noise"]["faithful"]["flips"] == 1 and data["noise"]["correct"]["flips"] == 0
     assert data["flipped_ids"] == ["a"] and data["meta"]["cache"] == "none"
+    assert data["verdicts"] == {i: {"faithful": False, "correct": True, "citations_ok": True} for i in ("a", "b")}  # per metric, per answer

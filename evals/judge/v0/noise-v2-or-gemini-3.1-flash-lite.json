@@ -1,0 +1,39 @@
+{
+ "meta": {
+  "model": "google/gemini-3.1-flash-lite",
+  "prompt_digest": "924358d1c7d9b99046aaaa468def669280864fd6fbb1f00e7e00713f88b4d58f",
+  "run_at": "2026-12-10",
+  "cache": "none",
+  "live_calls": 122,
+  "attempts": 122,
+  "retried": 0,
+  "errors": 0
+ },
+ "noise": {
+  "n": 122,
+  "faithful": {
+   "flips": 2,
+   "yes_to_no": 1,
+   "no_to_yes": 1,
+   "rate": 0.01639344262295082
+  },
+  "correct": {
+   "flips": 2,
+   "yes_to_no": 1,
+   "no_to_yes": 1,
+   "rate": 0.01639344262295082
+  },
+  "citations_ok": {
+   "flips": 2,
+   "yes_to_no": 1,
+   "no_to_yes": 1,
+   "rate": 0.01639344262295082
+  }
+ },
+ "flipped_ids": [
+  "j-v0-003",
+  "j-v0-012-off_question",
+  "j-v0-057-miscited",
+  "j-v0-089"
+ ]
+}

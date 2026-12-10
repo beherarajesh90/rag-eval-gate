@@ -77,6 +77,7 @@ def test_run_writes_both_probes_and_a_judge_that_never_changes_its_mind_has_zero
     out = tmp_path / "bias.json"
     payload = run(_Constant(), examples, {"e1": Labels(True, True, True)}, out, "2026-12-10")
     saved = json.loads(out.read_text(encoding="utf-8"))
+    assert saved["verdicts"]["position_swap"] == {"e1": {"faithful": True, "correct": True, "citations_ok": True}}
     assert saved["position_swap"]["faithful"]["rate"] == 0.0 and saved["verbosity_padding"]["n"] == 1
     assert payload["meta"]["baseline"].startswith("the judge's own verdicts") and saved["flipped_ids"] == {"position_swap": [], "verbosity_padding": []}
 

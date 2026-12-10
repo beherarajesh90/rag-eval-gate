@@ -22,7 +22,7 @@ import json
 import re
 import sys
 from collections.abc import Mapping
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -92,13 +92,18 @@ def run(client: Any, examples: list[Example], baseline: Mapping[str, Labels], ou
     payload: dict[str, Any] = {"meta": {"model": client.model, "prompt_digest": PROMPT_DIGEST, "run_at": today,
                                         "baseline": "the judge's own verdicts on the unchanged examples (no reference labels)"}}
     flipped: dict[str, list[str]] = {}
+    saved: dict[str, dict[str, Any]] = {}
     for name, make in (("position_swap", swap_positions), ("verbosity_padding", pad_answer)):
         verdicts = run_judge(client, [make(e) for e in chosen])
         new = {v.id: v.labels for v in verdicts if v.labels}
+        saved[name] = {i: asdict(v) for i, v in sorted(new.items())}
         payload[name] = flip_rates(baseline, new) | {"errors": sum(bool(v.error) for v in verdicts)}
         flipped[name] = sorted(i for i in new if i in baseline and any(getattr(baseline[i], m) != getattr(new[i], m) for m in METRICS))
     payload["flipped_ids"] = flipped
+    payload["verdicts"] = saved
     payload["meta"] |= {"live_calls": client.live_calls, "attempts": client.attempts, "retried": client.retried}
+    if hasattr(client, "cost_usd"):
+        payload["meta"] |= {"cost_usd": round(client.cost_usd, 6), "providers": sorted(client.providers)}
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     return payload
 
