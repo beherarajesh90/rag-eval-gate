@@ -18,14 +18,16 @@ from pathlib import Path
 from typing import Any
 
 from evals.judge.bias import V0, _baseline, flip_rates
+from evals.judge.clients import KEY_NAMES, file_tag, make_client
 from evals.judge.gemini import BudgetExceeded, GeminiClient
 from evals.judge.judge import PROMPT_DIGEST, run_judge
 from evals.judge.rubric import RUBRIC_VERSION
 from evals.judge.schema import METRICS, Example, Labels, read_examples
 
 
-def build_client(api_key: str, model: str, max_calls: int) -> GeminiClient:
-    return GeminiClient(api_key=api_key, model=model, cache=None, max_calls=max_calls, retries=3)
+def build_client(api_key: str, model: str, max_calls: int, provider: str = "gemini", budget_usd: float = 0.0) -> GeminiClient:
+    return make_client(provider, api_key, model, cache_dir=V0, cached=False, budget_usd=budget_usd, max_calls=max_calls,
+                       min_interval=2.0 if provider == "openrouter" else 4.5)
 
 
 def run(client: Any, examples: list[Example], baseline: Mapping[str, Labels], out: Path, today: str) -> dict[str, Any]:
@@ -48,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--env-file", type=Path)
     parser.add_argument("--model", required=True)
     parser.add_argument("--max-calls", type=int, default=140)
+    parser.add_argument("--provider", choices=tuple(KEY_NAMES), default="gemini")
+    parser.add_argument("--budget-usd", type=float, default=0.0)
     args = parser.parse_args(argv)
 
     import os
@@ -55,14 +59,15 @@ def main(argv: list[str] | None = None) -> int:
     from rag.qdrant_index import load_env_file
 
     load_env_file(args.env_file)
-    key = os.environ.get("GEMINI_API_KEY", "")
+    key = os.environ.get(KEY_NAMES[args.provider], "")
     if not key:
-        print("GEMINI_API_KEY is not set (put it in .env)")
+        print(f"{KEY_NAMES[args.provider]} is not set (put it in .env)")
         return 2
-    out = V0 / f"noise-{RUBRIC_VERSION}-{args.model}.json"
+    tag = file_tag(args.provider, args.model)
+    out = V0 / f"noise-{RUBRIC_VERSION}-{tag}.json"
     try:
-        payload = run(build_client(key, args.model, args.max_calls), read_examples(V0 / "examples.jsonl"),
-                      _baseline(args.model), out, dt.date.today().isoformat())
+        client = build_client(key, args.model, args.max_calls, args.provider, args.budget_usd)
+        payload = run(client, read_examples(V0 / "examples.jsonl"), _baseline(tag), out, dt.date.today().isoformat())
     except BudgetExceeded as exc:
         print(f"stopped: {exc}")
         return 3

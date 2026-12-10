@@ -68,3 +68,11 @@ def test_errors_never_contain_the_key_and_an_error_body_with_status_200_is_an_er
     with pytest.raises(JudgeError) as exc:
         _client(lambda r: body, tmp_path).generate_json("q", SCHEMA)
     assert KEY not in str(exc.value) and exc.value.transient
+
+
+def test_spend_on_the_owners_own_provider_key_still_counts_against_the_budget(tmp_path):
+    reply = {"choices": [{"message": {"content": '{"claims": [], "ok": true}'}}],
+             "usage": {"cost": 0, "is_byok": True, "cost_details": {"upstream_inference_cost": 0.04}}}
+    c = _client(lambda r: httpx.Response(200, json=reply), tmp_path, budget=0.05)
+    c.generate_json("a", SCHEMA)
+    assert c.cost_usd == pytest.approx(0.04) and c.byok_calls == 1

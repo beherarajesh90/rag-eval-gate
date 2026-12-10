@@ -31,13 +31,19 @@ def json_schema(schema: dict[str, Any]) -> dict[str, Any]:
 
 
 class OpenRouterClient(GeminiClient):
-    def __init__(self, api_key: str, model: str, budget_usd: float = 0.0, **kwargs: Any) -> None:
+    def __init__(
+        self, api_key: str, model: str, budget_usd: float = 0.0, reasoning: dict[str, str] | None = {"effort": "low"},
+        only_provider: str = "", **kwargs: Any,
+    ) -> None:
         if not model.endswith(":free") and budget_usd <= 0:
             raise ValueError(f"{model} is a paid model: give it a budget in US dollars")
         kwargs.setdefault("http", httpx.Client(timeout=180.0))  # reasoning models can take a minute
         super().__init__(api_key, model, **kwargs)
         self._budget = budget_usd
-        self.cost_usd = 0.0
+        self._reasoning = reasoning
+        self._only_provider = only_provider
+        self.cost_usd = 0.0  # includes what the provider charges the owner directly on a bring-your-own-key call
+        self.byok_calls = 0
         self.providers: set[str] = set()
         self._last_provider = ""
 
@@ -54,11 +60,13 @@ class OpenRouterClient(GeminiClient):
             "model": self.model,
             "temperature": 0,
             "max_tokens": 8000,
-            "reasoning": {"effort": "low"},
-            "provider": {"require_parameters": True, "data_collection": "deny"},
+            "provider": {"require_parameters": True, "data_collection": "deny"}
+            | ({"only": [self._only_provider]} if self._only_provider else {}),
             "messages": [{"role": "user", "content": prompt}],
             "response_format": {"type": "json_schema", "json_schema": {"name": "verdict", "strict": True, "schema": json_schema(schema)}},
         }
+        if self._reasoning is not None:
+            body["reasoning"] = self._reasoning
         try:
             r = self._http.post(API, headers={"Authorization": f"Bearer {self._key}"}, json=body)
         except httpx.HTTPError as exc:
@@ -71,6 +79,9 @@ class OpenRouterClient(GeminiClient):
         self.tokens_in += usage.get("prompt_tokens", 0)
         self.tokens_out += usage.get("completion_tokens", 0)
         self.cost_usd += usage.get("cost", 0) or 0
+        if usage.get("is_byok"):  # billed by the provider to the owner's key: invisible in `cost`
+            self.byok_calls += 1
+            self.cost_usd += (usage.get("cost_details") or {}).get("upstream_inference_cost", 0) or 0
         self._last_provider = data.get("provider") or ""
         if self._last_provider:
             self.providers.add(self._last_provider)

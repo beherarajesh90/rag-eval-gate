@@ -27,7 +27,8 @@ from pathlib import Path
 from typing import Any
 
 from evals.judge.build_examples import _CODE
-from evals.judge.gemini import BudgetExceeded, GeminiClient, JudgeCache
+from evals.judge.clients import KEY_NAMES, file_tag, make_client
+from evals.judge.gemini import BudgetExceeded
 from evals.judge.judge import PROMPT_DIGEST, run_judge
 from evals.judge.rubric import RUBRIC_VERSION
 from evals.judge.schema import METRICS, Example, Labels, read_examples
@@ -107,6 +108,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--env-file", type=Path)
     parser.add_argument("--model", required=True)
     parser.add_argument("--max-calls", type=int, default=260)
+    parser.add_argument("--provider", choices=tuple(KEY_NAMES), default="gemini")
+    parser.add_argument("--budget-usd", type=float, default=0.0)
     args = parser.parse_args(argv)
 
     import os
@@ -114,14 +117,16 @@ def main(argv: list[str] | None = None) -> int:
     from rag.qdrant_index import load_env_file
 
     load_env_file(args.env_file)
-    key = os.environ.get("GEMINI_API_KEY", "")
+    key = os.environ.get(KEY_NAMES[args.provider], "")
     if not key:
-        print("GEMINI_API_KEY is not set (put it in .env)")
+        print(f"{KEY_NAMES[args.provider]} is not set (put it in .env)")
         return 2
-    client = GeminiClient(api_key=key, model=args.model, cache=JudgeCache(V0 / "judge-cache.jsonl"), max_calls=args.max_calls, retries=3)
-    out = V0 / f"bias-{RUBRIC_VERSION}-{args.model}.json"
+    client = make_client(args.provider, key, args.model, cache_dir=V0, budget_usd=args.budget_usd, max_calls=args.max_calls,
+                         min_interval=2.0 if args.provider == "openrouter" else 4.5)
+    tag = file_tag(args.provider, args.model)
+    out = V0 / f"bias-{RUBRIC_VERSION}-{tag}.json"
     try:
-        payload = run(client, read_examples(V0 / "examples.jsonl"), _baseline(args.model), out, dt.date.today().isoformat())
+        payload = run(client, read_examples(V0 / "examples.jsonl"), _baseline(tag), out, dt.date.today().isoformat())
     except BudgetExceeded as exc:
         print(f"stopped: {exc} (rerun to resume from the cache)")
         return 3

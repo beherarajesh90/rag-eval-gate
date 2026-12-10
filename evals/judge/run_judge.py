@@ -17,9 +17,9 @@ from pathlib import Path
 from typing import Any
 
 from evals.judge.calibrate import report
-from evals.judge.gemini import BudgetExceeded, GeminiClient, JudgeCache
+from evals.judge.clients import KEY_NAMES, file_tag, make_client
+from evals.judge.gemini import BudgetExceeded
 from evals.judge.judge import PROMPT_DIGEST, run_judge
-from evals.judge.openrouter import OpenRouterClient
 from evals.judge.rubric import RUBRIC_VERSION
 from evals.judge.schema import Example, Labels, read_examples
 
@@ -52,7 +52,8 @@ def run(
         "verdicts": [{**{k: v for k, v in asdict(x).items() if k != "labels"}, "labels": asdict(x.labels) if x.labels else None} for x in verdicts],
     }
     if hasattr(client, "cost_usd"):  # paid provider: say what it cost and who served it
-        payload["meta"] |= {"cost_usd": round(client.cost_usd, 6), "providers": sorted(client.providers)}
+        payload["meta"] |= {"cost_usd": round(client.cost_usd, 6), "providers": sorted(client.providers),
+                            "byok_calls": getattr(client, "byok_calls", 0)}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     return payload
@@ -78,19 +79,15 @@ def main(argv: list[str] | None = None) -> int:
     from rag.qdrant_index import load_env_file
 
     load_env_file(args.env_file)
-    key_name = "OPENROUTER_API_KEY" if args.provider == "openrouter" else "GEMINI_API_KEY"
+    key_name = KEY_NAMES[args.provider]
     key = os.environ.get(key_name, "")
     if not key:
         print(f"{key_name} is not set (put it in .env)")
         return 2
-    cache_file = "judge-cache-openrouter.jsonl" if args.provider == "openrouter" else "judge-cache.jsonl"
-    shared = {"cache": JudgeCache(V0 / cache_file), "max_calls": args.max_calls, "min_interval": args.min_interval, "retries": 3}
-    if args.provider == "openrouter":
-        client: Any = OpenRouterClient(key, args.model, budget_usd=args.budget_usd, **shared)
-    else:
-        client = GeminiClient(api_key=key, model=args.model, **shared)
+    client: Any = make_client(args.provider, key, args.model, cache_dir=V0, budget_usd=args.budget_usd,
+                              max_calls=args.max_calls, min_interval=args.min_interval)
     examples = [e for e in read_examples(V0 / "examples.jsonl") if e.split == args.split][: args.limit]
-    out = args.out or V0 / f"judge-{RUBRIC_VERSION}-{args.split}-{args.model.split('/')[-1].replace(':', '-')}.json"
+    out = args.out or V0 / f"judge-{RUBRIC_VERSION}-{args.split}-{file_tag(args.provider, args.model)}.json"
     reference, reference_name = None, ""
     if args.reference != "owner":
         from evals.judge.compare_labels import llm_labels
