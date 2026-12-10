@@ -395,3 +395,7 @@ The smoke gate replays committed answers, so it is only exposed to the generator
 
 The owner then deferred the AI Studio noise and bias figures, so the position and padding hints from the Vertex route stay single-route results. The same pacing fault as in the smoke generator was found in the injection tests (20 seconds between calls of about 3,000 tokens is over 8,000 tokens a minute) and fixed. One local run of the test suite during this work reported a single failure that seven later runs and CI did not reproduce; its name was not captured.
 
+### Flake check, and a bad change for the gate to catch
+
+Both CI workflows were rerun 10 times on one unchanged commit: 22 runs including the originals, no failures. For the other half of the exit test, a local branch raises the score a dense result must reach before it counts, from 0.64 to 0.80. It reads like a harmless tightening and all 670 unit tests still pass, but most questions silently fall back to keyword search: recall@4 drops from 0.845 to 0.714, MRR@10 from 0.750 to 0.644 and nDCG@10 from 0.751 to 0.656, each interval excluding zero, so the retrieval gate fails. A first idea, lowering `top_k` to 1, would not have worked: the retrieval evaluation searches at its own fixed depths and never reads that setting.
+

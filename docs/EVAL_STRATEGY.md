@@ -113,6 +113,8 @@ Consequences: the judge runs on Gemini (a different provider and model family fr
 
 Flake check before declaring P3 done: rerun the gate 10 times on a neutral change; require zero false failures.
 
+Done 2026-12-10 on commit `bde3a51`: both workflows (`retrieval-check` and `ci-smoke`) were run once and then rerun 10 times, 22 runs in all, and every one passed. This covers variation between runners (unit tests, dense embeddings, bootstrap). It does not cover generator or judge randomness, because CI replays committed replies.
+
 ## Failure-to-eval loop
 
 The chat UI sends thumbs feedback to `/feedback`, which stores the server's own record of the rated answer (question and answer redacted) in the Qdrant Cloud collection `feedback-v1` (Langfuse is not set up; see `docs/DEPLOYMENT.md`, "Stored feedback"). `python -m evals.promote_failure --env-file .env` appends new thumbs-down answers to `evals/golden/candidates.jsonl`, skipping ratings already exported and questions the golden set already has. Each candidate keeps what was retrieved and cited, flags abstentions and redacted questions, and has an empty `gold` list with `label_origin` `human_written`: the owner labels the gold sections (or marks the item unanswerable) and picks the split, and accepted items join the next golden version. No model drafts these labels, so they are independent of the P2 judge. The candidates file holds visitor text, so it is git-ignored and never committed; only items the owner has reviewed and rewritten enter the public golden set. Candidates matching the dev-only questions (the homepage examples) are flagged `dev_only` and must not go to the test split.
