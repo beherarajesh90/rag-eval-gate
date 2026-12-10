@@ -41,11 +41,29 @@ def stored_labels(folder: Path, stem: str, pattern: str = "{stem}-{split}.json")
     return out
 
 
+# Travels with the figures: reading test errors led to the rule that counts the bracket markers.
+CAVEAT = ("v2 test figures are not a clean held-out result: reading test-split errors led to a rule change "
+          "(see docs/judge-calibration.md).")
+
+
+def _against(owned: Sequence[Example], models: Mapping[str, Mapping[str, Labels]]) -> dict[str, Any]:
+    """Each model's agreement with the owner on these examples."""
+    out = {}
+    for name, labels in models.items():
+        figures = report(owned, [Verdict(e.id, labels[e.id], {}, False, "") for e in owned if e.id in labels])
+        for m in METRICS:
+            if m in figures and figures[m]["human_true_rate"] in (0.0, 1.0):
+                answer = "yes" if figures[m]["human_true_rate"] else "no"
+                figures[m] |= {"kappa": None, "kappa_ci": None, "kappa_note": f"your labels are all {answer}"}
+        out[name] = figures
+    return out
+
+
 def owner_report(
     examples: Sequence[Example], models: Mapping[str, Mapping[str, Labels]], drafts: Mapping[str, Labels],
 ) -> dict[str, Any]:
     """Per split: what was labelled, each model's agreement with it, and how Claude's drafts held up."""
-    out: dict[str, Any] = {"rubric_version": RUBRIC_VERSION}
+    out: dict[str, Any] = {"rubric_version": RUBRIC_VERSION, "caveat": CAVEAT}
     for split in SPLITS:
         in_split = [e for e in examples if e.split == split]
         usable = [e for e in in_split if e.status != "rejected"]
@@ -55,11 +73,11 @@ def owner_report(
             "total": len(usable), "labelled": len(current), "rejected": len(in_split) - len(usable),
             "skipped_other_rubric": len(owned) - len(current), "blind": sum(e.blind for e in current),
             "origins": dict(sorted(Counter(e.label_origin for e in current).items())),
-            "against_owner": {
-                name: report(current, [Verdict(i, labels[i], {}, False, "") for i in (e.id for e in current) if i in labels])
-                for name, labels in models.items()
-            },
+            "against_owner": _against(current, models),
         }
+        # The built negatives are easy to reject and lift kappa, so real answers are also shown alone.
+        real = [e for e in current if e.kind == "real"]
+        part["real"] = {"labelled": len(real), "against_owner": _against(real, models)}
         # Claude drafted under the older code rule, so this is a record of the drafting, not of the judge.
         blind = [(e.human, drafts[e.id]) for e in current if e.blind and e.id in drafts]
         if blind:
@@ -75,19 +93,29 @@ def owner_report(
     return out
 
 
-def _lines(result: Mapping[str, Any]) -> list[str]:
+def _figure_lines(against: Mapping[str, Any]) -> list[str]:
     out = []
+    for name, figures in against.items():
+        for m in METRICS:
+            if m in figures:
+                a = figures[m]
+                kappa = f"kappa not informative ({a['kappa_note']})" if "kappa_note" in a else f"kappa {a['kappa']} {a['kappa_ci']}"
+                out.append(f"  {name:<8} {m:<12} n={a['n']} agreement {a['agreement']:.2f}, {kappa}, "
+                           f"says yes {a['judge_true_rate']:.2f}, you {a['human_true_rate']:.2f}")
+    return out
+
+
+def _lines(result: Mapping[str, Any]) -> list[str]:
+    out = [result["caveat"]]
     for split in ("test", "dev"):
         part = result[split]
         out.append(f"{split}: {part['labelled']} of {part['total']} labelled ({part['blind']} blind)")
         if part["skipped_other_rubric"]:
             out.append(f"  left out, labelled under another rubric: {part['skipped_other_rubric']}")
-        for name, figures in part["against_owner"].items():
-            for m in METRICS:
-                if m in figures:
-                    a = figures[m]
-                    out.append(f"  {name:<8} {m:<12} n={a['n']} agreement {a['agreement']:.2f}, kappa {a['kappa']} {a['kappa_ci']}, "
-                               f"says yes {a['judge_true_rate']:.2f}, you {a['human_true_rate']:.2f}")
+        out += _figure_lines(part["against_owner"])
+        if part["real"]["labelled"]:
+            out.append(f"{split}, real answers only: {part['real']['labelled']}")
+            out += _figure_lines(part["real"]["against_owner"])
     return out
 
 

@@ -95,3 +95,23 @@ def test_the_command_says_so_when_there_are_no_labels(tmp_path, capsys):
     write_examples([_ex("j-v0-001")], path)
     assert main(["--examples", str(path)]) == 0
     assert "no owner labels yet" in capsys.readouterr().out
+
+
+def test_real_answers_are_also_reported_without_the_built_negatives():
+    examples = [_ex("a", human=YES), _ex("built", human=NO, kind="perturbed", perturbation="wrong_fact")]
+    test = owner_report(examples, {"judge": {"a": YES, "built": NO}}, drafts={})["test"]
+    assert test["against_owner"]["judge"]["n"] == 2
+    assert test["real"]["labelled"] == 1 and test["real"]["against_owner"]["judge"]["n"] == 1
+    assert test["real"]["against_owner"]["judge"]["faithful"]["human_true_rate"] == 1.0
+
+
+def test_kappa_is_withheld_when_the_owner_gave_one_answer_throughout():
+    examples = [_ex("a", human=Labels(False, True, True)), _ex("b", human=Labels(True, True, False))]
+    figures = owner_report(examples, {"judge": {"a": YES, "b": NO}}, drafts={})["test"]["against_owner"]["judge"]
+    assert figures["correct"]["kappa"] is None and figures["correct"]["kappa_ci"] is None
+    assert figures["correct"]["kappa_note"] == "your labels are all yes"
+    assert figures["faithful"]["kappa"] is not None and "kappa_note" not in figures["faithful"]
+
+
+def test_the_report_carries_the_test_split_caveat():
+    assert "not a clean held-out result" in owner_report([_ex("a", human=YES)], {}, drafts={})["caveat"]
