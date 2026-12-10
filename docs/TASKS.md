@@ -57,8 +57,8 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Judge harness: `evals/judge/` (schema, Gemini client with cache, pacing and call cap, prompt, kappa report); one call per answer returns faithful, correct and citations_ok. Relevance is dropped (almost always true) and abstention stays rule-based
 - [ ] Run the judge over golden v0 answers and report the three metrics (after calibration)
 - [x] Claude drafted labels for 122 judge examples (80 real answers, 42 negatives) in `evals/judge/v0/`
-- [ ] **Owner:** label the 122 examples, test split first: `python -m evals.judge.label evals/judge/v0/examples.jsonl --split test --no-drafts` (blind ones come first), then `--split dev`; about 150 would be the target, so more real answers can follow after the first batch. So far: 20 of 60 test answers (2026-12-11)
-- [ ] Record `label_origin` per item; report correction rate and blind-subset agreement (built: the labelling tool records it and `python -m evals.judge.owner_report` reports both; first figures for 20 labels in `docs/judge-calibration.md`, and no correction rate because drafts were hidden)
+- [ ] **Owner:** label the 122 examples, test split first: `python -m evals.judge.label evals/judge/v0/examples.jsonl --split test --no-drafts` (blind ones come first), then `--split dev`; about 150 would be the target, so more real answers can follow after the first batch. So far: 30 of 60 test answers (2026-12-11)
+- [ ] Record `label_origin` per item; report correction rate and blind-subset agreement (built: the labelling tool records it and `python -m evals.judge.owner_report` reports both; first figures for 30 labels in `docs/judge-calibration.md`, and no correction rate because drafts were hidden)
 - [ ] Judge prompt chosen on dev (needs owner labels); kappa on test; bias tests
 - [x] Free-tier call arithmetic (`docs/EVAL_STRATEGY.md`); smoke set fixed at all 52 dev questions (D25)
 - [ ] Publish `docs/judge-calibration.md` against human labels (the report against LLM labels is public)
