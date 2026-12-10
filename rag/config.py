@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 
 # The top cosine that dense results must reach before they count (see Settings).
-MIN_DENSE_SCORE = 0.64
+MIN_DENSE_SCORE = 0.80
 
 RETRIEVAL_MODES = ("bm25", "hybrid", "dense")
 
