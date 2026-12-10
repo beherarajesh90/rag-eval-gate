@@ -8,6 +8,7 @@ the prompts. The key goes in the Authorization header only and never into an err
 
 from __future__ import annotations
 
+import hashlib
 import json
 from typing import Any
 
@@ -46,6 +47,11 @@ class OpenRouterClient(GeminiClient):
         self.byok_calls = 0
         self.providers: set[str] = set()
         self._last_provider = ""
+
+    def _cache_key(self, prompt: str, schema: dict[str, Any]) -> str:
+        """A pinned host is part of the request: replies from another host must not be replayed as its own."""
+        key = super()._cache_key(prompt, schema)
+        return hashlib.sha256(f"{key}:{self._only_provider}".encode()).hexdigest() if self._only_provider else key
 
     def _cache_extra(self) -> dict[str, str]:
         return {"provider": self._last_provider}

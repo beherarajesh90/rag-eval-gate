@@ -5,7 +5,7 @@ import json
 import httpx
 import pytest
 
-from evals.judge.gemini import BudgetExceeded, JudgeCache, JudgeError
+from evals.judge.gemini import BudgetExceeded, GeminiClient, JudgeCache, JudgeError
 from evals.judge.openrouter import OpenRouterClient, json_schema
 
 SCHEMA = {"type": "OBJECT", "properties": {"claims": {"type": "ARRAY", "items": {"type": "STRING"}}, "ok": {"type": "BOOLEAN"}},
@@ -76,3 +76,12 @@ def test_spend_on_the_owners_own_provider_key_still_counts_against_the_budget(tm
     c = _client(lambda r: httpx.Response(200, json=reply), tmp_path, budget=0.05)
     c.generate_json("a", SCHEMA)
     assert c.cost_usd == pytest.approx(0.04) and c.byok_calls == 1
+
+
+def test_a_pinned_host_has_its_own_cache_key_and_an_unpinned_one_keeps_the_old_key(tmp_path):
+    unpinned = _client(lambda r: _reply({}), tmp_path)
+    vertex = _client(lambda r: _reply({}), tmp_path, only_provider="google-vertex")
+    studio = _client(lambda r: _reply({}), tmp_path, only_provider="google-ai-studio")
+    keys = {c._cache_key("q", SCHEMA) for c in (unpinned, vertex, studio)}
+    assert len(keys) == 3
+    assert unpinned._cache_key("q", SCHEMA) == GeminiClient._cache_key(unpinned, "q", SCHEMA)  # rows already cached still hit

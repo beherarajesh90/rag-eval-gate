@@ -37,3 +37,15 @@ def test_paired_difference_is_zero_for_identical_judges_and_positive_for_a_bette
     assert same["difference"] == 0 and same["ci"] == [0.0, 0.0]
     better = paired_kappa_difference(ref, good, bad)
     assert better["difference"] > 0.9 and better["ci"][0] > 0
+
+
+def test_paired_rate_difference_separates_a_clear_gap_and_not_an_identical_one():
+    from evals.judge.analyze import paired_rate_difference
+
+    same = [True] * 5 + [False] * 115
+    r = paired_rate_difference(same, same)
+    assert r["difference"] == 0 and r["ci"] == [0.0, 0.0]
+    many = [True] * 40 + [False] * 80
+    none = [False] * 120
+    r = paired_rate_difference(many, none)
+    assert r["difference"] == round(40 / 120, 4) and r["ci"][0] > 0

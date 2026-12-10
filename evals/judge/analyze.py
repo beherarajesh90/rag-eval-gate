@@ -42,3 +42,15 @@ def paired_kappa_difference(ref: Sequence[bool], judge_a: Sequence[bool], judge_
     samples = sorted(d for _ in range(RESAMPLES) if (d := diff([rng.randrange(n) for _ in range(n)])) is not None)
     ci = [round(samples[int(0.025 * len(samples))], 4), round(samples[int(0.975 * len(samples)) - 1], 4)] if samples else None
     return {"difference": None if point is None else round(point, 4), "ci": ci}
+
+
+def paired_rate_difference(flags_a: Sequence[bool], flags_b: Sequence[bool], seed: int = 0) -> dict[str, Any]:
+    """Share of True in `flags_a` minus `flags_b` (one flag per answer, same answers), with a 95% bootstrap interval.
+
+    Used to read a flip rate against another: a bias probe against plain reruns, or one route against another."""
+    n = len(flags_a)
+    pairs = [int(a) - int(b) for a, b in zip(flags_a, flags_b, strict=True)]
+    rng = random.Random(seed)
+    samples = sorted(sum(pairs[rng.randrange(n)] for _ in range(n)) / n for _ in range(RESAMPLES))
+    ci = [round(samples[int(0.025 * len(samples))], 4), round(samples[int(0.975 * len(samples)) - 1], 4)]
+    return {"difference": round(sum(pairs) / n, 4), "ci": ci}

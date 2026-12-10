@@ -112,6 +112,8 @@ So if faithfulness got worse, the judge would show only about half of it. A CI g
 
 **Rule for reading the bias probes against noise** (2026-12-10, written before any noise figure exists). For each metric and probe, every answer gets two yes/no indicators: did the verdict differ under the probe, and did it differ on a plain rerun of the unchanged prompt, both against the same baseline. A probe counts as a bias only if the paired bootstrap interval, over answers, on the difference between the two flip rates excludes zero. Otherwise it is reported as "not distinguishable from run-to-run noise". With 5 to 10 flips in 122 this will rarely separate, so a null result is the expected outcome. Reading the v1 probe figures against a v2 noise figure would compare across rubric versions and is labelled as such.
 
+**Rule for treating the two routes as the same judge** (2026-12-10, written before the OpenRouter runs). The same model can be called on the owner's free AI Studio key or, paid, through OpenRouter on Google Vertex. They count as interchangeable for CI only if, on each metric, the rate at which the Vertex baseline differs from the AI Studio verdicts is not distinguishable (paired bootstrap, 95%) from the rate at which Vertex differs from its own plain rerun. The comparison costs no extra calls.
+
 ## What is still needed
 
 1. The owner's hand labels on a sample (the blind third first), then agreement against those. Label the blind third in the labelling tool before opening any file in `evals/judge/v0/` (the drafts, Gemma's labels and the judge result files all carry verdicts for the blind answers), so that sample stays unanchored.
