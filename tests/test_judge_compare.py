@@ -1,4 +1,4 @@
-"""Gemma-versus-draft comparison (P2b, D21): kappa per metric, and a disagreement list that never exposes blind examples."""
+"""Labeler-versus-labeler comparison (P2b, D21, D23): kappa per metric, and a disagreement list that never exposes blind examples."""
 
 import json
 from pathlib import Path
@@ -47,3 +47,9 @@ def test_the_committed_disagreement_file_has_no_blind_ids():
     blind = {e.id for e in read_examples(v0 / "examples.jsonl") if e.blind}
     listed = {d["id"] for d in json.loads((v0 / "disagreements.json").read_text(encoding="utf-8"))}
     assert blind and not (blind & listed)
+
+
+def test_each_row_names_the_two_labelers_it_compares():
+    r = compare([_ex("a")], {"a": YES}, {"a": NO_FAITHFUL}, names=("deepseek", "gemma"))
+    row = r["disagreements"][0]
+    assert row["deepseek"] == YES and row["gemma"] == NO_FAITHFUL and "claude_draft" not in row

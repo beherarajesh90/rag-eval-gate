@@ -354,3 +354,11 @@ The owner delegated the two open label rules, so Claude decided them (D22). `【
 A rule change makes every earlier label and verdict a measurement under different rules, so the work was versioned instead of overwritten: v2 result files carry the version in their name, the loaders refuse labels or verdicts made with a different prompt, and the v1 files stay. Gemma relabels all 122 answers under v2. The v1 calibration page says it is v1. One honest limit to carry forward: the citation question came to light by reading errors on the test split, so v2 test figures are not a clean held-out result.
 
 The advisor caught a gap the version guards did not cover: the owner's own labels. Claude's drafts follow the old, stricter code rule, and the labelling tool let Enter accept a draft, which would have saved a v1 judgement as the owner's v2 label. Every owner label now records the rubric version it was made under, Enter no longer accepts a draft written under older rules (the draft is still shown, for information), and the agreement report leaves out and counts owner labels from another version. Tests were written failing first. No owner labels existed yet, so nothing needed repair.
+
+## P2b: v2 labels from Gemma and DeepSeek (2026-12-10)
+
+Gemma relabelled under rubric v2, and the owner allowed a cheap paid model on OpenRouter, so `deepseek/deepseek-v4.1-flash` labelled the same 122 answers as a second, non-Google reference (D23). DeepSeek cost $0.26, twice my first estimate and inside the $0.20 per split cap. Gemma's run hit many 503 overloads (192 requests for 122 answers) and needed a second pass for the last three.
+
+The advisor asked for a check that the rule change moved only what it should. It did, mostly: citations_ok flipped on 26 of 119 answers (24 to yes, 20 of those with `【】` markers), correct on 1, faithful on only 2. I had expected the scaffolding rule to move faithfulness more; it did not, at least for Gemma.
+
+The two labelers agree at kappa 0.82 on faithful, 0.84 on correct and 0.52 on citations_ok, and `compare_labels` now compares them instead of comparing Gemma with Claude's v1-rule drafts, which would have mixed rules. The judge's own v2 figures are not run yet; they wait for the daily limit on the judge model.

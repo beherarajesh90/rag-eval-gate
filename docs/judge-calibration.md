@@ -61,6 +61,20 @@ DeepSeek V4.1 Flash labels the same 122 answers as a second, non-Google referenc
 - Anything else is reported as no evidence of inflation, which is not the same as evidence of none.
 - Claude's drafts are left out of every v2 agreement figure, because they follow the v1 code rule.
 
+## Rubric v2: the two labelers (done; the judge's v2 run is not)
+
+**What the rule change moved** (Gemma's labels, v1 against v2, 119 answers labelled in both): citations_ok changed on 26 answers, 24 from no to yes (20 of them use `【】`) and 2 from yes to no, taking the yes-rate from 0.57 to 0.76. faithful changed on 2 answers and correct on 1, all from no to yes. So almost all of the change is the citation form; the scaffolding rule barely moved Gemma's faithfulness labels.
+
+**How far two labelers agree** (Gemma 4 31B against DeepSeek V4.1 Flash, both under v2, all 122 answers). This is the ceiling to read any judge figure against, not a measure of correctness.
+
+| Metric | Agreement | Kappa [95% interval] | DeepSeek says yes | Gemma says yes |
+|---|---|---|---|---|
+| faithful | 0.91 | 0.82 [0.70, 0.92] | 0.54 | 0.60 |
+| correct | 0.94 | 0.84 [0.72, 0.94] | 0.75 | 0.79 |
+| citations_ok | 0.79 | 0.52 [0.36, 0.66] | 0.61 | 0.75 |
+
+On the answers built to be wrong by rule, DeepSeek caught 12 of 12 moved citations and 10 of 10 swapped answers; Gemma caught 10 of 12 and 10 of 10. Citations_ok stays the weak metric even between two labelers under the clarified rule. `evals/judge/v0/disagreements.json` now lists the 21 non-blind answers the two labelers disagree on.
+
 ## What is still needed
 
 1. The owner's hand labels on a sample (the blind third first), then agreement against those. Label the blind third in the labelling tool before opening any file in `evals/judge/v0/` (the drafts, Gemma's labels and the judge result files all carry verdicts for the blind answers), so that sample stays unanchored.

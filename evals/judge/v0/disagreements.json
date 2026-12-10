@@ -1,78 +1,12 @@
 [
  {
-  "id": "j-v0-001",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The answer uses 【2】 instead of the required [n] format (e.g., [2])."
-   ]
-  }
- },
- {
-  "id": "j-v0-003",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The answer uses non-standard citation markers like 【1†L2-L7】 and 【2†L1-L4】 instead of the requested [n] format."
-   ]
-  }
- },
- {
-  "id": "j-v0-005",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": []
-  }
- },
- {
   "id": "j-v0-012",
   "differs_on": [
+   "faithful",
    "citations_ok"
   ],
-  "claude_draft": {
-   "faithful": false,
+  "deepseek": {
+   "faithful": true,
    "correct": true,
    "citations_ok": false
   },
@@ -80,6 +14,13 @@
    "faithful": false,
    "correct": true,
    "citations_ok": true
+  },
+  "deepseek_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation [1] is attached to the sentence about class instances, but passage [1] only supports the claim about dicts and editor limitations for dicts; it does not support the class-instance claim."
+   ]
   },
   "gemma_reasons": {
    "unsupported_claims": [
@@ -90,36 +31,11 @@
   }
  },
  {
-  "id": "j-v0-016-unsupported",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [
-    "uv's Docker guide also shows using a build cache mount such as `--mount=type=cache,target=/root/.cache/uv` in `RUN` steps to speed up repeated image builds."
-   ],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The answer uses 【1】 and 【3】 instead of the requested [1] and [3] format."
-   ]
-  }
- },
- {
   "id": "j-v0-017",
   "differs_on": [
    "citations_ok"
   ],
-  "claude_draft": {
+  "deepseek": {
    "faithful": false,
    "correct": true,
    "citations_ok": false
@@ -129,102 +45,62 @@
    "correct": true,
    "citations_ok": true
   },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "It becomes attached to the loop that was current at import time — passage [1] does not mention import time or that the object binds to the import-time loop.",
+    "When the test runs on a different loop — passage [1] gives the error name and says it can happen in async tests, but does not state that the test runs on a different loop.",
+    "So they are bound to the loop that the test is using — passage [1] says to instantiate objects needing an event loop within async functions, but does not explicitly say this binds them to the test loop.",
+    "Or any code that runs under the test’s event loop — passage [1] only advises instantiating such objects within async functions, e.g. a startup callback; it does not generalize to “any code that runs under the test’s event loop.”"
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The first [1] marker is attached to a sentence containing unsupported details about import-time binding and the test running on a different loop, so passage [1] does not support the whole sentence.",
+    "The final [1] marker is attached to a sentence that includes “or any code that runs under the test’s event loop,” which is not supported by passage [1]’s narrower advice about async functions."
+   ]
+  },
   "gemma_reasons": {
    "unsupported_claims": [
     "The error occurs when an object that requires an event loop (e.g., a MotorClient) is created outside of an async context, so it becomes attached to the loop that was current at import time.",
-    "When the test runs on a different loop, the object is “attached to a different loop,” producing the RuntimeError",
+    "When the test runs on a different loop, the object is “attached to a different loop,“ producing the RuntimeError",
     "so they are bound to the loop that the test is using",
-    "By instantiating the objects within an async function (or any code that runs under the test’s event loop), the “different loop” mismatch is prevented"
+    "By instantiating the objects within an async function (or any code that runs under the test’s event loop), the “different loop’ mismatch is prevented"
    ],
    "correctness_problems": [],
    "citation_problems": []
   }
  },
  {
-  "id": "j-v0-018",
+  "id": "j-v0-021",
   "differs_on": [
    "citations_ok"
   ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
+  "deepseek": {
    "faithful": false,
    "correct": true,
    "citations_ok": false
   },
-  "gemma_reasons": {
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "deepseek_reasons": {
    "unsupported_claims": [
-    "The code example uses 'status.HTTP_401_UNAUTHORIZED' which is not mentioned in the passages.",
-    "The code example uses 'detail=\"Invalid credentials\"' which is not mentioned in the passages.",
-    "The code example uses 'headers={\"WWW-Authenticate\": \"Basic\"}' specifically as a dictionary in the HTTPException call, while the passage only mentions adding the header.",
-    "The code example uses a specific check 'if not (credentials.username == \"admin\" and credentials.password == \"secret\")' which is not in the passages."
+    "\"so the debugger can attach to it\" — the passages say you can call/run the Python program directly from the debugger, not that the debugger attaches to an already running process.",
+    "\"Both editors let you connect their debugger to the running FastAPI process\" — passage [4] only says you can connect the debugger in your editor, not that it connects to a running FastAPI process.",
+    "\"so you can inspect variables, step through code, etc.\" — these debugger capabilities are not stated in the given passages."
    ],
    "correctness_problems": [],
    "citation_problems": [
-    "The citations use a non-standard format '【2†L1-L9】【3†L1-L3】' instead of the requested '[n]' format."
+    "The 【4】 citation is attached to a sentence containing unsupported claims: \"to the running FastAPI process\" and \"inspect variables, step through code, etc.\" Passage [4] only supports the general idea that you can connect the debugger in your editor, for example VS Code or PyCharm.",
+    "The 【1】 citations are supported by passage [1]."
    ]
-  }
- },
- {
-  "id": "j-v0-018-unsupported",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": false
   },
   "gemma_reasons": {
    "unsupported_claims": [
-    "HTTP Basic only base64‑encodes the username and password rather than encrypting them",
-    "such endpoints should always be served over HTTPS",
-    "from fastapi import ..., HTTPException, status",
-    "if not (credentials.username == \"admin\" and credentials.password == \"secret\")",
-    "detail=\"Invalid credentials\"",
-    "return {\"msg\": \"You are authenticated\"}"
+    "Both editors let you connect their debugger to the running FastAPI process, so you can inspect variables, step through code, etc."
    ],
    "correctness_problems": [],
-   "citation_problems": [
-    "The citations use a non-standard format (e.g., 【2†L1-L9】) instead of the requested [n] format."
-   ]
-  }
- },
- {
-  "id": "j-v0-019",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": false,
-   "citations_ok": false
-  },
-  "gemma": {
-   "faithful": false,
-   "correct": false,
-   "citations_ok": true
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [
-    "The answer suggests using a 'reusable_check' function that depends on 'get_settings', which is not described in the provided passages.",
-    "The code example introduces 'pydantic.BaseSettings', which is not mentioned in the passages.",
-    "The code example introduces 'max_items' as a setting, which is not mentioned in the passages.",
-    "The code example introduces a 'reusable_check' function with logic (if settings.max_items < 10: raise ValueError), which is not mentioned in the passages.",
-    "The code example introduces a 'test_check' function and a '/some-endpoint' path operation, which are not mentioned in the passages.",
-    "The claim that 'the reusable_check will see the overridden settings' is an inference not explicitly stated in the provided passages."
-   ],
-   "correctness_problems": [
-    "The answer provides a solution based on overriding settings, which addresses a different problem (how to change settings for testing) rather than the specific question of how to give a reusable check a setting so it works with different values (which the reference section describes as using a callable instance/class with __call__)."
-   ],
    "citation_problems": []
   }
  },
@@ -233,42 +109,92 @@
   "differs_on": [
    "citations_ok"
   ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
+  "deepseek": {
    "faithful": true,
    "correct": true,
    "citations_ok": false
   },
-  "gemma_reasons": {
+  "gemma": {
+   "faithful": true,
+   "correct": true,
+   "citations_ok": true
+  },
+  "deepseek_reasons": {
    "unsupported_claims": [],
    "correctness_problems": [],
    "citation_problems": [
-    "The answer uses markers like 【1†L1-L3】 and 【3†L13-L15】 instead of the required [n] format (e.g., [1], [3])."
+    "The sentence includes “published by FastAPI Labs,” but neither cited passage [1] nor [3] states that the extension is published by FastAPI Labs; that fact comes from passage [2], which is not cited."
    ]
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": []
   }
  },
  {
   "id": "j-v0-025",
   "differs_on": [
-   "faithful"
+   "citations_ok"
   ],
-  "claude_draft": {
-   "faithful": false,
+  "deepseek": {
+   "faithful": true,
    "correct": true,
-   "citations_ok": true
+   "citations_ok": false
   },
   "gemma": {
    "faithful": true,
    "correct": true,
    "citations_ok": true
   },
+  "deepseek_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The marker [1] is attached to the sentence “`openapi_examples` creates a dict of named examples that Swagger UI can list separately.” Passage [1] only says FastAPI 0.103.0 added support for declaring OpenAPI-specific `examples` with `openapi_examples`; it does not state that it creates a dict of named examples or that Swagger UI can list them separately. Those details are supported by the separate “Using the `openapi_examples` Parameter” reference and/or passage [2], not by [1] alone."
+   ]
+  },
   "gemma_reasons": {
    "unsupported_claims": [],
    "correctness_problems": [],
+   "citation_problems": []
+  }
+ },
+ {
+  "id": "j-v0-025-wrong_fact",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "deepseek": {
+   "faithful": false,
+   "correct": false,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": false,
+   "citations_ok": true
+  },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "The answer states that `openapi_examples` was added in FastAPI 0.100.0. The given passages say FastAPI 0.103.0 added support for `openapi_examples`."
+   ],
+   "correctness_problems": [
+    "The answer contradicts the reference sections by saying the feature was added in 0.100.0; the reference says FastAPI 0.103.0 added support for `openapi_examples`.",
+    "Otherwise, the answer addresses the question: it explains using `openapi_examples` to show multiple request examples in Swagger UI."
+   ],
+   "citation_problems": [
+    "The marker [1] is attached to the sentence “`openapi_examples` creates a dict of named examples that Swagger UI can list separately.” Passage [1] only says FastAPI 0.103.0 added support for declaring OpenAPI-specific `examples` with `openapi_examples`; it does not itself state the dict/named-example structure or that Swagger UI lists them separately.",
+    "The markers [2] and [3] are supported by their cited passages."
+   ]
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "FastAPI’s openapi_examples parameter (added in 0.100.0)"
+   ],
+   "correctness_problems": [
+    "The answer states the parameter was added in version 0.100.0, whereas the reference sections state it was added in FastAPI 0.103.0."
+   ],
    "citation_problems": []
   }
  },
@@ -278,7 +204,7 @@
    "faithful",
    "citations_ok"
   ],
-  "claude_draft": {
+  "deepseek": {
    "faithful": false,
    "correct": false,
    "citations_ok": false
@@ -288,106 +214,62 @@
    "correct": false,
    "citations_ok": true
   },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "The claim that a class instance has explicit attributes, letting editors offer completion and static analysis, is not supported by the given passages. Passage [1] only says editors cannot provide much support for dicts; passage [4] shows a class with attributes but does not state that editors provide completion or static analysis for it.",
+    "The mention of type-checking for dicts is not directly stated in the passages, which mention editor support like completion and not knowing keys/value types."
+   ],
+   "correctness_problems": [
+    "The question asks where to learn how to test an app that uses a SQL database. The answer instead discusses FastAPI dependency dicts versus class instances and does not mention SQLModel docs, the SQLModel FastAPI tutorial, or the testing SQL databases section.",
+    "It fails to address the question, though it does not directly contradict the reference sections."
+   ],
+   "citation_problems": [
+    "The only citation marker is [1], attached to the sentence about class instances letting editors offer completion and static analysis. Passage [1] supports the dict limitation, not the claimed class-instance editor benefit.",
+    "The prose does not cite the reference section about testing SQL databases, but the main issue is that [1] does not support the sentence it is attached to."
+   ]
+  },
   "gemma_reasons": {
    "unsupported_claims": [],
    "correctness_problems": [
-    "The answer completely fails to address the question ('Where can I learn how to test an app that uses a SQL database?') and instead provides information about using classes as dependencies to improve editor support."
+    "The answer does not address the question. The question asks where to learn how to test an app that uses a SQL database, but the answer discusses the benefits of using class instances over dictionaries for dependencies in FastAPI."
    ],
    "citation_problems": []
   }
  },
  {
-  "id": "j-v0-032",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The answer uses 【1】 instead of the requested [1] format."
-   ]
-  }
- },
- {
   "id": "j-v0-034-off_question",
   "differs_on": [
+   "faithful",
    "citations_ok"
   ],
-  "claude_draft": {
-   "faithful": true,
+  "deepseek": {
+   "faithful": false,
    "correct": false,
-   "citations_ok": true
+   "citations_ok": false
   },
   "gemma": {
    "faithful": true,
    "correct": false,
-   "citations_ok": false
+   "citations_ok": true
+  },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "The answer claims the official FastAPI VS Code extension adds a “FastAPI Cloud deployment” command. Passage [3] only says the official FastAPI Extension includes FastAPI Cloud deployment as a feature; it does not state that it adds a command."
+   ],
+   "correctness_problems": [
+    "The question asks how to install the FastAPI skill for a coding agent like Claude Code. The answer instead describes deploying a FastAPI application with FastAPI Cloud via the VS Code extension.",
+    "It does not mention the reference-section instructions: running `uvx library-skills`, selecting `.claude/skills` for Claude Code, or using `uvx library-skills install --skill fastapi --yes --claude`."
+   ],
+   "citation_problems": [
+    "The marker 【3】 is attached to a sentence that includes the unsupported claim that the extension adds a “FastAPI Cloud deployment” command. Passage [3] supports FastAPI Cloud deployment generally, but not that specific command detail."
+   ]
   },
   "gemma_reasons": {
    "unsupported_claims": [],
    "correctness_problems": [
-    "The answer does not address the question about how to install the FastAPI skill for a coding agent like Claude Code; instead, it discusses deploying a FastAPI application using the VS Code extension."
+    "The answer does not address the question. The question asks how to install the FastAPI skill for a coding agent like Claude Code, but the answer describes how to deploy a FastAPI application using the VS Code extension."
    ],
-   "citation_problems": [
-    "The answer uses 【3】 instead of the required [n] format."
-   ]
-  }
- },
- {
-  "id": "j-v0-035",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The answer uses 【2】 instead of the requested [2] format."
-   ]
-  }
- },
- {
-  "id": "j-v0-037",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The answer uses 【1】 instead of the requested [1] format."
-   ]
+   "citation_problems": []
   }
  },
  {
@@ -395,7 +277,7 @@
   "differs_on": [
    "citations_ok"
   ],
-  "claude_draft": {
+  "deepseek": {
    "faithful": false,
    "correct": true,
    "citations_ok": true
@@ -405,13 +287,20 @@
    "correct": true,
    "citations_ok": false
   },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "Header names are case-insensitive in HTTP, so `X-My-Custom` and `x-my-custom` refer to the same header."
+   ],
+   "correctness_problems": [],
+   "citation_problems": []
+  },
   "gemma_reasons": {
    "unsupported_claims": [
     "Header names are case‑insensitive in HTTP, so `X-My-Custom` and `x-my-custom` refer to the same header."
    ],
    "correctness_problems": [],
    "citation_problems": [
-    "The citation [1] is placed at the end of the answer, not attached to specific sentences in the prose."
+    "The citation [1] is placed at the end of the answer, but the prose contains multiple sentences that are not individually cited, although the overall content is supported by passage [1]."
    ]
   }
  },
@@ -420,7 +309,7 @@
   "differs_on": [
    "citations_ok"
   ],
-  "claude_draft": {
+  "deepseek": {
    "faithful": false,
    "correct": true,
    "citations_ok": false
@@ -430,77 +319,83 @@
    "correct": true,
    "citations_ok": true
   },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "Field supports the `min_length` parameter.",
+    "`Field(...)` can be used to mark a field as required."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citations [1] and [2] support the general claim that Pydantic's `Field` declares validations and metadata, but they do not support the specific examples `min_length`, `gt`, or `description`."
+   ]
+  },
   "gemma_reasons": {
    "unsupported_claims": [
-    "The code example uses `min_length=3` and `description=\"The item name\"` for the `name` field, and `gt=0` and `description=\"Positive price\"` for the `price` field. While the passages mention `Field` is used for validation and metadata, they do not provide these specific values or this specific code example."
+    "The use of `min_length` as a parameter for `Field` is not mentioned in the provided passages.",
+    "The use of `...` (Ellipsis) as the first argument to `Field` to indicate a required field is not mentioned in the provided passages."
    ],
    "correctness_problems": [],
    "citation_problems": []
   }
  },
  {
-  "id": "j-v0-050-miscited",
+  "id": "j-v0-048",
   "differs_on": [
-   "faithful"
+   "citations_ok"
   ],
-  "claude_draft": {
-   "faithful": true,
+  "deepseek": {
+   "faithful": false,
    "correct": true,
-   "citations_ok": false
+   "citations_ok": true
   },
   "gemma": {
    "faithful": false,
    "correct": true,
    "citations_ok": false
   },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "The answer says to add a middleware function; the given passage [1] does not mention middleware, only code before/after the response.",
+    "The code uses `@app.middleware(\"http\")`, `call_next`, `await call_next(request)`, and `response.headers[...]`; these middleware mechanics are not stated in the given passages [1]–[4].",
+    "The claim that code can be placed before `call_next(request)` and after it returns is not supported by the given passages because `call_next` is not mentioned there."
+   ],
+   "correctness_problems": [],
+   "citation_problems": []
+  },
   "gemma_reasons": {
    "unsupported_claims": [
-    "adding a return‑type annotation (e.g., AsyncIterable[Item]) lets FastAPI validate, document, and serialize the data with Pydantic, giving better performance and richer OpenAPI docs"
+    "The claim that the middleware function receives the request before any path operation runs and returns a response after the path operation finishes is not explicitly stated in the provided passages [1, 2, 3, 4]. Passage [1] only mentions adding code to be run with the request before any path operation receives it and after the response is generated, before returning it.",
+    "The claim that you can execute code before calling `call_next(request)` and after it returns is not explicitly stated in the provided passages [1, 2, 3, 4]. While the provided code in passage [1] implies this, the prose of the answer describes the logic of `call_next` as a function that 'returns' the response, which is not explicitly detailed in the provided passages."
    ],
    "correctness_problems": [],
    "citation_problems": [
-    "The citation 【2】 refers to passage [2], which discusses streaming binary data with StreamingResponse, not SSE with EventSourceResponse.",
-    "The citation 【4】 refers to passage [4], which introduces SSE and mentions the browser's EventSource API, but does not mention return type annotations, Pydantic, or performance."
-   ]
-  }
- },
- {
-  "id": "j-v0-051",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The answer uses 【1】 instead of the requested [1] format."
+    "Citation [1] is attached to a sentence that claims the code runs before any endpoint handles the request and after the response is generated, which is supported by passage [1]. However, the rest of the prose in the answer lacks citations, and the rest of the answer is unsupported by the provided passages."
    ]
   }
  },
  {
   "id": "j-v0-054",
   "differs_on": [
-   "faithful"
+   "citations_ok"
   ],
-  "claude_draft": {
-   "faithful": true,
+  "deepseek": {
+   "faithful": false,
    "correct": true,
-   "citations_ok": true
+   "citations_ok": false
   },
   "gemma": {
    "faithful": false,
    "correct": true,
    "citations_ok": true
+  },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "The answer says the startup event handler could initialize 'connections, etc.' Passage [1] only shows initializing an items dictionary; it does not mention initializing connections. Passage [4] mentions database connection pools, but in the context of lifespan events, not the older startup event-handler approach."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation [1] is attached to a sentence that includes the unsupported claim about initializing 'connections, etc.' Passage [1] supports the startup event handler and running before receiving requests, but not that specific connection-initialization claim."
+   ]
   },
   "gemma_reasons": {
    "unsupported_claims": [
@@ -511,72 +406,37 @@
   }
  },
  {
-  "id": "j-v0-059",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The answer uses 【4】 instead of the required [4] format."
-   ]
-  }
- },
- {
   "id": "j-v0-063",
   "differs_on": [
+   "faithful",
+   "correct",
    "citations_ok"
   ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
+  "deepseek": {
+   "faithful": false,
+   "correct": false,
    "citations_ok": false
   },
   "gemma": {
    "faithful": true,
    "correct": true,
    "citations_ok": true
+  },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "The answer states that FastAPI serves `index.html` for a non-existent path in a single-page app without mentioning the default `fallback=\"auto\"` behavior or the `404.html` exception. Passage [1] says that if `404.html` exists, missing frontend paths serve that file with status `404` instead of `index.html`."
+   ],
+   "correctness_problems": [
+    "The answer overgeneralizes the fallback behavior. It says FastAPI serves `index.html` for a missing path in an SPA, but the reference sections say this depends on the fallback configuration and that with the default `fallback=\"auto\"`, a `404.html` file takes precedence if present."
+   ],
+   "citation_problems": [
+    "The citation marker `[1]` is attached to the sentence about the fallback applying only to `GET`/`HEAD` requests that accept HTML, but passage [1] does not support that claim. Passage [2] supports it, not [1]."
+   ]
   },
   "gemma_reasons": {
    "unsupported_claims": [],
    "correctness_problems": [],
    "citation_problems": []
-  }
- },
- {
-  "id": "j-v0-066",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [
-    "Create the second FastAPI object and then call `app.mount(\"/your‑sub‑path\", sub_app)` on the main application."
-   ],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The citation [1] is attached to the sentence 'This gives the sub‑app its own OpenAPI schema and docs UI while it runs under the chosen sub‑path of the main app', but the passage [1] only mentions that you can have a main app and mount sub-applications to have independent OpenAPI and docs UIs. It does not explicitly state that the sub-app runs under a chosen sub-path, although this is implied by the 'mount' terminology."
-   ]
   }
  },
  {
@@ -584,7 +444,7 @@
   "differs_on": [
    "citations_ok"
   ],
-  "claude_draft": {
+  "deepseek": {
    "faithful": false,
    "correct": true,
    "citations_ok": true
@@ -594,89 +454,87 @@
    "correct": true,
    "citations_ok": false
   },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "Requests under that prefix are passed to the sub-application with the prefix stripped, so its own routes are declared without the `/your-sub-path` part.",
+    "Calling `app.mount(\"/your-sub-path\", sub_app)` is not stated in the given passages; the `app.mount` method and its arguments are not supported by the provided numbered passages."
+   ],
+   "correctness_problems": [],
+   "citation_problems": []
+  },
   "gemma_reasons": {
    "unsupported_claims": [
-    "Requests under that prefix are passed to the sub‑application with the prefix stripped, so its own routes are declared without the `/your‑sub‑path` part.",
-    "Create the second FastAPI object and then call `app.mount(\"/your‑sub‑path\", sub_app)` on the main application."
+    "Requests under that prefix are passed to the sub‑application with the prefix stripped, so its own routes are declared without the `/your‑sub‑path` part."
    ],
    "correctness_problems": [],
    "citation_problems": [
-    "The citation [1] is attached to the final sentence, but the sentence it supports contains claims about the OpenAPI schema and docs UI which are in passage [1], but also claims about the sub-path which are not explicitly detailed in passage [1] (though they are in the reference sections)."
+    "The citation 【1】 is attached to the final sentence, but the claim about prefix stripping is not supported by passage [1] and is part of the overall explanation provided in the answer."
    ]
+  }
+ },
+ {
+  "id": "j-v0-070-wrong_fact",
+  "differs_on": [
+   "correct"
+  ],
+  "deepseek": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": false,
+   "citations_ok": true
+  },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "The answer says “pre‑0.120.0 behavior.” Passage [1] says the old 403 behavior applied before FastAPI version 0.122.0; it does not mention 0.120.0."
+   ],
+   "correctness_problems": [],
+   "citation_problems": []
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "You can restore the pre‑0.120.0 behavior"
+   ],
+   "correctness_problems": [
+    "The answer states the behavior changed in version 0.120.0, but the reference section and passage [1] state it changed in version 0.122.0."
+   ],
+   "citation_problems": []
   }
  },
  {
   "id": "j-v0-073-miscited",
   "differs_on": [
-   "faithful"
+   "faithful",
+   "correct",
+   "citations_ok"
   ],
-  "claude_draft": {
+  "deepseek": {
    "faithful": false,
-   "correct": true,
+   "correct": false,
    "citations_ok": false
   },
   "gemma": {
    "faithful": true,
    "correct": true,
-   "citations_ok": false
+   "citations_ok": true
+  },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "The claim that returning a Response directly bypasses the usual request/response validation, including response_model validation, is not supported by the given passages. The passages say data won't be automatically converted even if response_model is declared, and that OpenAPI documentation won't be generated, but they do not say request validation is bypassed."
+   ],
+   "correctness_problems": [
+    "The answer overstates the validation behavior: it says usual request/response validation is bypassed, but the reference only says returning a Response directly skips data conversion with Pydantic models and allows overriding data declaration/validation; it does not say request validation is skipped."
+   ],
+   "citation_problems": [
+    "The citation 【4】 is attached to a sentence about returning a Response directly and validation, but passage [4] is about using HTMLResponse and response_class, not about returning a Response directly or validation.",
+    "The citation 【2】 is attached to the sentence about using response_class together with a returned Response to both document the media type and override the response body; passage [2] discusses response_class and returning a Response directly, but does not state that combination. That point is supported by passage [1] instead."
+   ]
   },
   "gemma_reasons": {
    "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The citation 【4】 is used for a sentence that is supported by passage [2] and [3], but not by passage [4]. Passage [4] only discusses how to use response_class=HTMLResponse and does not mention that returning a Response directly bypasses validation or documentation."
-   ]
-  }
- },
- {
-  "id": "j-v0-074",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [
-    "from fastapi.templating import Jinja2Templates",
-    "from fastapi.responses import HTMLResponse",
-    "from starlette.requests import Request",
-    "templates = Jinja2Templates(directory=\"templates\")",
-    "async def read_item(request: Request, id: str):",
-    "return templates.TemplateResponse(request=request, name=\"item.html\", context={\"id\": id},)"
-   ],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The citation [1][2] is placed at the end of the entire response rather than being attached to specific sentences in the prose."
-   ]
-  }
- },
- {
-  "id": "j-v0-078",
-  "differs_on": [
-   "faithful"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": false,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [
-    "You can serve the JavaScript and CSS that the Swagger UI (or ReDoc) uses yourself by adding static-file routes in the same FastAPI app and then telling FastAPI to point the docs UI at those local files."
-   ],
    "correctness_problems": [],
    "citation_problems": []
   }
@@ -684,42 +542,100 @@
  {
   "id": "j-v0-079",
   "differs_on": [
+   "faithful",
    "citations_ok"
   ],
-  "claude_draft": {
-   "faithful": false,
-   "correct": false,
-   "citations_ok": false
-  },
-  "gemma": {
+  "deepseek": {
    "faithful": false,
    "correct": false,
    "citations_ok": true
   },
-  "gemma_reasons": {
+  "gemma": {
+   "faithful": true,
+   "correct": false,
+   "citations_ok": false
+  },
+  "deepseek_reasons": {
    "unsupported_claims": [
-    "The `headers` dict adds the custom header to the HTTP reply, and because you are returning a `Response` object directly, FastAPI sends it unchanged to the client."
+    "The answer says you can pass a `headers` dictionary to 'any `Response` subclass'. The passages only show `JSONResponse` and say headers can be added when returning a `Response` directly; they do not state that this works for any `Response` subclass."
    ],
    "correctness_problems": [
-    "The answer fails to address the second part of the question: how to store a value in the browser (which refers to cookies, as shown in the reference sections)."
+    "The question asks how to put a custom header on a reply and also store a value in the browser when building the reply object yourself. The answer only shows how to add a custom header to a `JSONResponse`; it does not show or explain setting a cookie, such as with `response.set_cookie(...)`, to store a value in the browser. So it fails to address part of the question."
    ],
    "citation_problems": []
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "The answer does not mention how to store a value in the browser (e.g., using cookies), which was part of the question, but it does not make a claim about it. However, it claims that 'FastAPI sends it unchanged to the client', which is not explicitly stated in the passages, although it is implied by 'FastAPI will return it directly' in the reference section."
+   ],
+   "correctness_problems": [
+    "The answer fails to address the second part of the question: 'and also store a value in the browser when I build the reply object myself'."
+   ],
+   "citation_problems": [
+    "The citation [2] is placed at the end of the answer, but it is not attached to a specific sentence in the prose. While it supports the general content, the rules state 'every marker in the prose is attached to a sentence that its passage supports'."
+   ]
+  }
+ },
+ {
+  "id": "j-v0-080",
+  "differs_on": [
+   "citations_ok"
+  ],
+  "deepseek": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
+  },
+  "gemma": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": true
+  },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "You can limit the path segment by declaring it as a Literal (so only the given strings are accepted).",
+    "FastAPI will return a validation error for any other segment.",
+    "Declaring a path parameter as `category: Literal[\"books\", \"movies\", \"games\"]` in the endpoint function is supported.",
+    "Using a path parameter in the route path `/items/{category}/` is supported.",
+    "This follows the 'combine parameter models' pattern for bundling query parameters into a model [2]."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "Citation [2] is attached to a sentence claiming the 'combine parameter models' pattern is for bundling query parameters into a model; passage [2] describes combining multiple query parameter models, not bundling into a single model."
+   ]
+  },
+  "gemma_reasons": {
+   "unsupported_claims": [
+    "The claim that declaring a path segment as a Literal can restrict it to a few allowed names is not supported by the provided passages. The provided passages only discuss restricting query parameters, headers, and using StrEnum for path parameters (in the reference sections, which are not part of the provided passages).",
+    "The code uses Literal for a path parameter ('category: Literal[\"books\", \"movies\", \"games\"]'), which is not demonstrated or stated as a possible way to restrict path parameters in any of the provided passages."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation [1] is attached to a sentence describing the 'forbid extra query parameters' pattern, which is supported by passage [1]. However, the overall answer introduces concepts (Literal for path parameters) not found in the provided passages."
+   ]
   }
  },
  {
   "id": "j-v0-082",
   "differs_on": [
-   "faithful"
+   "citations_ok"
   ],
-  "claude_draft": {
-   "faithful": false,
+  "deepseek": {
+   "faithful": true,
    "correct": true,
-   "citations_ok": true
+   "citations_ok": false
   },
   "gemma": {
    "faithful": true,
    "correct": true,
    "citations_ok": true
+  },
+  "deepseek_reasons": {
+   "unsupported_claims": [],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation 【2】 does not support the claim that the frontend posts to the token endpoint; passage [2] only states that username and password must be sent as form data with those exact names, not the token URL."
+   ]
   },
   "gemma_reasons": {
    "unsupported_claims": [],
@@ -732,7 +648,7 @@
   "differs_on": [
    "correct"
   ],
-  "claude_draft": {
+  "deepseek": {
    "faithful": false,
    "correct": false,
    "citations_ok": false
@@ -742,54 +658,52 @@
    "correct": true,
    "citations_ok": false
   },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "SSE events are encoded as lines prefixed with `data:` (and optional `event:`, `id:`, etc.) — the given passages do not state this.",
+    "The SSE payload example showing `data:` lines is not supported by the given passages.",
+    "SSE wraps each object in an event-stream line prefixed with `data:` — the given passages do not state this."
+   ],
+   "correctness_problems": [
+    "The SSE example shows three consecutive `data:` lines with no blank lines between events, but the reference says each event is a small text block with fields separated by blank lines."
+   ],
+   "citation_problems": [
+    "Citation [2] is attached to a sentence claiming SSE uses `data:`/`event:`/`id:` fields, but passage [2] only supports the `text/event-stream` part, not the field/prefix claim."
+   ]
+  },
   "gemma_reasons": {
    "unsupported_claims": [
-    "each event is encoded as lines prefixed with `data:` (and optional `event:`, `id:` etc.)"
+    "The response is sent with the `text/event-stream` media type and each event is encoded as lines prefixed with `data:` (and optional `event:`, `id:` etc.)"
    ],
    "correctness_problems": [],
    "citation_problems": [
-    "The citation [2] is attached to a sentence that claims events are encoded as lines prefixed with `data:` (and optional `event:`, `id:` etc.), but passage [2] only mentions the `text/event-stream` format and the `EventSource` API, not the specific field prefixes like `data:`, `event:`, or `id:`."
-   ]
-  }
- },
- {
-  "id": "j-v0-088",
-  "differs_on": [
-   "citations_ok"
-  ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": true
-  },
-  "gemma": {
-   "faithful": true,
-   "correct": true,
-   "citations_ok": false
-  },
-  "gemma_reasons": {
-   "unsupported_claims": [],
-   "correctness_problems": [],
-   "citation_problems": [
-    "The citation marker 【2】 uses non-standard brackets (【 】) instead of the requested [n] format."
+    "Citation [2] supports that SSE uses the `text/event-stream` format, but it does not mention the `data:`, `event:`, `id:`, or `retry` prefixes/fields."
    ]
   }
  },
  {
   "id": "j-v0-089",
   "differs_on": [
-   "faithful",
-   "correct"
+   "citations_ok"
   ],
-  "claude_draft": {
-   "faithful": true,
-   "correct": false,
-   "citations_ok": true
+  "deepseek": {
+   "faithful": false,
+   "correct": true,
+   "citations_ok": false
   },
   "gemma": {
    "faithful": false,
    "correct": true,
    "citations_ok": true
+  },
+  "deepseek_reasons": {
+   "unsupported_claims": [
+    "The answer says the official FastAPI VS Code extension “adds a ‘FastAPI Cloud deployment’ command.” Passage [3] says the extension includes “FastAPI Cloud deployment” as a workflow feature, but it does not state that it adds a command with that name. This is an added implementation detail not supported by the given passages."
+   ],
+   "correctness_problems": [],
+   "citation_problems": [
+    "The citation 【3】 is attached to a sentence that includes the unsupported “command” detail, so passage [3] does not fully support the sentence as written."
+   ]
   },
   "gemma_reasons": {
    "unsupported_claims": [
