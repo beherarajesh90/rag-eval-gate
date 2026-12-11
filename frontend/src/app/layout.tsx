@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ask the FastAPI docs",
+  title: "Knowledge Assistant",
   description: "Cited answers from the FastAPI documentation (portfolio RAG demo).",
 };
 

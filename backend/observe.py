@@ -81,6 +81,16 @@ class QueryRecord:
         elif kind == "error":
             self.status = "llm_error"
 
+    def details(self) -> dict[str, Any]:
+        """What the caller is told about their own answer: the same numbers as the log line."""
+        prompt, completion = self._usage or (None, None)
+        return {"request_id": self.request_id, "model": self._model if self._hits else None, "retrieval": self._retrieval,
+                "passages": self._hits, "retrieval_ms": self._ms(self._retrieved), "first_token_ms": self._ms(self._first_token),
+                "total_ms": self._ms(time.time_ns()), "prompt_tokens": prompt, "completion_tokens": completion}
+
+    def _ms(self, at: int | None) -> int | None:
+        return None if at is None else (at - self._start) // 1_000_000
+
     def finish(self) -> None:
         if self._done:
             return
@@ -88,7 +98,7 @@ class QueryRecord:
         end = time.time_ns()
 
         def ms(at: int | None) -> str:
-            return "-" if at is None else str((at - self._start) // 1_000_000)
+            return "-" if at is None else str(self._ms(at))
 
         prompt, completion = self._usage or ("-", "-")
         log.info("query status=%s request_id=%s access=%s retrieval=%s hits=%d cited=%d answer_chars=%d retrieval_ms=%s "

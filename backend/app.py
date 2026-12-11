@@ -174,7 +174,7 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
                             "access": access,
                             "commit": os.environ.get("RENDER_GIT_COMMIT", ""),
                         })
-                        event = {**event, "answer_id": answer_id}
+                        event = {**event, "answer_id": answer_id, "details": record.details()}
                     yield _sse(event)
             except Exception as exc:
                 # The stack without the message: a message can carry the question or a key.

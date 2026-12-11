@@ -58,3 +58,21 @@ describe("describeHealth", () => {
     expect(say({ phase: "unconfigured" })).toMatchObject({ label: "Not connected", tone: "bad" });
   });
 });
+
+describe("recheck", () => {
+  it("asks again after a failed question, and not otherwise", async () => {
+    const { health, fetch } = store([ok(), null], 2);
+    await health.start();
+    await health.start();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await health.recheck();
+    expect(health.getState().phase).toBe("unreachable");
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it("joins a check that is already running", async () => {
+    const { health, fetch } = store([ok()]);
+    await Promise.all([health.start(), health.recheck()]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});

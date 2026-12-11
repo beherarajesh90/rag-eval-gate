@@ -1,5 +1,6 @@
 """What a request leaves behind for the operator: one log line and spans, never any text."""
 
+import json
 import logging
 import re
 from types import SimpleNamespace
@@ -143,3 +144,35 @@ def test_a_sign_in_token_reaches_no_span():
     assert "staff" in exported
     for t in (good, bad):
         assert all(part not in exported for part in (t, *t.split(".")[1:]))
+
+
+def _done(response):
+    events = [json.loads(frame[6:]) for frame in response.text.split("\n\n") if frame.startswith("data: ")]
+    (done,) = [e for e in events if e["type"] == "done"]
+    return done
+
+
+def test_the_answer_ends_with_what_it_cost():
+    client, _ = _client()
+    r = client.post("/query", json={"question": QUESTION})
+    d = _done(r)["details"]
+    assert d["request_id"] == r.headers["x-request-id"] and d["model"] == BASE.generator_model
+    assert (d["prompt_tokens"], d["completion_tokens"]) == (1200, 85)
+    assert d["passages"] >= 1 and d["retrieval"] == "bm25"
+    assert 0 <= d["retrieval_ms"] <= d["first_token_ms"] <= d["total_ms"]
+    assert "SECRETWORD" not in json.dumps(_done(r))
+
+
+def test_unreported_token_counts_are_null_not_zero():
+    client, _ = _client(FakeLLM())
+    d = _done(client.post("/query", json={"question": QUESTION}))["details"]
+    assert d["prompt_tokens"] is None and d["completion_tokens"] is None
+
+
+def test_no_model_is_named_when_none_was_called():
+    class Nothing(FakeIndex):
+        def search(self, query, k, project=None):
+            return []
+
+    d = _done(TestClient(create_app(BASE, Nothing(), UsageLLM())).post("/query", json={"question": QUESTION}))["details"]
+    assert d["passages"] == 0 and d["model"] is None

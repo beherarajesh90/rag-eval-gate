@@ -29,11 +29,17 @@ type Options = {
 export function createHealth({ fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), limit = LIMIT, configured = true }: Options) {
   let state: Health = configured ? CHECKING : { phase: "unconfigured" };
   let polling: Promise<void> | null = null;
+  let running = true;
   const listeners = new Set<() => void>();
   const set = (next: Health) => {
     state = next;
     listeners.forEach((listener) => listener());
   };
+
+  const run = () =>
+    (polling ??= poll().finally(() => {
+      running = false;
+    }));
 
   async function poll() {
     for (let attempt = 0; attempt < limit; attempt++) {
@@ -55,7 +61,17 @@ export function createHealth({ fetch, sleep = (ms) => new Promise((r) => setTime
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    start: (): Promise<void> => (configured ? (polling ??= poll()) : Promise.resolve()),
+    start: (): Promise<void> => (configured ? run() : Promise.resolve()),
+    /** Ask again, after a failure showed the last report may be out of date. */
+    recheck(): Promise<void> {
+      if (!configured) return Promise.resolve();
+      if (!running) {
+        polling = null;
+        running = true;
+        set(CHECKING);
+      }
+      return run();
+    },
     /** A streamed answer proves the server is awake, whatever the last poll said. */
     confirm() {
       if (state.phase !== "ready") set({ ...state, phase: "ready" });

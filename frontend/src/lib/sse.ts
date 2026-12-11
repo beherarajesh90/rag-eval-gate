@@ -1,3 +1,5 @@
+import type { AnswerDetails } from "./thread";
+
 export type Citation = {
   n: number;
   source: string;
@@ -10,7 +12,7 @@ export type QueryEvent =
   | { type: "citations"; items: Citation[] }
   | { type: "token"; text: string }
   | { type: "cited"; ns: number[] }
-  | { type: "done"; answer_id?: string }
+  | { type: "done"; answer_id?: string; details?: AnswerDetails }
   | { type: "error"; message: string };
 
 const KNOWN_TYPES = new Set(["citations", "token", "cited", "done", "error"]);

@@ -5,7 +5,7 @@ import { IntervalChart } from "@/components/IntervalChart";
 import styles from "./evals.module.css";
 
 export const metadata: Metadata = {
-  title: "Evaluation results · Ask the FastAPI docs",
+  title: "Evaluation · Knowledge Assistant",
   description: "Retrieval results, model bake-off, answer judge and CI gate behind the FastAPI docs demo.",
 };
 

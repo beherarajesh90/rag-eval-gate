@@ -14,7 +14,7 @@ type MdNode = { type: string; value?: string; url?: string; children?: MdNode[] 
 
 const MARKER = /\[(\d+(?:\s*,\s*\d+)*)\]/g;
 
-function splitCitations(value: string, known: Set<number>): MdNode[] {
+function splitCitations(value: string, known: Set<number>, scope: string): MdNode[] {
   const out: MdNode[] = [];
   let last = 0;
   for (const m of value.matchAll(MARKER)) {
@@ -23,7 +23,7 @@ function splitCitations(value: string, known: Set<number>): MdNode[] {
     if (m.index > last) out.push({ type: "text", value: value.slice(last, m.index) });
     ns.forEach((n, i) => {
       if (i > 0) out.push({ type: "text", value: " " });
-      out.push({ type: "link", url: `#cite-${n}`, children: [{ type: "text", value: `[${n}]` }] });
+      out.push({ type: "link", url: `#cite-${scope}${n}`, children: [{ type: "text", value: `[${n}]` }] });
     });
     last = m.index + m[0].length;
   }
@@ -33,11 +33,11 @@ function splitCitations(value: string, known: Set<number>): MdNode[] {
 }
 
 /** remark plugin: link citation markers in prose text (code and existing links are skipped). */
-function remarkCitations(known: Set<number>) {
+function remarkCitations(known: Set<number>, scope: string) {
   const walk = (node: MdNode) => {
     if (!node.children || node.type === "link" || node.type === "linkReference") return;
     node.children = node.children.flatMap((child) =>
-      child.type === "text" && child.value ? splitCitations(child.value, known) : (walk(child), [child]),
+      child.type === "text" && child.value ? splitCitations(child.value, known, scope) : (walk(child), [child]),
     );
   };
   return () => (tree: MdNode) => walk(tree);
@@ -56,11 +56,13 @@ const components: Components = {
     ),
 };
 
-export function Answer({ text, citationNumbers }: { text: string; citationNumbers: number[] }) {
+type Props = { text: string; citationNumbers: number[]; /** Keeps anchors apart when several answers are shown. */ scope?: string };
+
+export function Answer({ text, citationNumbers, scope }: Props) {
   return (
     <div className={styles.answer}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkCitations(new Set(citationNumbers))]}
+        remarkPlugins={[remarkGfm, remarkCitations(new Set(citationNumbers), scope ? `${scope}-` : "")]}
         disallowedElements={["img"]}
         components={components}
       >

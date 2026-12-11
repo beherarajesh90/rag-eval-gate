@@ -53,3 +53,9 @@ describe("Answer", () => {
     expect(html("[click](javascript:alert(1))")).not.toContain("javascript:");
   });
 });
+
+describe("Answer in a conversation", () => {
+  it("scopes citation anchors to its own turn", () => {
+    expect(renderToStaticMarkup(<Answer text="Yes [1]." citationNumbers={[1]} scope="t2" />)).toContain('href="#cite-t2-1"');
+  });
+});
