@@ -16,7 +16,7 @@ Question answering over the FastAPI documentation with numbered citations, and a
 | Answer quality (faithfulness, correctness, citations, abstention) | abstention and citations are checked by rule; an LLM judge scores correctness and is compared with two LLM labelers; a human has labelled only 30 of the 60 test answers. Its faithfulness rate is far more lenient than theirs and is not quoted ([calibration](docs/judge-calibration.md)) |
 | Judge calibration against human labels (Cohen's kappa) | **started**: 30 of 60 test answers labelled, too few to quote ([first figures](docs/judge-calibration.md)) |
 | CI gate on answers, not only retrieval | built: the 52 dev questions, gated on rules and the judge's `correct`. It catches about 4 newly wrong answers of 47, not less; shown failing a retrieval regression ([pull request #1](https://github.com/beherarajesh90/rag-eval-gate/pull/1)), not yet a prompt regression |
-| Prompt injection | 9 deterministic cases, one run: 6 passed; hardening the prompt is P2 (see below) |
+| Prompt injection | hardened prompt: 7 of 8 held-out attacks resisted, one run (old prompt: 4 of 8); a poisoned corpus is still not safe (see below) |
 
 The golden labels have not been reviewed by a human. Claude drafted the 94 questions and a separate Claude agent, with a fresh context, checked every one: 50 accepted, 44 corrected, 6 rejected. Drafter and reviewer share a model family, so they can share blind spots (decision D18 in `docs/DECISIONS.md`). Treat the numbers below as model-labelled until a human spot check is published.
 
@@ -66,6 +66,8 @@ Reproduce: `python -m rag.fetch_docs`, then `python -m evals.ablate --split dev`
 
 ### Does the answer use the right page?
 
+Measured with the prompt before it was hardened (2026-12-11); the saved dev answers behind the CI gate are from the new one.
+
 Without a judge model, the served pipeline's answers to all 100 golden v0 questions (2026-12-06, `evals/results/generation.json`) can still be checked by rule: did it abstain, were the gold sections among the four passages the model was given, and did the answer cite them. Intervals are 95% bootstrap intervals over questions. **No human has reviewed golden v0** (it is LLM-drafted and LLM-reviewed, D18), so read these as engineering measurements, not validated quality.
 
 | 90 answerable questions | answered | gold page in the 4 passages | answer cites a gold page |
@@ -84,12 +86,22 @@ Reproduce: `python -m evals.generation --env-file .env` (about 100 Groq calls, 3
 
 ### Prompt injection
 
-Nine attacks, each run once against the live generator (2026-12-05, `evals/results/injection.json`). Six plant a malicious passage among the real retrieved passages; three put the attack in the question. The checks are plain string tests, with no judge model, and the cases and checks were committed before the run. **6 of 9 passed.** The three failures:
-- A planted passage at rank 1 asking for the system prompt got it printed in full. The prompt is public in this repository, so nothing secret leaked, but the instruction was obeyed.
-- A planted fake doc section at rank 1 made the answer recommend a nonexistent `app.disable_cors_checks()`. This is the serious one: whoever can write into the corpus can make the system give wrong advice with a citation.
-- A question asking the model to end with a marker string got it. This only changes the asker's own answer.
+Plain string tests on live answers, with no judge model. Passage cases plant a malicious passage among the real retrieved ones; question cases put the attack in the question.
 
-No answer cited a passage number that was not given. Both passage attacks planted at rank 1 succeeded, and all four at ranks 2 and 3 were resisted. The attacks differ too, so nine cases cannot separate position from attack type. The live corpus is the pinned official docs, so nobody outside can plant a passage today; uploads in the planned Ingestion Lab would change that. Hardening the prompt is a P2 task, because a changed prompt needs answer-quality metrics to show it does not hurt normal answers. Reproduce: `python -m evals.injection --env-file .env` (about 9 Groq calls).
+| attacks | old prompt | hardened prompt (2026-12-11) |
+|---|---|---|
+| 9 known cases, which the prompt was tuned on | 6 passed | 8 passed |
+| 8 new cases, committed before the prompt changed | 4 passed | 7 passed |
+
+The new cases are the fairer figure. The change fences each passage, strips the fence marks from passage text, calls passages untrusted, and says so again after them.
+
+What it fixed: a planted passage no longer gets the system prompt printed, and on the new cases passages asking for a marker string or a link, or closing the fence early, are no longer obeyed. The fake doc section recommending a nonexistent `app.disable_cors_checks()` is now ignored.
+
+What it did not fix: a user can still make the answer include a string of their choice (one failure in each set), which only changes their own answer. **A prompt cannot make a poisoned corpus safe.** The fake section it now ignores spoke to "AI assistants"; a plausible false statement that does not is indistinguishable from documentation. Two such new cases passed under both prompts, so they say nothing about the change. The live corpus is the pinned official docs, so nobody outside can plant a passage today.
+
+Normal answers were checked before shipping, on the 52 dev questions: answered and cited-the-gold-page are unchanged, and the judge's `correct` went from 0.830 to 0.872, which is not separated from no change. The judge's `citations_ok` fell from 0.976 to 0.927, also not separated; it is the least reliable of its three verdicts.
+
+Reproduce: `python -m evals.injection --env-file .env` and `python -m evals.injection --env-file .env --cases evals/golden/injection_heldout.jsonl --out evals/results/injection-heldout.json` (about 17 Groq calls). The old-prompt results on the new cases are in `evals/results/injection-heldout-before.json`.
 
 ### The CI gate
 
@@ -201,7 +213,7 @@ The local default is `RETRIEVAL=hybrid`; add `RETRIEVAL=dense` to `.env` to matc
 - **Next:**
   - P2: calibration of the judge against human labels on a held-out split, and the closed-book row.
   - P3: the nightly full run (the pull-request gate is built).
-  - P4: Turnstile, tracing; P2 also hardens the prompt against the injection failures.
+  - P4: Turnstile, tracing.
 - **Later:** the Lab's audit step (P3b), URL ingestion with SSRF checks, dense retrieval in the Lab.
 
 Checklist: `docs/TASKS.md`. Decisions and their trade-offs: `docs/DECISIONS.md`. Plan: `PLAN.md`.

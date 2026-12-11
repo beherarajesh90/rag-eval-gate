@@ -48,7 +48,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 
 ## P2: Generation, judge, calibration
 - [ ] Golden categories: version-pinned (multi-hop and unanswerable landed in golden v0; injection cases are in `evals/golden/injection.jsonl`)
-- [ ] Harden the generator against the three injection failures of 2026-12-05 (for example, delimit passages and restate that they are untrusted), then rerun `python -m evals.injection` and regenerate the saved answers; measure answer quality first so a hardened prompt can be shown not to hurt normal answers
+- [x] Harden the generator against the three injection failures of 2026-12-05 (2026-12-11: fenced passages and restated rules; 6 to 8 of 9 known cases, 4 to 7 of 8 held-out; smoke gate passed; saved answers regenerated)
 - [ ] Known generation failure for the judge to catch: "How do I declare a path parameter?" retrieves a request-body passage, and the answer claims a path parameter can be a Pydantic model (2026-12-05, the same wrong answer on both of two runs)
 - [ ] Closed-book row (no retrieval) in the ablation table
 - [x] Label-drafting model: Claude (opus subagents); the judge is Gemini, a different family (D18, D20)
