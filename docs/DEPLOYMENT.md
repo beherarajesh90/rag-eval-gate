@@ -229,3 +229,16 @@ exports.onExecutePostLogin = async (event, api) => {
 Preview deployments are not registered addresses, so sign-in works on the production site only. If the provider publishes no logout endpoint, "Sign out" forgets the token but the provider's own session remains. Editing a handbook file needs `python -m rag.build_internal`; a test fails if the committed chunks are stale.
 
 The flow was run locally against a stand-in provider. It has not been run against Auth0.
+
+## Updating the corpus (D28)
+
+`python -m evals.update_corpus --latest` compares the pinned FastAPI docs with the newest commit and changes nothing: pages and chunks that differ, the new vector collection name, and the gold labels that would break or need rereading. The `corpus-watch` workflow runs it weekly and puts the report in the job summary.
+
+Moving to a new commit (`--sha <hash> --write`) is a release, in this order:
+
+1. Do the steps the report lists under "To apply" on a branch. Some need hand labels or API quota.
+2. Before merging, upload the new collection: `python -m rag.qdrant_index --env-file .env`. This changes the live Qdrant cluster, so the owner says yes first. The command checks the count and parity. The collection is named after the chunk digest, so the one being served is not touched.
+3. Merge. Render deploys and opens the new collection. `/health` must report `dense`.
+4. If the merge goes first, the new collection is missing: search falls back to BM25 and `/health` says why. The site is degraded, not down.
+5. Rollback is reverting the commit; the old collection is still there.
+6. Delete the old collection only with the owner's yes; it cannot be undone.

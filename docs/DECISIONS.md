@@ -258,3 +258,6 @@ Decided 2026-12-11. The owner chose real sign-in over a demo role switch. Anonym
 - **A bad token is refused (401), not treated as anonymous**, so a broken setup is noticed.
 
 What this does not do: the handbook files are in the public repository, so the control protects the retrieval path of the running service, not the text. A removed role keeps working until the token expires. Logs record the access level, never who asked, so there is no per-user audit trail. Rate limits are still per address.
+
+### D28. Corpus updates are reported automatically and applied by hand
+Decided 2026-12-11. The corpus is pinned to one upstream commit, and gold labels, committed answer caches, baselines and saved answers all depend on it. An automatic bump would break labels that only the owner can redo and spend quota shared with the demo. So `evals/update_corpus.py` automates the comparison and the rebuild, and a person decides when to apply it. Vectors are re-embedded in full: it takes seconds at this size, so there is no incremental cache. Each corpus build already has its own Qdrant collection, which makes the switch and the rollback safe.

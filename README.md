@@ -217,7 +217,7 @@ The local default is `RETRIEVAL=hybrid`; add `RETRIEVAL=dense` to `.env` to matc
 - **Next:**
   - P2: calibration of the judge against human labels on a held-out split, and the closed-book row.
   - P3: the nightly full run (the pull-request gate is built).
-  - P4: Turnstile; sending the traces to a collector (the app already emits them); configuring the sign-in provider for restricted documents (D27).
+  - P4: Turnstile; sending the traces to a collector (the app already emits them); configuring the sign-in provider for restricted documents (D27); applying a corpus update (a weekly report shows how far upstream has moved, D28).
 - **Later:** the Lab's audit step (P3b), dense retrieval in the Lab.
 
 Checklist: `docs/TASKS.md`. Decisions and their trade-offs: `docs/DECISIONS.md`. Plan: `PLAN.md`.
