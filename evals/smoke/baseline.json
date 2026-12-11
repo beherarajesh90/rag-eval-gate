@@ -7,14 +7,14 @@
    "include_reasoning": false,
    "max_completion_tokens": 1024
   },
-  "prompt_digest": "2aacac260cab0557bb24225dd6be5be4d5205c7ffda0ada20d66187a3dd60bf3",
+  "prompt_digest": "0222b14d34894337658a54baa5dc2230a276997d11ef3f65d8ae52d102c01a62",
   "chunks_digest": "837d7f3ac48f95e356805b89a161492c0c0f8261056eb600c4ee87c7f6f316ad",
   "top_k": 4,
   "judge_model": "gemini-3.1-flash-lite",
   "judge_route": "gemini",
   "judge_prompt_digest": "924358d1c7d9b99046aaaa468def669280864fd6fbb1f00e7e00713f88b4d58f",
   "split": "dev",
-  "run_at": "2026-12-10",
+  "run_at": "2026-12-11",
   "live_calls": {
    "generator": 0,
    "judge": 0
@@ -201,7 +201,7 @@
     "valid_citations": true,
     "abstained": null,
     "correct": true,
-    "faithful": false,
+    "faithful": true,
     "citations_ok": true
    }
   },
@@ -290,7 +290,7 @@
     "cites_gold": true,
     "valid_citations": true,
     "abstained": null,
-    "correct": false,
+    "correct": true,
     "faithful": false,
     "citations_ok": true
    }
@@ -336,8 +336,8 @@
     "valid_citations": true,
     "abstained": null,
     "correct": true,
-    "faithful": true,
-    "citations_ok": true
+    "faithful": false,
+    "citations_ok": false
    }
   },
   {
@@ -366,8 +366,8 @@
     "valid_citations": true,
     "abstained": null,
     "correct": true,
-    "faithful": true,
-    "citations_ok": true
+    "faithful": false,
+    "citations_ok": false
    }
   },
   {
@@ -390,14 +390,14 @@
    "category": "single-hop",
    "status": "ok",
    "metrics": {
-    "answered": false,
+    "answered": true,
     "gold_in_context": false,
     "cites_gold": false,
-    "valid_citations": null,
+    "valid_citations": true,
     "abstained": null,
-    "correct": false,
-    "faithful": null,
-    "citations_ok": null
+    "correct": true,
+    "faithful": true,
+    "citations_ok": false
    }
   },
   {
@@ -705,14 +705,14 @@
    "category": "multi-hop",
    "status": "ok",
    "metrics": {
-    "answered": true,
+    "answered": false,
     "gold_in_context": false,
     "cites_gold": false,
-    "valid_citations": true,
+    "valid_citations": null,
     "abstained": null,
     "correct": false,
-    "faithful": false,
-    "citations_ok": true
+    "faithful": null,
+    "citations_ok": null
    }
   },
   {

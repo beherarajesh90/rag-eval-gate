@@ -133,7 +133,7 @@ def test_summary_carries_the_gate_baseline_and_the_bad_change_it_failed():
     g = s["gate"]
     rows = {r["metric"]: r for r in g["answers"]}
     assert rows["cites_gold"] == {"metric": "cites_gold", "n": 47, "value": 0.723, "gated": True}
-    assert rows["correct"]["value"] == 0.83 and rows["faithful"]["gated"] is False
+    assert rows["correct"]["value"] == 0.872 and rows["faithful"]["gated"] is False
     demo = g["demo"]
     assert demo["pull_request"].endswith("/pull/1") and demo["smoke"] == {"not_run": 29, "of": 52}
     # the "before" column of the demonstration is the committed retrieval baseline

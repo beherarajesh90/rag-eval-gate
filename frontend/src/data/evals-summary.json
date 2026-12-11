@@ -1272,7 +1272,7 @@
    {
     "metric": "correct",
     "n": 47,
-    "value": 0.83,
+    "value": 0.872,
     "gated": true
    },
    {
@@ -1284,7 +1284,7 @@
    {
     "metric": "citations_ok",
     "n": 42,
-    "value": 0.976,
+    "value": 0.905,
     "gated": false
    }
   ],
