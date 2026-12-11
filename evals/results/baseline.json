@@ -13162,6 +13162,7 @@
  "settings": {
   "top_k": 4,
   "min_dense_score": 0.64,
-  "include_drafts": false
+  "include_drafts": false,
+  "embed_model": "BAAI/bge-small-en-v1.5"
  }
 }

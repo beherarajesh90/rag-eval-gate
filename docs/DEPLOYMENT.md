@@ -31,7 +31,7 @@ Alternatives considered at planning time: Render free web service (512 MB RAM is
 - [x] CORS locked to the Vercel origin (`ALLOWED_ORIGIN`).
 - [x] No question text in logs or traces: a query logs only its length and project, and no traces exist. Stored feedback is redacted (`rag/redact.py`, best effort). Where the dense load, a dense query or the answer stream fails, the log gives the error's type and status without a library's message, which could carry the question or a key (2026-12-10). An unexpected error elsewhere, for example in a Lab upload, is still logged by the server with its message.
 - [ ] Prompt-injection test set passes (no system prompt leak, citations valid). Hardened 2026-12-11: no leak and no invalid citation on 17 cases, but one case in each set still makes the answer include a string the asker chose (8 of 9 known, 7 of 8 held-out). A plausible false passage in the corpus would still be believed.
-- [ ] Model names pinned in config and printed in every eval report. Pinned, and the generation, injection, smoke and saved-answer files record the generator. `baseline.json` and `qdrant-dev.json` do not name the embedding model.
+- [ ] Model names pinned in config and printed in every eval report. Pinned, and the generation, injection, smoke and saved-answer files record the generator. `baseline.json` and `qdrant-dev.json` record the embedding model too (2026-12-11). The generation, injection, smoke and saved-answer files do not record the embedding model.
 
 Known limit: the daily cap counter lives in memory and resets when the service restarts or sleeps. Provider-side rate limits remain the backstop.
 

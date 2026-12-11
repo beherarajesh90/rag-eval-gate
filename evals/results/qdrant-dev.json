@@ -9472,6 +9472,7 @@
   "top_k": 4,
   "min_dense_score": 0.64,
   "include_drafts": false,
+  "embed_model": "BAAI/bge-small-en-v1.5",
   "qdrant_target": "local .qdrant",
   "qdrant_client": "1.20.0",
   "sparse_model": "Qdrant/bm25"
