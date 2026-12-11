@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { attachment } from "@/lib/attachment";
 import {
   ACCEPT,
   MAX_URL_CHARS,
@@ -26,6 +28,7 @@ export default function Lab() {
   const [file, setFile] = useState<File | null>(null);
   const [link, setLink] = useState("");
   const [doc, setDoc] = useState<LabDocument | null>(null);
+  const [name, setName] = useState(""); // what the visitor sent: the file's name or the link
   const [params, setParams] = useState<ChunkParams>(DEFAULT_PARAMS);
   const [applied, setApplied] = useState<ChunkParams | null>(null);
   const [chunking, setChunking] = useState<Chunking | null>(null);
@@ -45,15 +48,15 @@ export default function Lab() {
 
   function onUpload(e: FormEvent) {
     e.preventDefault();
-    if (file) void load(() => uploadDocument(file));
+    if (file) void load(() => uploadDocument(file), file.name);
   }
 
   function onLink(e: FormEvent) {
     e.preventDefault();
-    if (link.trim()) void load(() => ingestUrl(link));
+    if (link.trim()) void load(() => ingestUrl(link), link.trim());
   }
 
-  async function load(send: () => Promise<Result<LabDocument>>) {
+  async function load(send: () => Promise<Result<LabDocument>>, sent: string) {
     setBusy("upload");
     setError("");
     setHits(null);
@@ -63,6 +66,7 @@ export default function Lab() {
     setBusy(null);
     if (!r.ok) return forget(r.error);
     setDoc(r.data);
+    setName(sent);
     await applyChunking(r.data.id, params);
   }
 
@@ -98,11 +102,13 @@ export default function Lab() {
         <h1>Ingestion Lab</h1>
         <p className={styles.sub}>
           Upload a document or give a link, and see the three steps before any answer is written: how it is <b>loaded</b>, how each
-          strategy <b>chunks</b> it, and which chunks a question <b>retrieves</b>. No language model is called.
+          strategy <b>chunks</b> it, and which chunks a question <b>retrieves</b>. These steps call no language model; asking
+          the Assistant about a document does.
         </p>
         <p className={styles.notice}>
-          Your document is processed in this server&apos;s memory only: not saved, not logged, and forgotten within an
-          hour (sooner if the free server sleeps). Please don&apos;t send confidential material. Markdown, PDF or HTML,
+          Your document is held in this server&apos;s memory only: not saved, not logged, and forgotten within an hour
+          (sooner if the free server sleeps). If you ask the Assistant about it, the passages used are sent to the model
+          provider (Groq). Please don&apos;t send confidential material. Markdown, PDF or HTML,
           up to 5 MB for a file and 2 MB for a link, 50 PDF pages and 300,000 characters of text. A link is fetched by
           this server, so it must be a public page that needs no sign-in.
         </p>
@@ -161,6 +167,11 @@ export default function Lab() {
             </span>
           </p>
           {doc.warnings.length > 0 && <p className={styles.warn}>Warnings: {doc.warnings.join("; ")}</p>}
+          <p>
+            <Link href="/" onClick={() => attachment.set({ id: doc.id, name })}>
+              Ask about this document in the Assistant
+            </Link>
+          </p>
           <details>
             <summary>Sections</summary>
             <ol className={styles.sections}>

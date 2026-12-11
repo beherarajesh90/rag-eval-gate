@@ -9,6 +9,7 @@ import {
   UNAVAILABLE_MESSAGE,
   UNREACHABLE_MESSAGE,
   fetchHealth,
+  DOCUMENT_GONE_MESSAGE,
   sendFeedback,
   streamQuery,
 } from "./api";
@@ -151,5 +152,27 @@ describe("a signed-in question", () => {
     await streamQuery("How?", (e) => events.push(e), { apiUrl: API, token: "tok", onUnauthorized });
     expect(events).toEqual([{ type: "error", message: SIGNED_OUT_MESSAGE }]);
     expect(onUnauthorized).toHaveBeenCalled();
+  });
+});
+
+describe("streamQuery with an attached document", () => {
+  it("sends the session id in the body, never in the address", async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response("", { status: 429 }));
+    vi.stubGlobal("fetch", fetch);
+    await streamQuery("q", () => {}, { apiUrl: API, document: "secret-id" });
+    await streamQuery("q", () => {}, { apiUrl: API });
+    const [[url, init], [, plain]] = fetch.mock.calls;
+    expect(url).toBe("https://space.example/query");
+    expect(JSON.parse(init.body)).toEqual({ question: "q", document: "secret-id" });
+    expect(JSON.parse(plain.body)).toEqual({ question: "q" });
+  });
+
+  it("says to attach again when the server has forgotten the document", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ detail: "gone" }, { status: 404 })));
+    const events: unknown[] = [];
+    const onGone = vi.fn();
+    await streamQuery("q", (e) => events.push(e), { apiUrl: API, document: "id", onGone });
+    expect(onGone).toHaveBeenCalledTimes(1);
+    expect(events).toEqual([{ type: "error", message: DOCUMENT_GONE_MESSAGE }]);
   });
 });

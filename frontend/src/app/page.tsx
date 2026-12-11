@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { MAX_QUESTION_CHARS, NOT_CONFIGURED_MESSAGE, isValidQuestion, sendFeedback, streamQuery, type Rating } from "@/lib/api";
-import { applyEvent, detailRows, dropRestricted, isOutage, newTurn, savedTurn, sourceGroups, type Turn } from "@/lib/thread";
+import { applyEvent, detailRows, dropRestricted, isOutage, newTurn, savedTurn, type Turn } from "@/lib/thread";
 import { showWakeNote } from "@/lib/wake";
 import { Answer } from "@/components/Answer";
+import { Scope } from "@/components/Scope";
+import { Sources } from "@/components/Sources";
+import { attachment, useAttachment } from "@/lib/attachment";
 import { getHealth } from "@/lib/health";
 import { useHealth } from "@/lib/useHealth";
 import { useWide } from "@/lib/useWide";
@@ -28,6 +31,7 @@ export default function Home() {
   const auth = useAuth();
   const health = useHealth();
   const wide = useWide();
+  const attached = useAttachment();
 
   // Adjusted during render, so restricted text is never painted after sign-out.
   if (auth.role !== "staff" && dropRestricted(turns).length < turns.length) setTurns(dropRestricted(turns));
@@ -73,13 +77,14 @@ export default function Home() {
     setWaitedMs(0);
 
     // Example questions have saved answers: shown at once, no server call, no quota.
-    // Saved answers are public ones, so a staff member gets a live answer instead.
-    const preset = auth.role === "staff" ? undefined : findPreset(q);
+    // Saved answers are public ones about the documentation, so a staff member, or a question
+    // about an attached document, gets a live answer instead.
+    const preset = auth.role === "staff" || attached ? undefined : findPreset(q);
     if (preset) {
       setTurns((all) => [...all, savedTurn(id, q, preset, presetNote())]);
       return;
     }
-    setTurns((all) => [...all, newTurn(id, q, auth.role === "staff")]);
+    setTurns((all) => [...all, newTurn(id, q, auth.role === "staff", attached?.name)]);
 
     await streamQuery(
       q,
@@ -89,7 +94,13 @@ export default function Home() {
         else if (isOutage(event.message)) void getHealth().recheck();
         update(id, (turn) => applyEvent(turn, event));
       },
-      { signal: controller.signal, token: auth.token, onUnauthorized: () => getAuth()?.drop() },
+      {
+        signal: controller.signal,
+        token: auth.token,
+        onUnauthorized: () => getAuth()?.drop(),
+        document: attached?.id,
+        onGone: () => attachment.set(null),
+      },
     );
   }
 
@@ -148,43 +159,48 @@ export default function Home() {
         {turns.length === 0 && (
           <div className={styles.intro}>
             <p>
-              Answers come only from the indexed documents, with numbered citations. If they don&apos;t cover a question,
-              the assistant says so.
+              Answers come only from {attached ? "the document you attached" : "the indexed documents"}, with numbered
+              citations. If {attached ? "it doesn't" : "they don't"} cover a question, the assistant says so.
             </p>
-            <dl className={styles.facts}>
-              <dt>Documents</dt>
-              <dd>FastAPI documentation, public</dd>
-              <dt>Passages</dt>
-              <dd>{(health.passages ?? corpus.passages).toLocaleString("en-US")}</dd>
-              <dt>Version</dt>
-              <dd>
-                <a href={CORPUS_URL} target="_blank" rel="noopener noreferrer">
-                  commit {corpus.commit.slice(0, 7)}
-                </a>
-              </dd>
-            </dl>
-            {auth.role === "staff" && (
-              <p>
-                Staff access: answers may also cite a made-up company handbook. Try &ldquo;What must never be logged at
-                Lanternfish?&rdquo;
-              </p>
+            {!attached && (
+              <>
+                <dl className={styles.facts}>
+                  <dt>Documents</dt>
+                  <dd>FastAPI documentation, public</dd>
+                  <dt>Passages</dt>
+                  <dd>{(health.passages ?? corpus.passages).toLocaleString("en-US")}</dd>
+                  <dt>Version</dt>
+                  <dd>
+                    <a href={CORPUS_URL} target="_blank" rel="noopener noreferrer">
+                      commit {corpus.commit.slice(0, 7)}
+                    </a>
+                  </dd>
+                </dl>
+                {auth.role === "staff" && (
+                  <p>
+                    Staff access: answers may also cite a made-up company handbook. Try &ldquo;What must never be logged at
+                    Lanternfish?&rdquo;
+                  </p>
+                )}
+                <h2>Try one of these</h2>
+                <ul className={styles.examples}>
+                  {EXAMPLES.map((example) => (
+                    <li key={example}>
+                      <button type="button" onClick={() => ask(example)}>
+                        {example}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
-            <h2>Try one of these</h2>
-            <ul className={styles.examples}>
-              {EXAMPLES.map((example) => (
-                <li key={example}>
-                  <button type="button" onClick={() => ask(example)}>
-                    {example}
-                  </button>
-                </li>
-              ))}
-            </ul>
           </div>
         )}
 
         {turns.map((turn) => (
           <article key={turn.id} className={styles.turn} aria-busy={turn.status === "waiting" || turn.status === "streaming"}>
             <h2 className={styles.question}>{turn.question}</h2>
+            {turn.source && <p className={styles.asked}>Asked of {turn.source}</p>}
             <div onClick={(e) => onCite(e, turn.id)}>
               {turn.status === "waiting" && (
                 <p className={styles.note}>
@@ -257,29 +273,32 @@ export default function Home() {
           {last?.status === "done" && "Answer ready."}
         </p>
 
-        <form onSubmit={onSubmit} className={styles.composer}>
+        <div className={styles.composer}>
           {health.phase === "unconfigured" && <p className={styles.error}>{NOT_CONFIGURED_MESSAGE}</p>}
-          <label htmlFor="question" className={styles.visuallyHidden}>
-            Your question
-          </label>
-          <div className={styles.box}>
-            <textarea
-              id="question"
-              value={question}
-              maxLength={MAX_QUESTION_CHARS}
-              rows={2}
-              placeholder="Ask about the FastAPI docs"
-              onChange={(e) => setQuestion(e.target.value)}
-              onKeyDown={onKeyDown}
-            />
-            <button type="submit" disabled={!isValidQuestion(question) || busy}>
-              {busy ? "Answering…" : "Ask"}
-            </button>
-          </div>
-          <p className={styles.note}>
-            Each question is answered on its own. {question.length}/{MAX_QUESTION_CHARS}
-          </p>
-        </form>
+          <Scope name={attached?.name ?? null} onAttach={attachment.set} onRemove={() => attachment.set(null)} />
+          <form onSubmit={onSubmit} className={styles.ask}>
+            <label htmlFor="question" className={styles.visuallyHidden}>
+              Your question
+            </label>
+            <div className={styles.box}>
+              <textarea
+                id="question"
+                value={question}
+                maxLength={MAX_QUESTION_CHARS}
+                rows={2}
+                placeholder={attached ? "Ask about your document" : "Ask about the FastAPI docs"}
+                onChange={(e) => setQuestion(e.target.value)}
+                onKeyDown={onKeyDown}
+              />
+              <button type="submit" disabled={!isValidQuestion(question) || busy}>
+                {busy ? "Answering…" : "Ask"}
+              </button>
+            </div>
+            <p className={styles.note}>
+              Each question is answered on its own. {question.length}/{MAX_QUESTION_CHARS}
+            </p>
+          </form>
+        </div>
         <div ref={endRef} />
       </div>
 
@@ -298,28 +317,4 @@ export default function Home() {
       )}
     </main>
   );
-}
-
-function Sources({ turn, highlight }: { turn: Turn; highlight: number | null }) {
-  return sourceGroups(turn).map((group) => (
-    <section key={group.title} className={styles.sources}>
-      <h3>{group.title}</h3>
-      <ol>
-        {group.items.map((c) => (
-          <li
-            key={c.n}
-            id={`cite-${turn.id}-${c.n}`}
-            tabIndex={-1}
-            data-used={group.used}
-            data-current={highlight === c.n}
-          >
-            <a href={c.url} target="_blank" rel="noopener noreferrer">
-              [{c.n}] {c.source.replace("docs/en/docs/", "")}#{c.anchor}
-            </a>
-            <p>{c.snippet}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  ));
 }

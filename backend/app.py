@@ -21,16 +21,17 @@ from datetime import UTC, datetime
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from backend import observe
 from backend.auth import PUBLIC, STAFF, AuthError, Verifier
 from backend.body_limit import BodyLimit
 from backend.feedback import AnswerLog, FeedbackStore, MemoryFeedbackStore
-from backend.lab import LabSessions, lab_router
+from backend.lab import GONE_MESSAGE, LabSessions, lab_router
 from backend.limits import DailyCap, SlidingWindowLimiter
 from rag.access import MemberRetriever, load_internal
 from rag.config import Settings
+from rag.generate import DOCS, DOCUMENT
 from rag.llm import LLMClient
 from rag.pipeline import answer_stream
 from rag.redact import redact
@@ -53,6 +54,7 @@ class Index(Protocol):
 class QueryRequest(BaseModel):
     question: str
     project: Literal["fastapi"] | None = None
+    document: str | None = Field(default=None, max_length=64)  # a Lab session: search only that upload
 
 
 class FeedbackRequest(BaseModel):
@@ -116,7 +118,8 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
         except AuthError as e:
             return JSONResponse({"detail": str(e)}, status_code=e.status)
 
-    app.include_router(lab_router(settings, lab_sessions or LabSessions(), lambda r: client_key(r, settings.trusted_proxy_hops)))
+    lab_sessions = lab_sessions or LabSessions()
+    app.include_router(lab_router(settings, lab_sessions, lambda r: client_key(r, settings.trusted_proxy_hops)))
 
     @app.get("/")
     def root() -> dict[str, str]:
@@ -141,11 +144,19 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
         except AuthError as e:
             observe.rejected("unauthorized" if e.status == 401 else "auth_unavailable")
             return JSONResponse({"detail": str(e)}, status_code=e.status)
-        retriever = MemberRetriever(index, internal) if access == STAFF and internal is not None else index
+        if body.document is not None:  # looked up first: a forgotten document costs no quota
+            retriever = lab_sessions.retriever(body.document)
+            if retriever is None:
+                observe.rejected("document_gone")
+                return JSONResponse({"detail": GONE_MESSAGE}, status_code=404)
+            source, mode, style = "upload", "bm25", DOCUMENT
+        else:
+            retriever = MemberRetriever(index, internal) if access == STAFF and internal is not None else index
+            source, mode, style = "docs", _retrieval_mode(index), DOCS
         if not per_ip_day.allow(key) or not daily.take():
             observe.rejected("quota_reached")
             return JSONResponse(QUOTA_REACHED, status_code=429)
-        record = observe.QueryRecord(tracer, settings.generator_model, _retrieval_mode(index), access)
+        record = observe.QueryRecord(tracer, settings.generator_model, mode, access, source)
 
         def events() -> Iterator[str]:
             sections: dict[int, str] = {}
@@ -153,7 +164,7 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
             cited: list[int] = []
             try:
                 metered = observe.Metered(llm, record)
-                for event in answer_stream(question, body.project, retriever, metered, settings.top_k):
+                for event in answer_stream(question, body.project, retriever, metered, settings.top_k, style):
                     record.seen(event)
                     kind = event["type"]
                     if kind == "citations":
@@ -162,6 +173,8 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
                         parts.append(event["text"])
                     elif kind == "cited":
                         cited = list(event["ns"])
+                    elif kind == "done" and source == "upload":
+                        event = {**event, "details": record.details()}  # no id: an upload is never kept or rated
                     elif kind == "done":
                         answer_id = str(uuid.uuid4())
                         answers.put(answer_id, {

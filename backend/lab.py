@@ -5,7 +5,7 @@ POST /lab/documents/url              {url}: the same, for a public web page (bac
 POST /lab/documents/{id}/chunks      {strategy, size, overlap}: chunks and chunk statistics
 POST /lab/documents/{id}/search      {question, strategy, size, overlap, k}: BM25 hits
 
-No LLM is called and nothing is stored: a document lives in this process's memory for up
+These routes call no LLM; the assistant can (POST /query with `document`). Nothing is stored: a document lives in this process's memory for up
 to 60 minutes, or until newer uploads evict it, or until the free instance sleeps. Logs
 record only sizes, counts and timings, never the file name, a link or the text. The session id
 (random, 128 bits or more) is the only access control, and there is no list endpoint.
@@ -40,8 +40,9 @@ from rag.chunk import approx_tokens
 from rag.chunk_stats import chunk_stats
 from rag.chunkers import chunk
 from rag.document import Document, LoadError
+from rag.generate import MAX_CONTEXT_TOKENS
 from rag.loaders.registry import SUPPORTED, load_bytes
-from rag.types import Chunk
+from rag.types import Chunk, Hit
 
 log = logging.getLogger(__name__)
 
@@ -53,6 +54,7 @@ MAX_SESSIONS = 20
 CHUNKINGS_PER_SESSION = 4
 URL_FETCHES_AT_ONCE = 2  # each holds a worker thread and a page in memory for up to 10 seconds
 RATE_LIMITED = {"error": "rate_limited"}
+GONE_MESSAGE = "This document is no longer in memory. Upload it again."
 
 Strategy = Literal["heading", "fixed", "recursive"]
 ChunkKey = tuple[str, int, int]
@@ -80,6 +82,22 @@ class _Session:
     chunkings: OrderedDict[ChunkKey, tuple[list[Chunk], BM25Index | None]] = field(default_factory=OrderedDict)
 
 
+class DocumentRetriever:
+    """Search one uploaded document, for the assistant (D30).
+
+    A document that fits the model's context is sent whole, so a question that shares no word
+    with it ("summarise this") still gets an answer. A longer one is searched by keywords.
+    """
+
+    def __init__(self, chunks: list[Chunk], index: BM25Index | None) -> None:
+        self._chunks, self._index = chunks, index
+
+    def search(self, query: str, k: int, project: str | None = None) -> list[Hit]:
+        if sum(approx_tokens(c.text) for c in self._chunks) <= MAX_CONTEXT_TOKENS:
+            return [Hit(c, 0.0, n) for n, c in enumerate(self._chunks, start=1)]
+        return self._index.search(query, k) if self._index is not None else []
+
+
 class LabSessions:
     """In-memory documents: each readable for `ttl_seconds`; the oldest goes when full."""
 
@@ -104,6 +122,11 @@ class LabSessions:
                 del self._items[sid]
                 return None
             return s
+
+    def retriever(self, sid: str) -> DocumentRetriever | None:
+        """The document with the Lab's default chunking, or None once it is gone."""
+        found = self.chunking(sid, ChunkParams())
+        return None if found is None else DocumentRetriever(found[1], found[2])
 
     def chunking(self, sid: str, p: ChunkParams) -> tuple[Document, list[Chunk], BM25Index | None] | None:
         """Chunks and a BM25 index for one parameter set, cached for the last few sets."""
@@ -186,7 +209,7 @@ def lab_router(settings: Any, sessions: LabSessions, key_of: Callable[[Request],
         except ValueError as e:
             raise HTTPException(422, str(e)) from e
         if got is None:
-            raise HTTPException(404, "This document is no longer in memory. Upload it again.")
+            raise HTTPException(404, GONE_MESSAGE)
         return got
 
     @router.post("/documents", status_code=201)

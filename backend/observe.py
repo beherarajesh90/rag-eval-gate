@@ -51,10 +51,11 @@ def rejected(status: str) -> None:
 class QueryRecord:
     """The timings and counts of one question, written out once when its stream ends."""
 
-    def __init__(self, tracer: Any, model: str, retrieval: str, access: str = "public") -> None:
+    def __init__(self, tracer: Any, model: str, retrieval: str, access: str = "public", source: str = "docs") -> None:
         self.request_id = uuid.uuid4().hex
         self.status = "cancelled"  # what stays if the visitor leaves before the stream ends
         self._tracer, self._model, self._retrieval, self._access = tracer, model, retrieval, access
+        self._source = source  # "docs" or "upload": which was searched, never which document
         self._context = context.get_current()  # captured here: the stream runs on other threads
         self._start = time.time_ns()
         self._retrieved: int | None = None
@@ -101,11 +102,12 @@ class QueryRecord:
             return "-" if at is None else str(self._ms(at))
 
         prompt, completion = self._usage or ("-", "-")
-        log.info("query status=%s request_id=%s access=%s retrieval=%s hits=%d cited=%d answer_chars=%d retrieval_ms=%s "
+        log.info("query status=%s request_id=%s access=%s source=%s retrieval=%s hits=%d cited=%d answer_chars=%d retrieval_ms=%s "
                  "first_token_ms=%s total_ms=%s prompt_tokens=%s completion_tokens=%s", self.status, self.request_id,
-                 self._access, self._retrieval, self._hits, self._cited, self._chars, ms(self._retrieved), ms(self._first_token),
+                 self._access, self._source, self._retrieval, self._hits, self._cited, self._chars, ms(self._retrieved), ms(self._first_token),
                  ms(end), prompt, completion)
-        common = {"rag.request_id": self.request_id, "rag.status": self.status, "rag.access": self._access}
+        common = {"rag.request_id": self.request_id, "rag.status": self.status, "rag.access": self._access,
+                  "rag.source": self._source}
         self._span("rag.retrieve", self._start, self._retrieved or end, self._retrieved is None,
                    {**common, "rag.retrieval.mode": self._retrieval, "rag.retrieval.hits": self._hits})
         if self._retrieved is None or not self._hits:  # no passages: the model is not called

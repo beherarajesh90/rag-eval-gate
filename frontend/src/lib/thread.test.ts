@@ -98,3 +98,10 @@ describe("isOutage", () => {
     expect(isOutage(QUOTA_MESSAGE)).toBe(false);
   });
 });
+
+describe("source of an answer", () => {
+  it("remembers which document was searched", () => {
+    expect(newTurn("t1", "q", false).source).toBe("");
+    expect(newTurn("t2", "q", false, "handbook.md").source).toBe("handbook.md");
+  });
+});

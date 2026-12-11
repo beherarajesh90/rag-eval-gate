@@ -7,6 +7,8 @@ export const QUOTA_MESSAGE = "Demo quota reached for now. Try again later.";
 export const RATE_LIMITED_MESSAGE = "You are asking quickly. Wait about a minute, then try again.";
 export const UNREACHABLE_MESSAGE = "Could not reach the server. It may be waking up; try again in a moment.";
 export const UNAVAILABLE_MESSAGE = "The server is starting up or unavailable. Try again in a minute.";
+export const DOCUMENT_GONE_MESSAGE =
+  "The server no longer holds that document (uploads are forgotten after an hour, or when it sleeps). Attach it again.";
 export const INVALID_MESSAGE = `Please enter a question of 1 to ${MAX_QUESTION_CHARS} characters.`;
 export const INTERRUPTED_MESSAGE = "The answer was interrupted. Please try again.";
 export const SIGNED_OUT_MESSAGE =
@@ -35,7 +37,15 @@ export function isValidQuestion(question: string): boolean {
 export async function streamQuery(
   question: string,
   onEvent: (e: QueryEvent) => void,
-  opts: { apiUrl?: string; signal?: AbortSignal; token?: string | null; onUnauthorized?: () => void } = {},
+  opts: {
+    apiUrl?: string;
+    signal?: AbortSignal;
+    token?: string | null;
+    onUnauthorized?: () => void;
+    /** Session id of an attached document: search only that. */
+    document?: string;
+    onGone?: () => void;
+  } = {},
 ): Promise<void> {
   if (!isValidQuestion(question)) return;
   if (!isConfigured(opts.apiUrl)) {
@@ -48,7 +58,7 @@ export async function streamQuery(
     response = await fetch(`${baseUrl(opts.apiUrl)}/query`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}) },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, document: opts.document }),
       signal: opts.signal,
     });
   } catch {
@@ -60,6 +70,11 @@ export async function streamQuery(
   if (response.status === 401) {
     opts.onUnauthorized?.();
     onEvent({ type: "error", message: SIGNED_OUT_MESSAGE });
+    return;
+  }
+  if (response.status === 404 && opts.document) {
+    opts.onGone?.();
+    onEvent({ type: "error", message: DOCUMENT_GONE_MESSAGE });
     return;
   }
   if (response.status === 429) {

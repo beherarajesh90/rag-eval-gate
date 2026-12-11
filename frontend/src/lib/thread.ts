@@ -24,6 +24,8 @@ export type Turn = {
   question: string;
   /** Asked with staff access, so the answer may quote restricted documents. */
   staff: boolean;
+  /** Name of the attached document that was searched, or "" for the documentation. */
+  source: string;
   status: AskStatus;
   answer: string;
   citations: Citation[];
@@ -35,8 +37,8 @@ export type Turn = {
   rated: Rating | "sending" | "failed" | null;
 };
 
-export function newTurn(id: string, question: string, staff: boolean): Turn {
-  return { id, question, staff, status: "waiting", answer: "", citations: [], cited: null, error: "", rated: null };
+export function newTurn(id: string, question: string, staff: boolean, source = ""): Turn {
+  return { id, question, staff, source, status: "waiting", answer: "", citations: [], cited: null, error: "", rated: null };
 }
 
 /** An example question's committed answer: nothing was measured, so it carries no details. */

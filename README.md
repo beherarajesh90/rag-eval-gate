@@ -5,6 +5,7 @@ Question answering over the FastAPI documentation with numbered citations, and a
 - **Live demo:** https://rag-eval-gate-ivory.vercel.app (free tier; the backend sleeps when idle and takes about a minute to wake)
 - **Results page:** [`/evals`](https://rag-eval-gate-ivory.vercel.app/evals), built from the committed results at deploy time
 - **Ingestion Lab:** [`/lab`](https://rag-eval-gate-ivory.vercel.app/lab): upload a markdown, PDF or HTML file, or give a link to a public page, and see how it is loaded, chunked by each strategy, and searched (BM25, no language model)
+- **Your own document:** attach a file or a public link in the assistant and ask about it. It is held in memory for up to an hour and never saved; the passages used are sent to the model provider. The measured results below do not cover it.
 - **Backend API:** https://rag-eval-gate-h3ln.onrender.com (`GET /health`, `POST /query` streaming Server-Sent Events, `POST /feedback`)
 
 ## What is measured, and what is not yet

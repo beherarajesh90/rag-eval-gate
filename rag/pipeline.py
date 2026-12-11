@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Any, Protocol
 
-from rag.generate import ABSTAIN_TEXT, build_messages, extract_citations, fit_context
+from rag.generate import DOCS, PromptStyle, build_messages, extract_citations, fit_context
 from rag.llm import LLMClient, LLMError
 from rag.types import Hit
 
@@ -32,28 +32,28 @@ def _citation_items(hits: list[Hit]) -> list[dict[str, Any]]:
             "source": h.chunk.source,
             "anchor": h.chunk.anchor,
             "snippet": h.chunk.text[:SNIPPET_CHARS],
-            "url": h.chunk.url,
+            "url": h.chunk.url if h.chunk.url.startswith("http") else "",  # an upload has no page
         }
         for n, h in enumerate(hits, start=1)
     ]
 
 
 def answer_stream(
-    question: str, project: str | None, index: Retriever, llm: LLMClient, k: int
+    question: str, project: str | None, index: Retriever, llm: LLMClient, k: int, style: PromptStyle = DOCS
 ) -> Iterator[dict[str, Any]]:
     # Only passages that fit the context budget are numbered, shown, and sent to the model.
     hits = fit_context(index.search(question, k, project))
     yield {"type": "citations", "items": _citation_items(hits)}
 
     if not hits:
-        yield {"type": "token", "text": ABSTAIN_TEXT}
+        yield {"type": "token", "text": style.abstain}
         yield {"type": "cited", "ns": []}
         yield {"type": "done"}
         return
 
     parts: list[str] = []
     try:
-        for delta in llm.stream(build_messages(question, hits)):
+        for delta in llm.stream(build_messages(question, hits, style)):
             parts.append(delta)
             yield {"type": "token", "text": delta}
     except LLMError as exc:
