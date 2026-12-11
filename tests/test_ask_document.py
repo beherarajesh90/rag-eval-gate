@@ -68,10 +68,16 @@ def test_a_question_about_a_document_searches_only_that_document():
     assert "25 days" in user and "docs/en/docs/p.md" not in user
 
 
+def _done(response):
+    (done,) = [e for e in _events(response) if e["type"] == "done"]
+    return done
+
+
 def test_a_short_document_is_sent_whole():
     client, llm = _app()
-    _ask(client, "Summarise this", _upload(client))  # no word of the question is in the text
+    answered = _ask(client, "Summarise this", _upload(client))  # no word of the question is in the text
     assert "25 days" in llm.seen[0][1]["content"] and "second class" in llm.seen[0][1]["content"]
+    assert _done(answered)["details"]["retrieval"] == "whole"  # nothing was searched, so say so
 
 
 def test_a_long_document_is_searched():
@@ -80,6 +86,7 @@ def test_a_long_document_is_searched():
     sid = _upload(client, (filler + "# Pets\n\nNobody may bring a lanternfish.\n").encode())
     events = _events(_ask(client, "Can I bring a lanternfish?", sid))
     assert 1 <= len(events[0]["items"]) <= BASE.top_k and "lanternfish" in llm.seen[0][1]["content"]
+    assert [e["details"]["retrieval"] for e in events if e["type"] == "done"] == ["bm25"]
 
 
 def test_when_the_document_has_nothing_it_says_so_in_its_own_words():
@@ -93,7 +100,7 @@ def test_when_the_document_has_nothing_it_says_so_in_its_own_words():
 def test_document_answers_are_not_kept_and_cannot_be_rated():
     client, _ = _app()
     (done,) = [e for e in _events(_ask(client, "How many days of leave?", _upload(client))) if e["type"] == "done"]
-    assert "answer_id" not in done and done["details"]["retrieval"] == "bm25"
+    assert "answer_id" not in done
 
 
 def test_neither_the_text_nor_the_session_id_is_logged_or_traced(caplog):

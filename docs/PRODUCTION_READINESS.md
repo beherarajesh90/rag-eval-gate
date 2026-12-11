@@ -13,7 +13,7 @@ This is a portfolio demo on free tiers. It is not enterprise software. The page 
 | Observability | One log line per question; OpenTelemetry spans ready to export | A collector, dashboards and alerts on error rate, latency and token use |
 | Availability | Cold-start screen, BM25 fallback, a probe four times a day | An instance that does not sleep, more than one of them, an uptime target |
 | Corpus freshness | Weekly report of upstream changes and broken labels | A routine for applying updates, and someone who owns the labels |
-| Data protection | Redacted feedback, no question text in logs, Lab documents kept in memory only | A retention policy, a deletion process, a review of what the model and vector providers keep |
+| Data protection | Redacted feedback, no question text in logs, Lab documents kept in memory only (passages go to the model provider when the assistant is asked about one). A Lab session id, which opens its upload, appears in request paths in the host's own logs | A retention policy, a deletion process, a review of what the model and vector providers keep |
 
 ## What breaks first
 

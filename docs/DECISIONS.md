@@ -271,6 +271,6 @@ Decided 2026-12-11, completing D26.
 ### D30. Attached documents are answered once and never kept; saving is for staff only
 Decided 2026-12-11, at the owner's request that the assistant not be limited to the FastAPI documentation.
 - **Attach (built):** anyone can attach a file or a public link in the assistant. The question searches only that document, which stays in the Lab's memory for up to an hour. Passages go to the model provider, and the screen says so. The answer has no rating button and is not kept, so nothing from an upload reaches the feedback store.
-- **Search:** a document that fits the model's context is sent whole; a longer one is searched by keywords (BM25). The measured retrieval results do not apply to attached documents, and the screen says so.
+- **Search:** a document that fits the model's context is sent whole and labelled `whole`; a longer one is searched by keywords (BM25). The measured retrieval results do not apply to attached documents, and the screen says so.
 - **Prompt:** the documentation prompt is unchanged, because the smoke gate replays answers keyed on it. Attached documents have their own prompt and refusal sentence.
 - **Save to a library (not built):** signed-in staff only, in a Qdrant collection separate from the evaluated one. Public saving is rejected: any visitor could change what other visitors' answers cite, or fill the free cluster. It stays off in production until sign-in is configured.

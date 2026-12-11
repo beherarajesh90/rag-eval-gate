@@ -55,12 +55,12 @@ export function Scope({ name, onAttach, onRemove }: Props) {
         <span>
           Searching <strong>FastAPI docs</strong>
         </span>
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button type="button" aria-expanded={open} aria-controls="attach-form" onClick={() => setOpen(!open)}>
           Attach a document
         </button>
       </div>
       {open && (
-        <form onSubmit={onSubmit} className={styles.attach}>
+        <form id="attach-form" onSubmit={onSubmit} className={styles.attach}>
           <label>
             File
             <input type="file" accept={ACCEPT} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />

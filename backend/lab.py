@@ -91,9 +91,11 @@ class DocumentRetriever:
 
     def __init__(self, chunks: list[Chunk], index: BM25Index | None) -> None:
         self._chunks, self._index = chunks, index
+        # What the answer's details and the log call it: "whole" when nothing is searched.
+        self.mode = "whole" if sum(approx_tokens(c.text) for c in chunks) <= MAX_CONTEXT_TOKENS else "bm25"
 
     def search(self, query: str, k: int, project: str | None = None) -> list[Hit]:
-        if sum(approx_tokens(c.text) for c in self._chunks) <= MAX_CONTEXT_TOKENS:
+        if self.mode == "whole":
             return [Hit(c, 0.0, n) for n, c in enumerate(self._chunks, start=1)]
         return self._index.search(query, k) if self._index is not None else []
 

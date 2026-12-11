@@ -161,7 +161,7 @@ The Qdrant code is the same for the local folder and for Qdrant Cloud; the envir
 
 ## Ingestion Lab (P1b)
 
-`/lab` on the frontend calls four backend endpoints (`backend/lab.py`): `POST /lab/documents` (multipart field `file`) or `POST /lab/documents/url` (a link), then `POST /lab/documents/{id}/chunks` and `POST /lab/documents/{id}/search`. No language model is called, so the Lab uses no Groq quota.
+`/lab` on the frontend calls four backend endpoints (`backend/lab.py`): `POST /lab/documents` (multipart field `file`) or `POST /lab/documents/url` (a link), then `POST /lab/documents/{id}/chunks` and `POST /lab/documents/{id}/search`. These endpoints call no language model, so loading, chunking and searching use no Groq quota. Asking the assistant about an uploaded document (`POST /query` with `document`) does call the model, and counts against the daily question cap.
 - What is kept: the loaded document and up to four chunkings with their BM25 indexes, in this process's memory, for at most 60 minutes, at most 20 documents (oldest evicted first). A restart or the free instance sleeping drops them all; the page then asks for the file again.
 - What is written: nothing by this code. Starlette spools a multipart upload over 1 MB to a temporary file for the length of the request and deletes it when the request ends. Logs record the loader, byte and character counts, section count and time, never the file name or text (a test checks this).
 - Limits: 5 MB per file (rejected from `Content-Length` before the body is read), 50 PDF pages (counted before extraction), 300,000 characters of extracted text; per client, 5 uploads a minute and 50 a day (`LAB_UPLOADS_PER_MINUTE`, `LAB_UPLOADS_PER_DAY`) and 60 chunk or search calls a minute (`LAB_CALLS_PER_MINUTE`), all separate from the chat's limits.
@@ -181,7 +181,7 @@ The Qdrant code is the same for the local folder and for Qdrant Cloud; the envir
 
 ## Observability
 
-Every question writes one log line (`backend/observe.py`): status, a request id (also the `X-Request-ID` response header), access level (public or staff), retrieval mode, passages found and cited, time to retrieval, to the first token and in total, and the token usage Groq reports. Refused questions write their reason. No question, answer, link or address is recorded.
+Every question writes one log line (`backend/observe.py`): status, a request id (also the `X-Request-ID` response header), access level (public or staff), source (documentation or an upload), retrieval mode (`whole` when an attached document was sent entire), passages found and cited, time to retrieval, to the first token and in total, and the token usage Groq reports. Refused questions write their reason. No question, answer, link or address is recorded.
 
 FastAPI's built-in OpenTelemetry support adds HTTP spans and metrics, and the app adds `rag.retrieve` and `rag.generate` spans. Nothing is exported until these environment variables are set on the host:
 

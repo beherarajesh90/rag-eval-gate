@@ -149,7 +149,7 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
             if retriever is None:
                 observe.rejected("document_gone")
                 return JSONResponse({"detail": GONE_MESSAGE}, status_code=404)
-            source, mode, style = "upload", "bm25", DOCUMENT
+            source, mode, style = "upload", retriever.mode, DOCUMENT
         else:
             retriever = MemberRetriever(index, internal) if access == STAFF and internal is not None else index
             source, mode, style = "docs", _retrieval_mode(index), DOCS

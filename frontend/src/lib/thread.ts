@@ -78,7 +78,7 @@ const duration = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixe
 export function detailRows(d: AnswerDetails): [string, string][] {
   const rows: ([string, string] | false)[] = [
     d.model !== null && ["Model", d.model.split("/").pop()!],
-    ["Retrieval", `${d.retrieval}, ${count(d.passages)} ${d.passages === 1 ? "passage" : "passages"}`],
+    ["Retrieval", `${d.retrieval === "whole" ? "whole document" : d.retrieval}, ${count(d.passages)} ${d.passages === 1 ? "passage" : "passages"}`],
     d.first_token_ms !== null && ["First words", duration(d.first_token_ms)],
     d.total_ms !== null && ["Total", duration(d.total_ms)],
     d.prompt_tokens !== null &&
