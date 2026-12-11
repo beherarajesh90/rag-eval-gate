@@ -208,6 +208,7 @@ def main(argv: list[str] | None = None) -> int:
     from rag.config import Settings
 
     from rag.build_chunks import chunk_digest
+    from rag.embed import MODEL_NAME
 
     settings = Settings.from_env()
     chunks = _read_corpus(settings)
@@ -226,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
         "systems": results,
         "golden_digest": _sha256(args.items),
         "chunks_digest": chunk_digest(chunks),
-        "settings": {"top_k": settings.top_k, "min_dense_score": settings.min_dense_score, "include_drafts": args.include_drafts, **_qdrant_versions(systems, settings)},
+        "settings": {"top_k": settings.top_k, "min_dense_score": settings.min_dense_score, "include_drafts": args.include_drafts, "embed_model": MODEL_NAME, **_qdrant_versions(systems, settings)},
     }
     out.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{'system':8} {'n':>4}  {'recall@4':24} {'mrr@10':24} {'ndcg@10':24} multi-hop all_gold@10")

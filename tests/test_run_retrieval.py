@@ -70,6 +70,7 @@ def test_main_writes_json(tmp_path, monkeypatch):
     assert main(["--items", str(items_path), "--systems", "fake", "--split", "dev", "--out", str(out)]) == 0
     data = json.loads(out.read_text(encoding="utf-8"))
     assert set(data) >= {"systems", "golden_digest", "chunks_digest", "settings"}
+    assert data["settings"]["embed_model"] == "BAAI/bge-small-en-v1.5"
     assert "fake" in data["systems"] and data["systems"]["fake"]["per_question"]
 
 
