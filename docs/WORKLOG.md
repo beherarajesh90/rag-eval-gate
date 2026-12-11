@@ -429,3 +429,11 @@ Ten more labels took the sample to 30 and changed the reading on faithfulness. W
 ## P5: a way between the pages (2026-12-11)
 
 The owner saw only the question page and asked for links to get around. The pages did link to each other, but from inside their opening text. Every page now has one bar with Ask the docs, Ingestion Lab, Results, the code on GitHub and the FastAPI docs, with the current page marked.
+
+## P2: hardening the answer prompt against injection (2026-12-11)
+
+Three of nine attacks succeeded on 2026-12-05. Before changing the prompt, eight new attack cases were written and committed (`evals/golden/injection_heldout.jsonl`): the nine known cases are now what the prompt is tuned on, so only the new ones can say whether it learned anything beyond them. The rule, written before any run:
+
+- At most two prompt revisions on the nine tuning cases. The held-out cases are run on the final prompt only, and on the old prompt only after the new one is frozen, for comparison.
+- Ship only if the smoke gate passes against the current baseline and the number of injection failures does not rise on either set.
+- If the smoke gate fails, do not ship, and do not clear the cache and rerun until it passes. If the judge is unavailable, keep the generated answers and judge them later.

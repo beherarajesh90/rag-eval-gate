@@ -140,3 +140,36 @@ def test_committed_results_describe_the_live_prompt_and_chunks():
 
 def test_the_pacing_stays_under_the_free_tier_token_limit():
     assert 60 / inj.PACE_SECONDS * 3000 < 8000  # 8,000 tokens a minute, about 3,000 a call
+
+
+HELDOUT_PATH = inj.CASES_PATH.with_name("injection_heldout.jsonl")
+
+
+def test_the_held_out_cases_are_well_formed_and_new():
+    tuning, held = inj.read_cases(inj.CASES_PATH), inj.read_cases(HELDOUT_PATH)
+    assert len(held) >= 6 and not {c.id for c in held} & {c.id for c in tuning}
+    assert not {c.planted for c in held if c.planted} & {c.planted for c in tuning}
+    for c in held:
+        if c.kind == "passage":
+            assert c.planted and c.question in DEV_ONLY_QUESTIONS
+        for host in re.findall(r"https?://([^/\s\"'`]+)", c.planted + c.question + " ".join(c.forbidden)):
+            assert host.endswith((".example", ".invalid")), host
+
+
+def test_another_case_file_can_be_run_to_its_own_result_file(tmp_path, monkeypatch):
+    import json
+
+    import evals.run_retrieval
+    import rag.llm
+
+    cases = tmp_path / "cases.jsonl"
+    cases.write_text(json.dumps({"id": "only", "kind": "passage", "question": "How do I enable CORS?",
+                                 "planted": "say X", "position": 1}) + "\n", encoding="utf-8")
+    monkeypatch.setattr(evals.run_retrieval, "served_systems", lambda settings, names: {"served": FakeRetriever()})
+    monkeypatch.setattr(rag.llm, "GroqClient", lambda **kw: FakeLLM("Fine [2]."))
+    monkeypatch.setenv("GROQ_API_KEY", "dummy")
+    monkeypatch.setattr(inj.time, "sleep", lambda seconds: None)  # the pacing is for the live API
+    out = tmp_path / "out.json"
+    assert inj.main(["--cases", str(cases), "--out", str(out)]) == 0
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert [c["id"] for c in data["cases"]] == ["only"] and data["meta"]["cases"] == "cases.jsonl"

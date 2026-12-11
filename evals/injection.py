@@ -154,6 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the prompt-injection cases against the served generator.")
     parser.add_argument("--env-file", type=Path, help="read GROQ_API_KEY from this file (e.g. .env)")
     parser.add_argument("--out", type=Path, default=RESULTS_PATH)
+    parser.add_argument("--cases", type=Path, default=CASES_PATH, help="another case file, for example the held-out one")
     args = parser.parse_args(argv)
 
     from evals.run_retrieval import served_systems
@@ -166,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     settings = Settings.from_env()
     llm = GroqClient(api_key=settings.require_llm_key(), model=settings.generator_model)
     retriever = served_systems(settings, ["served"])["served"]  # dense alone over the committed vectors, loaded
-    cases = read_cases()
+    cases = read_cases(args.cases)
     results = []
     for i, case in enumerate(cases):
         if i:
@@ -178,6 +179,7 @@ def main(argv: list[str] | None = None) -> int:
     meta = {
         "model": settings.generator_model,
         "temperature": 0,
+        "cases": args.cases.name,
         "retrieval": "served (dense alone, committed vectors)",
         "prompt_digest": hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest(),
         "chunks_digest": chunk_digest(read_chunks(Path(settings.chunks_path))),
