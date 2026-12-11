@@ -1,0 +1,32 @@
+/* Centred across the page, because the pages under it have different widths. */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 24px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.95rem;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  text-decoration: underline;
+}
+
+.nav a[aria-current="page"] {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (pointer: coarse) {
+  .nav a {
+    min-height: 44px;
+  }
+}

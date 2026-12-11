@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import summary from "@/data/evals-summary.json";
 import { deltaVerdict, fmtDelta, fmtInterval, retrievalRows, type Interval, type Metrics } from "@/lib/evals";
 import { IntervalChart } from "@/components/IntervalChart";
@@ -62,9 +61,6 @@ export default function EvalsPage() {
   return (
     <main className={styles.main}>
       <header>
-        <p className={styles.back}>
-          <Link href="/">← Ask a question</Link>
-        </p>
         <h1>Evaluation results</h1>
         <p className={styles.lead}>
           How well the demo finds the right part of the FastAPI docs, measured on questions with known answers. Each

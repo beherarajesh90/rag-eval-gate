@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
 import {
   ACCEPT,
   fetchChunks,
@@ -84,9 +83,6 @@ export default function Lab() {
   return (
     <main className={styles.main}>
       <header>
-        <p className={styles.nav}>
-          <Link href="/">Ask the docs</Link> · <Link href="/evals">Results</Link>
-        </p>
         <h1>Ingestion Lab</h1>
         <p className={styles.sub}>
           Upload a document and see the three steps before any answer is written: how it is <b>loaded</b>, how each
