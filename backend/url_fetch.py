@@ -33,6 +33,7 @@ MAX_URL_CHARS = 2048
 MAX_BYTES = 2 * 1024 * 1024
 MAX_REDIRECTS = 3
 DEADLINE_SECONDS = 10.0
+CONNECT_SECONDS = 3.0  # per address, so one that does not answer leaves time for the next
 USER_AGENT = "document-fetcher/1.0"
 
 # Unreachable and inside targets get one message, so the answer does not say what a name resolves to.
@@ -90,6 +91,11 @@ def is_public(address: str) -> bool:
     if not ip.is_global or ip.is_multicast or ip.is_reserved or ip.is_unspecified or ip.is_loopback or ip.is_link_local:
         return False
     return not any(ip in net for net in _DENIED)
+
+
+def check_url(url: str) -> None:
+    """Refuse, without any lookup, a URL that would never be fetched."""
+    _parse(url)
 
 
 def _parse(url: str) -> _Target:
@@ -160,7 +166,7 @@ def _connect(target: _Target, addresses: list[str], dial: Callable[..., Any], le
     error: OSError | None = None
     for address in addresses:
         try:
-            return dial((address, target.port), timeout=left())
+            return dial((address, target.port), timeout=min(left(), CONNECT_SECONDS))
         except OSError as e:
             error = e
     raise error if error is not None else OSError("no address")

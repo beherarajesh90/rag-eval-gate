@@ -218,23 +218,28 @@ def lab_router(settings: Any, sessions: LabSessions, key_of: Callable[[Request],
     @router.post("/documents/url", status_code=201)
     async def from_url(p: UrlParams, request: Request):
         key = key_of(request)
-        if not uploads.allow(key) or not uploads_day.allow(key) or not urls_day.take():
+        if not uploads.allow(key) or not uploads_day.allow(key):
             return JSONResponse(RATE_LIMITED, status_code=429, headers={"Retry-After": "60"})
-        if not fetching.acquire(blocking=False):
-            return JSONResponse(RATE_LIMITED, status_code=429, headers={"Retry-After": "10"})
         began = time.perf_counter()
 
-        def fetch() -> url_fetch.Fetched:
+        def fetch() -> url_fetch.Fetched | None:
+            # The slot is taken and freed in the worker thread, so a visitor who leaves can neither
+            # keep it nor free it while the fetch runs. The shared daily cap counts real fetches only.
+            if not fetching.acquire(blocking=False):
+                return None
             try:
-                return url_fetch.fetch(p.url)
+                return url_fetch.fetch(p.url) if urls_day.take() else None
             finally:
-                fetching.release()  # here, so a visitor who leaves cannot free the slot while the fetch runs
+                fetching.release()
 
         try:
+            url_fetch.check_url(p.url)
             page = await run_in_threadpool(fetch)
         except url_fetch.FetchError as e:
             log.info("lab url: not fetched (%s), %.0f ms", type(e).__name__, (time.perf_counter() - began) * 1000)
             raise HTTPException(413 if isinstance(e, url_fetch.TooBig) else 422, str(e)) from e
+        if page is None:
+            return JSONResponse(RATE_LIMITED, status_code=429, headers={"Retry-After": "60"})
         suffix = url_fetch.suffix_for(page.content_type, page.url)
         if suffix is None:
             raise HTTPException(415, "That link is not a web page, PDF or markdown file.")

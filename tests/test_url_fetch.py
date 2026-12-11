@@ -298,3 +298,17 @@ def test_the_loader_is_picked_from_the_content_type_then_the_url(content_type, u
 ])
 def test_the_document_is_named_after_the_page(url, name):
     assert uf.filename_for(url, ".html") == name
+
+
+def test_a_dead_address_does_not_spend_the_whole_deadline(site):
+    s = site(page(b"ok"))
+    waits = []
+
+    def dial(address, timeout=None):
+        waits.append(timeout)
+        if address[0] == PUBLIC:
+            raise TimeoutError  # e.g. an IPv6 route the host cannot use
+        return s.dial(address, timeout)
+
+    assert uf.fetch("http://docs.invalid/", resolver=resolver([PUBLIC, OTHER_PUBLIC]), dial=dial).data == b"ok"
+    assert len(waits) == 2 and all(w <= uf.CONNECT_SECONDS < uf.DEADLINE_SECONDS / 2 for w in waits)

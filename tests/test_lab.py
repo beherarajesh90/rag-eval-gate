@@ -240,3 +240,27 @@ def test_a_huge_link_request_is_refused_before_it_is_read():
     r = _client().post("/lab/documents/url", content=b'{"url": "' + b"a" * 20_000 + b'"}',
                        headers={"Content-Type": "application/json"})
     assert r.status_code == 413
+
+
+def test_a_link_that_is_never_fetched_does_not_use_the_daily_cap(monkeypatch):
+    inside, release = threading.Semaphore(0), threading.Event()
+
+    def slow(url, **kwargs):
+        inside.release()
+        release.wait(5)
+        return url_fetch.Fetched(HTML, "text/html", url)
+
+    monkeypatch.setattr(url_fetch, "fetch", slow)
+    client = _client(replace(BASE, lab_uploads_per_minute=20, lab_urls_per_day=lab.URL_FETCHES_AT_ONCE + 1))
+    bad = _from_url(client, "file:///etc/passwd")
+    assert bad.status_code == 422 and bad.json()["detail"] == url_fetch.BAD_URL
+    waiting = [threading.Thread(target=_from_url, args=(client,)) for _ in range(lab.URL_FETCHES_AT_ONCE)]
+    for t in waiting:
+        t.start()
+    for _ in waiting:
+        assert inside.acquire(timeout=5)
+    assert _from_url(client).status_code == 429  # busy
+    release.set()
+    for t in waiting:
+        t.join(5)
+    assert _from_url(client).status_code == 201  # the one request the cap still holds
