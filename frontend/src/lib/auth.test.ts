@@ -80,3 +80,23 @@ describe("createAuth", () => {
     expect(auth.getState().token).toBeNull();
   });
 });
+
+describe("signOut", () => {
+  it("reloads the page when the provider cannot redirect, so nothing a member saw stays behind", async () => {
+    const reload = vi.fn();
+    const m = manager({ signoutRedirect: vi.fn().mockRejectedValue(new Error("no end_session_endpoint")) });
+    const auth = createAuth(m, vi.fn().mockResolvedValue("staff"), reload);
+    await auth.start(BACK);
+    await auth.signOut();
+    expect(auth.getState().status).toBe("out");
+    expect(m.removeUser).toHaveBeenCalled();
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the page to the provider when the redirect works", async () => {
+    const reload = vi.fn();
+    const auth = createAuth(manager(), vi.fn(), reload);
+    await auth.signOut();
+    expect(reload).not.toHaveBeenCalled();
+  });
+});

@@ -82,7 +82,7 @@ class QueryRecord:
             self.status = "llm_error"
 
     def details(self) -> dict[str, Any]:
-        """What the caller is told about their own answer: the same numbers as the log line."""
+        """What the caller is told about their own answer. `total_ms` is taken here, as the answer ends."""
         prompt, completion = self._usage or (None, None)
         return {"request_id": self.request_id, "model": self._model if self._hits else None, "retrieval": self._retrieval,
                 "passages": self._hits, "retrieval_ms": self._ms(self._retrieved), "first_token_ms": self._ms(self._first_token),

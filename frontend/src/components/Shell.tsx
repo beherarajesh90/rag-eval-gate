@@ -54,7 +54,7 @@ export function Shell({ corpus, children }: { corpus: Corpus; children: ReactNod
       <a className={styles.skip} href="#content">
         Skip to content
       </a>
-      <aside className={styles.side} data-open={open}>
+      <aside className={styles.side} data-open={open} aria-label="Product">
         <div className={styles.bar}>
           <span className={styles.name}>Knowledge Assistant</span>
           <span className={styles.barStatus} data-tone={status.tone}>

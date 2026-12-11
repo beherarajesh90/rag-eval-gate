@@ -28,7 +28,7 @@ export function authConfig(env: Partial<AuthConfig>): AuthConfig | null {
 }
 
 /** `fetchRole` resolves to null when the server refuses the token. */
-export function createAuth(manager: Manager, fetchRole: (token: string) => Promise<Role | null>) {
+export function createAuth(manager: Manager, fetchRole: (token: string) => Promise<Role | null>, reload: () => void = () => {}) {
   let state = SIGNED_OUT;
   let returning: Promise<boolean> | null = null;
   const listeners = new Set<() => void>();
@@ -75,6 +75,7 @@ export function createAuth(manager: Manager, fetchRole: (token: string) => Promi
         set(SIGNED_OUT);
       } catch {
         await drop();
+        reload(); // pages kept in the background still hold what was shown
       }
     },
     drop,
@@ -107,7 +108,7 @@ export function getAuth(): Auth | null {
     userStore: new WebStorageStateStore({ store: new InMemoryWebStorage() }),
     stateStore: new WebStorageStateStore({ store: window.sessionStorage }),
   });
-  return (shared = createAuth(manager, fetchRole));
+  return (shared = createAuth(manager, fetchRole, () => window.location.reload()));
 }
 
 async function fetchRole(token: string): Promise<Role | null> {

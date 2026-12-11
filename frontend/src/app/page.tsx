@@ -235,7 +235,7 @@ export default function Home() {
                     </button>
                   ))}
                   <span className={styles.note} aria-live="polite">
-                    {turn.rated === null &&
+                    {turn.rated === null && turn.id === last?.id &&
                       "Rating sends this question and the answer (emails, phone and card numbers removed), so failures can become test cases."}
                     {turn.rated === "sending" && "Sending…"}
                     {(turn.rated === "up" || turn.rated === "down") && "Thanks, recorded."}
