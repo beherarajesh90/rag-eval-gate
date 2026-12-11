@@ -475,3 +475,11 @@ The tracing entry above and its decision were first numbered D21, which already 
 ## D29: probe, load test and readiness account (2026-12-11)
 
 The last three enterprise items that need no account. The probe's first run found the backend asleep and saw it serving dense retrieval after 45 seconds. The load test answered every request up to 64 at once, with p95 total time rising from 1.4 s at 32 to 3.1 s at 64, consistent with the 40-thread pool. Both facts matter less than the model quota, about 6 questions a minute, which the readiness account puts first.
+
+## D30: product shell, conversation view and attached documents (2026-12-11)
+
+The owner asked for the project to feel like an enterprise product, so the work was to make visible what the system already does, using only real data. Three pull requests: a side navigation with one shared health check and the served corpus version; a conversation view with sources beside it and, under each answer, the model, retrieval mode, timings, token counts and request id; and, after the owner asked that the assistant not be limited to the FastAPI documentation, attaching a document and asking about it.
+
+Local browser runs with a fake model caught what the unit tests did not: pages kept in the background still held answers shown to a signed-in member when sign-out did not navigate away, and the attach form had been placed inside the question form, so attaching did nothing. Both were fixed. A short attached document was first reported as searched by BM25 when it had been sent whole; the label now says `whole`.
+
+In production, an unknown document id returns 404 without spending a question, and a long attached file with an unrelated question gets the document's refusal sentence without a model call. No live model answer has been checked for either change yet. Saving documents to a library is decided (staff only) and not built.
