@@ -22,6 +22,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict
 
+from backend import observe
 from backend.body_limit import BodyLimit
 from backend.feedback import AnswerLog, FeedbackStore, MemoryFeedbackStore
 from backend.lab import LabSessions, lab_router
@@ -77,8 +78,9 @@ def _sse(event: dict[str, Any]) -> str:
 
 
 def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_store: FeedbackStore | None = None,
-               lab_sessions: LabSessions | None = None) -> FastAPI:
-    app = FastAPI(title="rag-eval-gate", docs_url=None, redoc_url=None)
+               lab_sessions: LabSessions | None = None, tracer_provider: Any = None) -> FastAPI:
+    app = FastAPI(title="rag-eval-gate", docs_url=None, redoc_url=None, telemetry=observe.telemetry(tracer_provider))
+    tracer = observe.tracer(tracer_provider)
     # Added before CORS, so CORS wraps it and the browser can read a refusal.
     app.add_middleware(BodyLimit, max_bytes=MAX_JSON_BYTES, paths=("/query", "/feedback", "/lab/documents/url"))
     app.add_middleware(
@@ -113,17 +115,21 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
             raise HTTPException(422, f"question must be 1 to {settings.max_question_chars} characters")
         key = client_key(request, settings.trusted_proxy_hops)
         if not per_ip.allow(key):
+            observe.rejected("rate_limited")
             return JSONResponse(RATE_LIMITED, status_code=429, headers={"Retry-After": "60"})
         if not per_ip_day.allow(key) or not daily.take():
+            observe.rejected("quota_reached")
             return JSONResponse(QUOTA_REACHED, status_code=429)
-        log.info("query accepted (chars=%d, project=%s)", len(question), body.project)
+        record = observe.QueryRecord(tracer, settings.generator_model, _retrieval_mode(index))
 
         def events() -> Iterator[str]:
             sections: dict[int, str] = {}
             parts: list[str] = []
             cited: list[int] = []
             try:
-                for event in answer_stream(question, body.project, index, llm, settings.top_k):
+                metered = observe.Metered(llm, record)
+                for event in answer_stream(question, body.project, index, metered, settings.top_k):
+                    record.seen(event)
                     kind = event["type"]
                     if kind == "citations":
                         sections = {c["n"]: f"{c['source']}#{c['anchor']}" for c in event["items"]}
@@ -146,14 +152,17 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
                     yield _sse(event)
             except Exception as exc:
                 # The stack without the message: a message can carry the question or a key.
-                log.error("unexpected error while streaming an answer (%s)\n%s", type(exc).__name__,
-                          "".join(traceback.format_tb(exc.__traceback__)))
+                record.status = "error"
+                log.error("unexpected error while streaming an answer (%s, request_id=%s)\n%s", type(exc).__name__,
+                          record.request_id, "".join(traceback.format_tb(exc.__traceback__)))
                 yield _sse({"type": "error", "message": GENERIC_ERROR_MESSAGE})
+            finally:
+                record.finish()
 
         return StreamingResponse(
             events(),
             media_type="text/event-stream",
-            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "X-Request-ID": record.request_id},
         )
 
     @app.post("/feedback", status_code=204)

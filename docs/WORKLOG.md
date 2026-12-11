@@ -449,3 +449,11 @@ Correction: 0.976 to 0.927 is over the 41 questions both prompts answered. Over 
 The Lab now takes a link to a public page as well as a file. The visitor chooses an address that this server will open, so the work is almost all in what is refused: non-web schemes, other ports, user names in the URL, and any host with an address that is not on the public internet. The connection goes to the address that was checked, which closes DNS rebinding; redirects are followed by hand and checked again; and one deadline covers the whole fetch, because a per-read timeout never fires against a server that sends one byte at a time.
 
 The tests play the remote site with a server on 127.0.0.1 and an injected resolver, so none of them needs the internet. Because tests and code were written together, each guard was then removed in turn to see a test fail. One removal passed: the unwrapping of IPv4-mapped addresses, which this Python version also handles by itself; a case that only the unwrapping catches was added. A real fetch of a FastAPI docs page and refused fetches of loopback and the cloud metadata address were checked locally, in the browser too.
+
+## D21: request tracing (2026-12-11)
+
+The owner asked for the missing enterprise pieces. Tracing came first because it needs no account. FastAPI 0.165 already speaks OpenTelemetry, so the app configures that instead of adding its own HTTP instrumentation, and only adds the two spans the framework cannot know about: retrieval and generation.
+
+Reading the framework's code before switching it on turned up two defaults that would have leaked data to a tracing vendor: its log records include exception messages, and its spans include the request path, which for the Lab contains the id that is the only thing protecting an uploaded document. Both are off, with tests. A run of the real app against a local stand-in collector, with export switched on by environment variables only, showed the spans arriving and neither the question nor the session id among them.
+
+Without an account, the visible result is one log line per question with timings and token counts.

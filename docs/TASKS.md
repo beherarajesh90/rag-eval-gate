@@ -83,7 +83,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] Cached preset answers: `python -m evals.presets --env-file .env` writes `frontend/src/data/preset-answers.json`; a test fails when chunks, prompt, model or context settings change
 - [x] PII redaction (`rag/redact.py`, best effort; moved up to P5 because feedback is the first place user text is stored)
 - [ ] BYOK header stripping (not applicable until a bring-your-own-key header exists; none does)
-- [ ] Langfuse spans per stage
+- [~] Spans per stage (done with OpenTelemetry, 2026-12-11, `backend/observe.py`); sending them to Langfuse needs the owner's account
 - [x] Injection test set in evals: `evals/golden/injection.jsonl` (9 cases), `python -m evals.injection --env-file .env`; first run 2026-12-05: 6 pass, 3 fail (prompt leak, fake API recommended, question canary obeyed)
 - [x] Walk the safety checklist in `docs/DEPLOYMENT.md` (2026-12-10: added a request size limit and stopped logging client-library error text; Turnstile and the injection failures stay open)
 

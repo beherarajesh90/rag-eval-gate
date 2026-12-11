@@ -11,7 +11,7 @@ dependencies = [
   "bm25s",
   "PyStemmer",
   "numpy",
-  "fastapi",
+  "fastapi[opentelemetry]",
   "uvicorn[standard]",
   "groq",
   "pypdf[crypto]",

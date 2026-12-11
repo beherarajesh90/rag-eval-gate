@@ -178,3 +178,19 @@ The Qdrant code is the same for the local folder and for Qdrant Cloud; the envir
 - **Logs:** Render logs show only `feedback stored (rating=up|down)`, never the question.
 - **Exports:** `python -m evals.promote_failure` copies thumbs-down records to `evals/golden/candidates.jsonl` on the owner's machine. That file is git-ignored and never committed; delete it along with the collection.
 - **Delete:** drop the collection (Qdrant Cloud console, or `client.delete_collection("feedback-v1")`); it is recreated empty on the next rating. A single rating can be deleted by its answer id.
+
+## Observability
+
+Every question writes one log line (`backend/observe.py`): status, a request id (also the `X-Request-ID` response header), retrieval mode, passages found and cited, time to retrieval, to the first token and in total, and the token usage Groq reports. Refused questions write their reason. No question, answer, link or address is recorded.
+
+FastAPI's built-in OpenTelemetry support adds HTTP spans and metrics, and the app adds `rag.retrieve` and `rag.generate` spans. Nothing is exported until these environment variables are set on the host:
+
+```text
+FASTAPI_OTEL_AUTO_CONFIGURE=true
+OTEL_EXPORTER_OTLP_ENDPOINT=<the collector's OTLP/HTTP base address>
+OTEL_EXPORTER_OTLP_HEADERS=<its authorization header>
+```
+
+Langfuse accepts OTLP at `https://cloud.langfuse.com/api/public/otel` with `Authorization=Basic <base64 of public_key:secret_key>`; set `OTEL_METRICS_EXPORTER=none` too, as it takes traces. That has been read in its documentation, not tried: it needs an account. The export path was checked against a local stand-in collector.
+
+Two defaults are changed for privacy. FastAPI's log records carry exception messages, so they are off. Its spans carry the request path, which in the Lab holds the session id that guards a document, so only `/query`, `/feedback`, `/lab/documents` and `/lab/documents/url` are traced, and none with a query string.

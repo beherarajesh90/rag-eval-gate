@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Any, Protocol
 
 log = logging.getLogger(__name__)
@@ -38,6 +38,8 @@ class GroqClient:
     `max_tokens`) leaves room for reasoning plus the answer.
     """
 
+    reports_usage = True  # `stream` takes `on_usage`
+
     def __init__(
         self,
         api_key: str,
@@ -56,11 +58,17 @@ class GroqClient:
         self._client = client
         self._params = generation_params(model, max_completion_tokens, reasoning_effort, temperature)
 
-    def stream(self, messages: list[dict[str, str]]) -> Iterator[str]:
+    def stream(self, messages: list[dict[str, str]],
+               on_usage: Callable[[int, int], None] | None = None) -> Iterator[str]:
+        """Yield the answer text. `on_usage(prompt_tokens, completion_tokens)` is called if the
+        provider reports them, which Groq does on the last chunk of a stream."""
         response = None
         try:
             response = self._client.chat.completions.create(messages=messages, stream=True, **self._params)
             for chunk in response:
+                usage = getattr(getattr(chunk, "x_groq", None), "usage", None)
+                if usage is not None and on_usage is not None:
+                    on_usage(usage.prompt_tokens, usage.completion_tokens)
                 if not chunk.choices:
                     continue
                 choice = chunk.choices[0]
