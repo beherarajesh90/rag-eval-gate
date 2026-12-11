@@ -467,3 +467,7 @@ Measuring before settling the design changed it. The first version fused the two
 Each guard in the token check was then removed in turn to see a test fail. One removal passed, because the test built its own retriever and so did not exercise the setting it claimed to; the test now goes through the same loader the server uses. The sign-in flow was run in a browser against a stand-in provider on this machine. A run against the real provider waits for the owner's account.
 
 The tracing entry above and its decision were first numbered D21, which already meant something else; they are D26.
+
+## D28: corpus updates (2026-12-11)
+
+`evals/update_corpus.py` compares the pinned docs with a newer upstream commit using the production chunker, and writes only when asked. The first real run, on a GitHub runner against upstream `db70c3c`, found that nine days after the pin 2 pages were added, 2 removed and 11 changed (121 unchanged). Applying it would break 4 gold labels, all on the events pages, and 3 more would need rereading. So the pin was not moved: that needs the owner's relabelling and fresh model quota. This is the case the report exists for, since an automatic update would have left the retrieval numbers wrong without saying why.
