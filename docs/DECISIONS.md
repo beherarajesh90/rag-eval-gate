@@ -261,3 +261,9 @@ What this does not do: the handbook files are in the public repository, so the c
 
 ### D28. Corpus updates are reported automatically and applied by hand
 Decided 2026-12-11. The corpus is pinned to one upstream commit, and gold labels, committed answer caches, baselines and saved answers all depend on it. An automatic bump would break labels that only the owner can redo and spend quota shared with the demo. So `evals/update_corpus.py` automates the comparison and the rebuild, and a person decides when to apply it. Vectors are re-embedded in full: it takes seconds at this size, so there is no incremental cache. Each corpus build already has its own Qdrant collection, which makes the switch and the rollback safe.
+
+### D29. A rare uptime probe, a local load test, and a written readiness account
+Decided 2026-12-11, completing D26.
+- **Probe:** a scheduled GitHub workflow asks `/health` and the home page every six hours and fails unless the backend serves dense retrieval within about four minutes. It sends no question. It is deliberately rare: the free instance sleeps after 15 idle minutes, and probing more often would keep it awake, spending the 750 monthly hours to hide the cold start instead of showing it. It shows that the demo wakes and serves, not continuous uptime.
+- **Load test:** local only, real app and retrieval, fake model. Load on the public demo would spend the shared model quota and could get the free service suspended.
+- **Account:** `docs/PRODUCTION_READINESS.md` states what is missing, so nothing has to claim the project is production software.

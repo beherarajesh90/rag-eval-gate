@@ -1,0 +1,54 @@
+{
+  "machine": "Windows AMD64, 16 logical CPUs",
+  "fake_model_seconds": {
+    "first_token": 0.7,
+    "streaming": 0.4
+  },
+  "retrieval": "dense (bge-small, committed vectors)",
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 128,
+      "ok": 128,
+      "failed": {},
+      "requests_per_second": 0.9,
+      "first_token_ms_p50": 729,
+      "first_token_ms_p95": 747,
+      "total_ms_p50": 1169,
+      "total_ms_p95": 1186
+    },
+    {
+      "concurrency": 8,
+      "requests": 128,
+      "ok": 128,
+      "failed": {},
+      "requests_per_second": 6.6,
+      "first_token_ms_p50": 734,
+      "first_token_ms_p95": 755,
+      "total_ms_p50": 1206,
+      "total_ms_p95": 1234
+    },
+    {
+      "concurrency": 32,
+      "requests": 128,
+      "ok": 128,
+      "failed": {},
+      "requests_per_second": 23.2,
+      "first_token_ms_p50": 756,
+      "first_token_ms_p95": 847,
+      "total_ms_p50": 1346,
+      "total_ms_p95": 1429
+    },
+    {
+      "concurrency": 64,
+      "requests": 128,
+      "ok": 128,
+      "failed": {},
+      "requests_per_second": 27.8,
+      "first_token_ms_p50": 879,
+      "first_token_ms_p95": 1540,
+      "total_ms_p50": 1994,
+      "total_ms_p95": 3131
+    }
+  ]
+}

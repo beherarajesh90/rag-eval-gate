@@ -471,3 +471,7 @@ The tracing entry above and its decision were first numbered D21, which already 
 ## D28: corpus updates (2026-12-11)
 
 `evals/update_corpus.py` compares the pinned docs with a newer upstream commit using the production chunker, and writes only when asked. The first real run, on a GitHub runner against upstream `db70c3c`, found that nine days after the pin 2 pages were added, 2 removed and 11 changed (121 unchanged). Applying it would break 4 gold labels, all on the events pages, and 3 more would need rereading. So the pin was not moved: that needs the owner's relabelling and fresh model quota. A bump would not have slipped through: the chunk digest test, the saved-answer test and the committed caches all fail on changed chunks. What the report adds is the preview, which labels break and where, before anyone touches the pin.
+
+## D29: probe, load test and readiness account (2026-12-11)
+
+The last three enterprise items that need no account. The probe's first run found the backend asleep and saw it serving dense retrieval after 45 seconds. The load test answered every request up to 64 at once, with p95 total time rising from 1.4 s at 32 to 3.1 s at 64, consistent with the 40-thread pool. Both facts matter less than the model quota, about 6 questions a minute, which the readiness account puts first.

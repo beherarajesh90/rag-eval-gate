@@ -84,6 +84,7 @@ Check items off as they land. Do not start a phase until the previous one is dep
 - [x] PII redaction (`rag/redact.py`, best effort; moved up to P5 because feedback is the first place user text is stored)
 - [ ] BYOK header stripping (not applicable until a bring-your-own-key header exists; none does)
 - [x] Corpus update pipeline (D28): dry-run report of upstream changes and broken labels, weekly; applying an update stays a deliberate release
+- [x] Uptime probe, local load test and production readiness account (D29)
 - [~] Access control (D27): token verification, restricted index, sign-in on the site, leak tests. Done in code; configuring the provider and the signed-in check on the live site are the owner's
 - [~] Spans per stage (done with OpenTelemetry, 2026-12-11, `backend/observe.py`); sending them to Langfuse needs the owner's account
 - [x] Injection test set in evals: `evals/golden/injection.jsonl` (9 cases), `python -m evals.injection --env-file .env`; first run 2026-12-05: 6 pass, 3 fail (prompt leak, fake API recommended, question canary obeyed)

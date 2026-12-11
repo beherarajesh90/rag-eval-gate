@@ -184,6 +184,10 @@ Every LLM has read the FastAPI docs, so an LLM can answer many of these question
 - **Planned guards (P2, not done):** a closed-book row (the generator with no passages) next to the retrieval rows, and questions about behavior that changed after the models' training cutoffs.
 - **In place today:** the bake-off chose on dev and touched test once, and the example questions on the homepage are dev-only. Their answers are saved and cannot be rated, and `promote_failure` flags any rated question that matches a dev-only one, so it never enters the test split.
 
+## Toward production
+
+Tracing, role-based access to restricted documents, a corpus update report, an uptime probe and a local load test are in place. What is still missing, and what would break first (the free model quota), is written down in [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md).
+
 ## Run locally
 
 Requirements: Python 3.12, Node 20 or later, a free Groq API key.

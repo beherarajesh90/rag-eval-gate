@@ -242,3 +242,7 @@ Moving to a new commit (`--sha <hash> --write`) is a release, in this order:
 4. If the merge goes first, the new collection is missing: search falls back to BM25 and `/health` says why. The site is degraded, not down.
 5. Rollback is reverting the commit; the old collection is still there.
 6. Delete the old collection only with the owner's yes; it cannot be undone.
+
+## Uptime probe (D29)
+
+`.github/workflows/uptime.yml` runs `python -m deploy.probe <backend> <site>` every six hours and on request. A cold start was measured at 45 seconds to dense retrieval (2026-12-11). Each probe keeps the instance up for about a quarter of an hour, about 35 of the 750 free hours a month. A failed run appears in the Actions tab and is notified according to the repository owner's GitHub settings. GitHub disables schedules after 60 days without repository activity.
