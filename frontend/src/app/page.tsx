@@ -15,6 +15,8 @@ import {
 import type { Citation } from "@/lib/sse";
 import { showWakeNote, type AskStatus } from "@/lib/wake";
 import { Answer } from "@/components/Answer";
+import { getAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/useAuth";
 import { EXAMPLES, findPreset, presetNote } from "@/lib/presets";
 import styles from "./page.module.css";
 
@@ -36,6 +38,7 @@ export default function Home() {
   const [answerId, setAnswerId] = useState<string | null>(null);
   const [rated, setRated] = useState<Rating | "sending" | "failed" | null>(null);
   const [savedNote, setSavedNote] = useState<string | null>(null);
+  const auth = useAuth();
 
   // Tick while waiting for the first event, so a slow (sleeping) backend shows the wake note.
   useEffect(() => {
@@ -89,7 +92,8 @@ export default function Home() {
 
     // Example questions have saved answers: shown at once, no server call, no quota.
     // The controller above was replaced first, so an earlier live stream can't write over it.
-    const preset = findPreset(q);
+    // Saved answers are public ones, so a staff member gets a live answer instead.
+    const preset = auth.role === "staff" ? undefined : findPreset(q);
     if (preset) {
       setCitations(preset.citations);
       setAnswer(preset.answer);
@@ -126,7 +130,7 @@ export default function Home() {
             break;
         }
       },
-      { signal: controller.signal },
+      { signal: controller.signal, token: auth.token, onUnauthorized: () => getAuth()?.drop() },
     );
   }
 
@@ -155,6 +159,12 @@ export default function Home() {
           the assistant says so. <Link href="/evals">How well does it retrieve?</Link>{" "}
           <Link href="/lab">Try the Ingestion Lab on your own document.</Link>
         </p>
+        {auth.role === "staff" && (
+          <p className={styles.sub}>
+            Staff access: answers may also cite a made-up company handbook. Try &ldquo;What must never be logged at
+            Lanternfish?&rdquo;
+          </p>
+        )}
         <p className={styles.server} aria-live="polite">
           {server === "checking" && "Checking server…"}
           {server === "ready" && "Server ready"}

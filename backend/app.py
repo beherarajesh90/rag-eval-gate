@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import threading
 import traceback
 import uuid
 from collections.abc import Iterator
@@ -23,10 +24,12 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict
 
 from backend import observe
+from backend.auth import PUBLIC, STAFF, AuthError, Verifier
 from backend.body_limit import BodyLimit
 from backend.feedback import AnswerLog, FeedbackStore, MemoryFeedbackStore
 from backend.lab import LabSessions, lab_router
 from backend.limits import DailyCap, SlidingWindowLimiter
+from rag.access import MemberRetriever, load_internal
 from rag.config import Settings
 from rag.llm import LLMClient
 from rag.pipeline import answer_stream
@@ -78,7 +81,8 @@ def _sse(event: dict[str, Any]) -> str:
 
 
 def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_store: FeedbackStore | None = None,
-               lab_sessions: LabSessions | None = None, tracer_provider: Any = None) -> FastAPI:
+               lab_sessions: LabSessions | None = None, tracer_provider: Any = None,
+               verifier: Verifier | None = None, internal: Any = None) -> FastAPI:
     app = FastAPI(title="rag-eval-gate", docs_url=None, redoc_url=None, telemetry=observe.telemetry(tracer_provider))
     tracer = observe.tracer(tracer_provider)
     # Added before CORS, so CORS wraps it and the browser can read a refusal.
@@ -87,7 +91,7 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
         CORSMiddleware,
         allow_origins=list(settings.allowed_origins),
         allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type"],
+        allow_headers=["Content-Type", "Authorization"],
     )
     per_ip = SlidingWindowLimiter(settings.per_ip_per_minute, 60)
     feedback_per_ip = SlidingWindowLimiter(settings.feedback_per_minute, 60)
@@ -97,6 +101,21 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
     store: FeedbackStore = feedback_store if feedback_store is not None else MemoryFeedbackStore()
     per_ip_day = SlidingWindowLimiter(settings.per_ip_per_day, 24 * 60 * 60)
     daily = DailyCap(settings.daily_cap)
+    me_per_ip = SlidingWindowLimiter(settings.feedback_per_minute, 60)
+
+    def _access(request: Request) -> str:
+        """The caller's role. With sign-in off, everyone is public and any header is ignored."""
+        return verifier.role(request.headers.get("authorization")) if verifier else PUBLIC
+
+    @app.get("/me")
+    def me(request: Request):
+        if not me_per_ip.allow(client_key(request, settings.trusted_proxy_hops)):
+            return JSONResponse(RATE_LIMITED, status_code=429, headers={"Retry-After": "60"})
+        try:
+            return {"role": _access(request)}
+        except AuthError as e:
+            return JSONResponse({"detail": str(e)}, status_code=e.status)
+
     app.include_router(lab_router(settings, lab_sessions or LabSessions(), lambda r: client_key(r, settings.trusted_proxy_hops)))
 
     @app.get("/")
@@ -117,10 +136,16 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
         if not per_ip.allow(key):
             observe.rejected("rate_limited")
             return JSONResponse(RATE_LIMITED, status_code=429, headers={"Retry-After": "60"})
+        try:  # after the per-minute limit, so guessing tokens is limited too
+            access = _access(request)
+        except AuthError as e:
+            observe.rejected("unauthorized" if e.status == 401 else "auth_unavailable")
+            return JSONResponse({"detail": str(e)}, status_code=e.status)
+        retriever = MemberRetriever(index, internal) if access == STAFF and internal is not None else index
         if not per_ip_day.allow(key) or not daily.take():
             observe.rejected("quota_reached")
             return JSONResponse(QUOTA_REACHED, status_code=429)
-        record = observe.QueryRecord(tracer, settings.generator_model, _retrieval_mode(index))
+        record = observe.QueryRecord(tracer, settings.generator_model, _retrieval_mode(index), access)
 
         def events() -> Iterator[str]:
             sections: dict[int, str] = {}
@@ -128,7 +153,7 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
             cited: list[int] = []
             try:
                 metered = observe.Metered(llm, record)
-                for event in answer_stream(question, body.project, index, metered, settings.top_k):
+                for event in answer_stream(question, body.project, retriever, metered, settings.top_k):
                     record.seen(event)
                     kind = event["type"]
                     if kind == "citations":
@@ -146,6 +171,7 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
                             "cited": [sections[n] for n in cited if n in sections],
                             "retrieval": _retrieval_mode(index),
                             "model": settings.generator_model,
+                            "access": access,
                             "commit": os.environ.get("RENDER_GIT_COMMIT", ""),
                         })
                         event = {**event, "answer_id": answer_id}
@@ -213,9 +239,38 @@ def build_app() -> FastAPI:
     llm = GroqClient(api_key=settings.require_llm_key(), model=settings.generator_model)
     bm25 = BM25Index.load(Path(settings.index_dir))
     store = _feedback_store(settings)
-    if settings.retrieval == "bm25":
-        return create_app(settings, bm25, llm, feedback_store=store)
-    return create_app(settings, _retriever(settings, bm25), llm, feedback_store=store)
+    verifier, load_embedder = _verifier(settings), _shared_embedder(settings)
+    # Restricted documents are loaded only when someone could be allowed to see them.
+    internal = None
+    if verifier is not None:
+        internal = load_internal(Path(settings.internal_dir), None if settings.retrieval == "bm25" else load_embedder,
+                                 settings.min_dense_score)
+    index = bm25 if settings.retrieval == "bm25" else _retriever(settings, bm25, load_embedder)
+    return create_app(settings, index, llm, feedback_store=store, verifier=verifier, internal=internal)
+
+
+def _verifier(settings: Settings) -> Verifier | None:
+    if not (settings.auth_issuer and settings.auth_audience):
+        return None
+    jwks = settings.auth_jwks_url or settings.auth_issuer.rstrip("/") + "/.well-known/jwks.json"
+    if not jwks.startswith("https://"):
+        raise ValueError("The signing keys must come from an https address.")
+    return Verifier(settings.auth_issuer, settings.auth_audience, jwks, settings.auth_role_claim, settings.auth_staff_role)
+
+
+def _shared_embedder(settings: Settings):
+    """One embedding model for both indexes; loading it twice would not fit the instance."""
+    lock, made = threading.Lock(), []
+
+    def load():
+        import rag.embed
+
+        with lock:
+            if not made:
+                made.append(rag.embed.Embedder(cache_dir=settings.model_cache_dir))
+        return made[0]
+
+    return load
 
 
 def _retriever(settings: Settings, bm25, load_embedder=None):

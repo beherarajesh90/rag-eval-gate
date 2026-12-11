@@ -8,6 +8,8 @@ export const UNREACHABLE_MESSAGE = "Could not reach the server. It may be waking
 export const UNAVAILABLE_MESSAGE = "The server is starting up or unavailable. Try again in a minute.";
 export const INVALID_MESSAGE = `Please enter a question of 1 to ${MAX_QUESTION_CHARS} characters.`;
 export const INTERRUPTED_MESSAGE = "The answer was interrupted. Please try again.";
+export const SIGNED_OUT_MESSAGE =
+  "Your sign-in was not accepted, so you are signed out. Sign in again, or ask again for a public answer.";
 export const NOT_CONFIGURED_MESSAGE =
   "This site is not connected to its backend (NEXT_PUBLIC_API_URL is not set at build time).";
 
@@ -32,7 +34,7 @@ export function isValidQuestion(question: string): boolean {
 export async function streamQuery(
   question: string,
   onEvent: (e: QueryEvent) => void,
-  opts: { apiUrl?: string; signal?: AbortSignal } = {},
+  opts: { apiUrl?: string; signal?: AbortSignal; token?: string | null; onUnauthorized?: () => void } = {},
 ): Promise<void> {
   if (!isValidQuestion(question)) return;
   if (!isConfigured(opts.apiUrl)) {
@@ -44,7 +46,7 @@ export async function streamQuery(
   try {
     response = await fetch(`${baseUrl(opts.apiUrl)}/query`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}) },
       body: JSON.stringify({ question }),
       signal: opts.signal,
     });
@@ -54,6 +56,11 @@ export async function streamQuery(
     return;
   }
 
+  if (response.status === 401) {
+    opts.onUnauthorized?.();
+    onEvent({ type: "error", message: SIGNED_OUT_MESSAGE });
+    return;
+  }
   if (response.status === 429) {
     let kind = "";
     try {

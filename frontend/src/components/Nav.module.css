@@ -30,3 +30,26 @@
     min-height: 44px;
   }
 }
+
+.account {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.account button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 10px;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .account button {
+    min-height: 44px;
+  }
+}

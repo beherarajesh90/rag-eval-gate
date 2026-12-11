@@ -115,6 +115,10 @@ Reproduce: `python -m evals.injection --env-file .env` and `python -m evals.inje
 
 Both post their table as a pull request comment. [Pull request #1](https://github.com/beherarajesh90/rag-eval-gate/pull/1) is a deliberate bad change: it raises the score a dense result needs from 0.64 to 0.80. All unit tests pass, the retrieval check fails on all three metrics (recall@4 0.845 to 0.714), and the smoke check fails because the changed passages have no cached answers. Both workflows also passed 10 reruns of one unchanged commit.
 
+## Restricted documents
+
+Signed-in staff can also search a small invented company handbook (`data/internal/`). It has its own index, searched only after the server has verified the token and its role, so an anonymous search cannot return it. Tests run every golden question as an anonymous caller and as a signed-in caller without the role, and check that the handbook is never searched. Sign-in is off on the live site until a provider is configured; the flow was tried locally with a stand-in provider. The handbook files are in this repository, so this shows access control in retrieval, not secrecy of the text. Setup: `docs/DEPLOYMENT.md`.
+
 ## Architecture
 
 ```mermaid
@@ -213,7 +217,7 @@ The local default is `RETRIEVAL=hybrid`; add `RETRIEVAL=dense` to `.env` to matc
 - **Next:**
   - P2: calibration of the judge against human labels on a held-out split, and the closed-book row.
   - P3: the nightly full run (the pull-request gate is built).
-  - P4: Turnstile; sending the traces to a collector (the app already emits them).
+  - P4: Turnstile; sending the traces to a collector (the app already emits them); configuring the sign-in provider for restricted documents (D27).
 - **Later:** the Lab's audit step (P3b), dense retrieval in the Lab.
 
 Checklist: `docs/TASKS.md`. Decisions and their trade-offs: `docs/DECISIONS.md`. Plan: `PLAN.md`.

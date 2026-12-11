@@ -450,10 +450,20 @@ The Lab now takes a link to a public page as well as a file. The visitor chooses
 
 The tests play the remote site with a server on 127.0.0.1 and an injected resolver, so none of them needs the internet. Because tests and code were written together, each guard was then removed in turn to see a test fail. One removal passed: the unwrapping of IPv4-mapped addresses, which this Python version also handles by itself; a case that only the unwrapping catches was added. A real fetch of a FastAPI docs page and refused fetches of loopback and the cloud metadata address were checked locally, in the browser too.
 
-## D21: request tracing (2026-12-11)
+## D26: request tracing (2026-12-11)
 
 The owner asked for the missing enterprise pieces. Tracing came first because it needs no account. FastAPI 0.165 already speaks OpenTelemetry, so the app configures that instead of adding its own HTTP instrumentation, and only adds the two spans the framework cannot know about: retrieval and generation.
 
 Reading the framework's code before switching it on turned up two defaults that would have leaked data to a tracing vendor: its log records include exception messages, and its spans include the request path, which for the Lab contains the id that is the only thing protecting an uploaded document. Both are off, with tests. A run of the real app against a local stand-in collector, with export switched on by environment variables only, showed the spans arriving and neither the question nor the session id among them.
 
 Without an account, the visible result is one log line per question with timings and token counts.
+
+## D27: access control (2026-12-11)
+
+The owner chose real sign-in for the next enterprise item. The server verifies OpenID Connect tokens and, for a staff role only, searches an invented company handbook beside the public docs. The handbook has its own index, so nothing about public retrieval moved.
+
+Measuring before settling the design changed it. The first version fused the two lists by rank, which on 7 of the 100 golden questions would have given half of a member's passages to weaker handbook text. Both sides use the same embedding model in production, so their cosines are comparable; merging by score leaves all 100 questions with their public results.
+
+Each guard in the token check was then removed in turn to see a test fail. One removal passed, because the test built its own retriever and so did not exercise the setting it claimed to; the test now goes through the same loader the server uses. The sign-in flow was run in a browser against a stand-in provider on this machine. A run against the real provider waits for the owner's account.
+
+The tracing entry above and its decision were first numbered D21, which already meant something else; they are D26.

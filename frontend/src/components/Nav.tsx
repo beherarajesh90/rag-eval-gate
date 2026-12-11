@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AuthControl } from "./AuthControl";
 import styles from "./Nav.module.css";
 
 const PAGES = [
@@ -29,6 +30,7 @@ export function Nav() {
           {site.label}
         </a>
       ))}
+      <AuthControl />
     </nav>
   );
 }

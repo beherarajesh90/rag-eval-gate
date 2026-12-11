@@ -39,6 +39,13 @@ class Settings:
     # Proxies that append to X-Forwarded-For after the real client (Render: 2). 0 = rightmost entry.
     trusted_proxy_hops: int = 0
     allowed_origin: str = "http://localhost:3000"
+    # Sign-in (D27): off unless both the issuer and the audience are set.
+    auth_issuer: str = ""
+    auth_audience: str = ""
+    auth_jwks_url: str = ""  # empty: the issuer's /.well-known/jwks.json
+    auth_role_claim: str = "https://rag-eval-gate/roles"
+    auth_staff_role: str = "staff"
+    internal_dir: str = "data/internal"
     index_dir: str = "index/bm25"
     chunks_path: str = "data/chunks.jsonl"
     # "hybrid" (BM25 + dense with RRF), "dense" (dense alone, BM25 as the fallback) or "bm25".
@@ -89,6 +96,12 @@ class Settings:
             lab_urls_per_day=int(get("LAB_URLS_PER_DAY", str(d.lab_urls_per_day))),
             trusted_proxy_hops=int(get("TRUSTED_PROXY_HOPS", str(d.trusted_proxy_hops))),
             allowed_origin=get("ALLOWED_ORIGIN", d.allowed_origin),
+            auth_issuer=get("AUTH_ISSUER", d.auth_issuer),
+            auth_audience=get("AUTH_AUDIENCE", d.auth_audience),
+            auth_jwks_url=get("AUTH_JWKS_URL", d.auth_jwks_url),
+            auth_role_claim=get("AUTH_ROLE_CLAIM", d.auth_role_claim),
+            auth_staff_role=get("AUTH_STAFF_ROLE", d.auth_staff_role),
+            internal_dir=get("INTERNAL_DIR", d.internal_dir),
             index_dir=get("INDEX_DIR", d.index_dir),
             chunks_path=get("CHUNKS_PATH", d.chunks_path),
             retrieval=retrieval,

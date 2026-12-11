@@ -18,7 +18,9 @@ As deployed (the README has the same picture as a diagram):
   GitHub Actions: retrieval-check (every PR, no secrets) · qdrant-keepalive (daily)
 ```
 
-Planned and not built yet: Turnstile, Langfuse tracing, the LLM judge, and the nightly answer evaluation (P2 to P4).
+Signed-in staff (optional, D27): the browser sends an access token with `/query`; `backend/auth.py` verifies it, and `rag/access.py` searches a second, in-process index of `data/internal/` beside the public one. Anonymous requests never touch that index.
+
+Planned and not built yet: Turnstile, sending traces to a collector, and the nightly answer evaluation (P3, P4).
 
 ## Repo layout
 

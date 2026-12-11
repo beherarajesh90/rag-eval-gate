@@ -181,7 +181,7 @@ The Qdrant code is the same for the local folder and for Qdrant Cloud; the envir
 
 ## Observability
 
-Every question writes one log line (`backend/observe.py`): status, a request id (also the `X-Request-ID` response header), retrieval mode, passages found and cited, time to retrieval, to the first token and in total, and the token usage Groq reports. Refused questions write their reason. No question, answer, link or address is recorded.
+Every question writes one log line (`backend/observe.py`): status, a request id (also the `X-Request-ID` response header), access level (public or staff), retrieval mode, passages found and cited, time to retrieval, to the first token and in total, and the token usage Groq reports. Refused questions write their reason. No question, answer, link or address is recorded.
 
 FastAPI's built-in OpenTelemetry support adds HTTP spans and metrics, and the app adds `rag.retrieve` and `rag.generate` spans. Nothing is exported until these environment variables are set on the host:
 
@@ -194,3 +194,38 @@ OTEL_EXPORTER_OTLP_HEADERS=<its authorization header>
 Langfuse accepts OTLP at `https://cloud.langfuse.com/api/public/otel` with `Authorization=Basic <base64 of public_key:secret_key>`; set `OTEL_METRICS_EXPORTER=none` too, as it takes traces. That has been read in its documentation, not tried: it needs an account. The export path was checked against a local stand-in collector.
 
 Two defaults are changed for privacy. FastAPI's log records carry exception messages, so they are off. Its spans carry the request path, which in the Lab holds the session id that guards a document, so only `/query`, `/feedback`, `/lab/documents` and `/lab/documents/url` are traced, and none with a query string.
+
+## Sign-in (optional, D27)
+
+Off by default. The backend turns it on when `AUTH_ISSUER` and `AUTH_AUDIENCE` are set; the site shows its sign-in button when the three `NEXT_PUBLIC_AUTH_*` values were set at build time. All of these are public identifiers, not secrets. The site uses no client secret.
+
+| Where | Name | Value |
+|---|---|---|
+| Render | `AUTH_ISSUER` | the `issuer` field of `https://<domain>/.well-known/openid-configuration`, copied exactly |
+| Render | `AUTH_AUDIENCE` | the API identifier |
+| Vercel | `NEXT_PUBLIC_AUTH_ISSUER` | the same issuer |
+| Vercel | `NEXT_PUBLIC_AUTH_CLIENT_ID` | the application's client id |
+| Vercel | `NEXT_PUBLIC_AUTH_AUDIENCE` | the same API identifier |
+
+`AUTH_JWKS_URL`, `AUTH_ROLE_CLAIM` and `AUTH_STAFF_ROLE` have defaults: the issuer's `/.well-known/jwks.json`, `https://rag-eval-gate/roles` and `staff`.
+
+Steps in Auth0 (the account is the owner's to create). The dashboard names below were not checked against its current screens.
+
+1. Create an application of type "Single Page Application". Set Allowed Callback URLs, Allowed Logout URLs and Allowed Web Origins to `https://rag-eval-gate-ivory.vercel.app/` (the web origin without the slash).
+2. Create an API with an identifier such as `https://rag-eval-gate-api`, signing with RS256. A short token lifetime (one hour or less) limits how long a removed role keeps working.
+3. Create a post-login Action and add it to the login flow:
+
+```js
+exports.onExecutePostLogin = async (event, api) => {
+  const roles = event.user.app_metadata && event.user.app_metadata.roles;
+  if (roles) api.accessToken.setCustomClaim("https://rag-eval-gate/roles", roles);
+};
+```
+
+4. Create your user and set its `app_metadata` to `{"roles": ["staff"]}`. Keep the role in `app_metadata`, which the user cannot edit, never in `user_metadata`. A person who signs up without the role sees public documents only; turning public sign-up off is optional tidiness.
+5. Add the values above on Render and Vercel, then redeploy both.
+6. Check: sign in on the live site, expect "Staff access", and ask "What must never be logged at Lanternfish?". Sign out and ask again; no handbook source may appear.
+
+Preview deployments are not registered addresses, so sign-in works on the production site only. If the provider publishes no logout endpoint, "Sign out" forgets the token but the provider's own session remains. Editing a handbook file needs `python -m rag.build_internal`; a test fails if the committed chunks are stale.
+
+The flow was run locally against a stand-in provider. It has not been run against Auth0.

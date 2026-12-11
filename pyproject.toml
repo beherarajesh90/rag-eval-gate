@@ -19,6 +19,7 @@ dependencies = [
   "python-multipart",
   "fastembed",
   "python-dotenv",
+  "pyjwt[crypto]",  # verifies sign-in tokens (D27)
 ]
 
 [project.optional-dependencies]

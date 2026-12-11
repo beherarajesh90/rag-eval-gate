@@ -52,6 +52,7 @@ class HybridRetriever:
         candidates: int = 20,
         rrf_k: int = 60,
         min_dense_score: float = MIN_DENSE_SCORE,
+        require_confidence: bool = False,
     ) -> None:
         self._bm25 = bm25
         opener = dense if dense is not None and not hasattr(dense, "search") else None
@@ -62,6 +63,8 @@ class HybridRetriever:
         self._candidates = candidates
         self._rrf_k = rrf_k
         self._min_dense_score = min_dense_score
+        # For a side collection: say nothing unless the match is close, rather than any shared word.
+        self._require_confidence = require_confidence
         self._embedder: Any = None
         self._state = "loading" if dense is not None else "off"
         self._reason = "embedding model loading" if dense is not None else "dense vectors unavailable"
@@ -104,19 +107,23 @@ class HybridRetriever:
         return {"retrieval": "bm25", "dense": self._state, "reason": self._reason}
 
     def search(self, query: str, k: int, project: str | None = None) -> list[Hit]:
+        return self.search_scored(query, k, project)[0]
+
+    def search_scored(self, query: str, k: int, project: str | None = None) -> tuple[list[Hit], bool]:
+        """The hits, and whether their scores are cosines (not BM25 or fused ranks)."""
         began = time.perf_counter()
-        hits = self._search(query, k, project)
+        hits, cosine = self._search(query, k, project)
         # Server-side latency without the question text (Render logs; no demo quota spent).
         log.info("retrieval %s %.1f ms, %d hits", self.status()["retrieval"], (time.perf_counter() - began) * 1000, len(hits))
-        return hits
+        return hits, cosine
 
-    def _search(self, query: str, k: int, project: str | None = None) -> list[Hit]:
+    def _search(self, query: str, k: int, project: str | None = None) -> tuple[list[Hit], bool]:
         lexical = self._bm25.search(query, max(k, self._candidates), project)
         if not lexical and not tokenize_query(query):
-            return []  # nothing searchable ("how?", "q"): dense alone would match noise
+            return [], False  # nothing searchable ("how?", "q"): dense alone would match noise
         embedder = self._embedder
         if embedder is None or self._dense is None:
-            return lexical[:k]
+            return lexical[:k], False
         try:
             vector = embedder.embed_query(query)
             # A remote vector store (Qdrant Cloud) can fail per query too.
@@ -124,10 +131,12 @@ class HybridRetriever:
         except Exception as e:
             self._query_failures += 1
             log.warning("dense retrieval failed (%d so far), answering with BM25: %s", self._query_failures, _describe(e))
-            return lexical[:k]
+            return lexical[:k], False
         confident = bool(semantic) and semantic[0].score >= self._min_dense_score
+        if self._require_confidence and not confident:
+            return [], True
         if not lexical and not confident:
-            return []  # nothing matches: let the pipeline abstain without an LLM call
+            return [], False  # nothing matches: let the pipeline abstain without an LLM call
         if not self._fuse:
-            return semantic[:k] if confident else lexical[:k]
-        return rrf([lexical, semantic], k, self._rrf_k)
+            return (semantic[:k], True) if confident else (lexical[:k], False)
+        return rrf([lexical, semantic], k, self._rrf_k), False

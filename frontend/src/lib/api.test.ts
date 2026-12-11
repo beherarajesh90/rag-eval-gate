@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   INTERRUPTED_MESSAGE,
+  SIGNED_OUT_MESSAGE,
   NOT_CONFIGURED_MESSAGE,
   isConfigured,
   QUOTA_MESSAGE,
@@ -130,5 +131,25 @@ describe("sendFeedback", () => {
     expect(await sendFeedback("id-1", "up", { apiUrl: API })).toBe("failed");
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("network")));
     expect(await sendFeedback("id-1", "up", { apiUrl: API })).toBe("failed");
+  });
+});
+
+describe("a signed-in question", () => {
+  it("sends the token, and only when there is one", async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => sseResponse(['data: {"type":"done"}\n\n']));
+    vi.stubGlobal("fetch", fetchMock);
+    await streamQuery("How?", () => {}, { apiUrl: API, token: "tok" });
+    await streamQuery("How?", () => {}, { apiUrl: API, token: null });
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer tok");
+    expect(fetchMock.mock.calls[1][1].headers).not.toHaveProperty("Authorization");
+  });
+
+  it("reports a refused token instead of answering as public without saying so", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ detail: "no" }, { status: 401 })));
+    const events: QueryEvent[] = [];
+    const onUnauthorized = vi.fn();
+    await streamQuery("How?", (e) => events.push(e), { apiUrl: API, token: "tok", onUnauthorized });
+    expect(events).toEqual([{ type: "error", message: SIGNED_OUT_MESSAGE }]);
+    expect(onUnauthorized).toHaveBeenCalled();
   });
 });

@@ -43,7 +43,7 @@ def candidates(records: Iterable[dict[str, Any]], *, existing_ids: set[str], gol
     out = []
     seen = set(golden_questions)
     for r in sorted(records, key=lambda r: r.get("created_at", "")):
-        if r.get("rating") != "down" or r["answer_id"] in existing_ids or norm(r["question"]) in seen:
+        if r.get("access", "public") != "public" or r.get("rating") != "down" or r["answer_id"] in existing_ids or norm(r["question"]) in seen:
             continue
         seen.add(norm(r["question"]))
         out.append({
