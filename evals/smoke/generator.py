@@ -27,7 +27,7 @@ class CachedGenerator:
         self._params = params
         self._cache = cache
         self._max_calls = max_calls
-        self._min_interval = min_interval  # Groq free tier: 8,000 tokens a minute; a request is about 1,300
+        self._min_interval = min_interval  # Groq free tier: 8,000 tokens a minute; a request is about 1,500
         self._sleep = sleep
         self.live_calls = 0
         self.cache_hits = 0

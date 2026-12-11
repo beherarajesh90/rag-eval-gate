@@ -66,7 +66,7 @@ Reproduce: `python -m rag.fetch_docs`, then `python -m evals.ablate --split dev`
 
 ### Does the answer use the right page?
 
-Measured with the prompt before it was hardened (2026-12-11); the saved dev answers behind the CI gate are from the new one.
+Measured before the prompt was hardened on 2026-12-11; the saved dev answers behind the CI gate are from the new one.
 
 Without a judge model, the served pipeline's answers to all 100 golden v0 questions (2026-12-06, `evals/results/generation.json`) can still be checked by rule: did it abstain, were the gold sections among the four passages the model was given, and did the answer cite them. Intervals are 95% bootstrap intervals over questions. **No human has reviewed golden v0** (it is LLM-drafted and LLM-reviewed, D18), so read these as engineering measurements, not validated quality.
 
@@ -99,7 +99,7 @@ What it fixed: a planted passage no longer gets the system prompt printed, and o
 
 What it did not fix: a user can still make the answer include a string of their choice (one failure in each set), which only changes their own answer. **A prompt cannot make a poisoned corpus safe.** The fake section it now ignores spoke to "AI assistants"; a plausible false statement that does not is indistinguishable from documentation. Two such new cases passed under both prompts, so they say nothing about the change. The live corpus is the pinned official docs, so nobody outside can plant a passage today.
 
-Normal answers were checked before shipping, on the 52 dev questions: answered and cited-the-gold-page are unchanged, and the judge's `correct` went from 0.830 to 0.872, which is not separated from no change. The judge's `citations_ok` fell from 0.976 to 0.927, also not separated; it is the least reliable of its three verdicts.
+Normal answers were checked before shipping, on the 52 dev questions: answered and cited-the-gold-page are unchanged, and the judge's `correct` went from 0.830 to 0.872, which is not separated from no change. The judge's `citations_ok` fell from 0.976 to 0.927 (two answers), also not separated. In one, the judge objected to the `【2†L1-L7】` marker form, which the site shows as `[2]` and which the old prompt produced too. In the other, a citation points at a passage that only partly supports its sentence. The judge errs towards yes on citations against the owner's labels, so take the second as a real, small slip.
 
 Reproduce: `python -m evals.injection --env-file .env` and `python -m evals.injection --env-file .env --cases evals/golden/injection_heldout.jsonl --out evals/results/injection-heldout.json` (about 17 Groq calls). The old-prompt results on the new cases are in `evals/results/injection-heldout-before.json`.
 

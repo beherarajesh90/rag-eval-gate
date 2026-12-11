@@ -88,7 +88,7 @@ Note on CORS: `ALLOWED_ORIGIN` takes a comma-separated list (trailing slashes ig
 
 ### Groq token use with the dense retriever (2026-12-10)
 
-52 dev questions, `openai/gpt-oss-120b`, usage read from the API's response: 68,460 tokens in total, mean 1,316 a request, largest 1,977. This is about 150 requests in the 200,000 tokens/day pool, and about 6 a minute against 8,000 tokens/minute. A full refresh of the smoke cache therefore costs about a third of the day, shared with the public demo, and must be paced at 10 seconds or more. At this size the live cap of 100 queries a day is about two thirds of the token pool.
+52 dev questions, `openai/gpt-oss-120b`, usage read from the API's response: 68,460 tokens in total, mean 1,316 a request, largest 1,977. This is about 150 requests in the 200,000 tokens/day pool, and about 6 a minute against 8,000 tokens/minute. A full refresh of the smoke cache therefore costs about a third of the day, shared with the public demo, and must be paced at 10 seconds or more. The hardened prompt of 2026-12-11 is about 200 tokens longer (estimated from the message text, not from API usage), so take about 1,500 a request: about 130 requests a day, 5 a minute, a full smoke refresh about two fifths of the day, and the live cap of 100 queries about three quarters of the pool.
 
 ### Render (backend host, verified 2026-12-02)
 

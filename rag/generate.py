@@ -39,7 +39,7 @@ _CITATION = re.compile(r"[\[【](\d+(?:\s*,\s*\d+)*)(?:†[^\]】]*)?[\]】]")
 
 
 # The marks that fence a passage; a passage that carried one could end its fence early.
-_FENCE = re.compile(r"</?passage\b[^>]*>", re.IGNORECASE)
+_FENCE = re.compile(r"<\s*/?\s*passage\b[^>]*>", re.IGNORECASE)
 
 
 def fit_context(hits: list[Hit], max_tokens: int = MAX_CONTEXT_TOKENS) -> list[Hit]:
