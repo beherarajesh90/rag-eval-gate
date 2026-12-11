@@ -186,7 +186,7 @@ Every LLM has read the FastAPI docs, so an LLM can answer many of these question
 
 ## Toward production
 
-Tracing, role-based access to restricted documents, a corpus update report, an uptime probe and a local load test are in place. What is still missing, and what would break first (the free model quota), is written down in [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md).
+Tracing, role-based access to restricted documents (sign-in off until a provider is configured), a corpus update report, an uptime probe and a local load test are in place. What is still missing, and what would break first (the free model quota), is written down in [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md).
 
 ## Run locally
 

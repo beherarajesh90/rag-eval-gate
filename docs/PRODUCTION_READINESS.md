@@ -17,7 +17,7 @@ This is a portfolio demo on free tiers. It is not enterprise software. The page 
 
 ## What breaks first
 
-**The model quota.** The generator runs on Groq's free tier: 8,000 tokens a minute and 200,000 a day for `openai/gpt-oss-120b`, shared by the live demo and the evaluations. A question measured 1,316 tokens on average, so about 6 questions a minute and 150 a day. Everything below is far above this ceiling.
+**The model quota.** The generator runs on Groq's free tier: 8,000 tokens a minute and 200,000 a day for `openai/gpt-oss-120b`, shared by the live demo and the evaluations. A question measured 1,316 tokens on average, so about 6 questions a minute and 150 a day. Everything below is far above this ceiling. [Groq's rate-limits page](https://console.groq.com/docs/rate-limits) listed these under the free plan on 2026-12-11. A third-party article reported a cut from 2026-12-14; the page showed no such notice, so check the account's Limits page after that date.
 
 **The single instance.** The free host has 512 MB of memory (about 310 MB in use), sleeps after 15 idle minutes and takes about a minute to wake. Rate limits, the daily cap, Lab documents and the answers that can be rated live in the process's memory, so a restart clears them and a second instance would not share them.
 

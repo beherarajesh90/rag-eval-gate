@@ -17,17 +17,21 @@ import urllib.request
 from collections.abc import Callable
 
 WAIT_SECONDS = 15
-TRIES = 16  # about four minutes: a cold start plus the embedding model load
+TRIES = 16
+CALL_TIMEOUT = 60
+# No new try after this long: a cold start plus the model load fits, and a hanging backend is
+# reported before the job's own ten-minute limit kills the run without a message.
+DEADLINE_SECONDS = 300
 
 
 def _health(url: str) -> dict:
-    with urllib.request.urlopen(url, timeout=90) as response:
+    with urllib.request.urlopen(url, timeout=CALL_TIMEOUT) as response:
         return json.load(response)
 
 
 def _page(url: str) -> int:
     try:
-        with urllib.request.urlopen(url, timeout=60) as response:
+        with urllib.request.urlopen(url, timeout=CALL_TIMEOUT) as response:
             return response.status
     except urllib.error.HTTPError as e:
         return e.code
@@ -35,19 +39,22 @@ def _page(url: str) -> int:
 
 def probe(api: str, site: str, *, health: Callable = _health, page: Callable = _page, tries: int = TRIES,
           sleep: Callable = time.sleep, clock: Callable = time.monotonic) -> tuple[bool, str]:
-    began, seen = clock(), "no answer"
+    began, seen, serving = clock(), "no answer", False
     for attempt in range(tries):
         if attempt:
             sleep(WAIT_SECONDS)
+            if clock() - began >= DEADLINE_SECONDS:
+                break
         try:
             body = health(f"{api}/health")
         except Exception as e:  # sleeping, deploying or down
             seen = type(e).__name__
             continue
         if body.get("status") == "ok" and body.get("chunks", 0) > 0 and body.get("retrieval") != "bm25":
+            serving = True
             break
         seen = body.get("reason") or f"unhealthy: {body}"
-    else:
+    if not serving:
         return False, f"backend not serving after {clock() - began:.0f} s: {seen}"
     status = page(site)
     if status != 200:

@@ -53,3 +53,17 @@ def test_a_broken_site_page_fails_even_with_a_healthy_backend():
 def test_an_answer_without_documents_is_not_healthy():
     (ok, _), _ = run({"status": "ok", "chunks": 0, "retrieval": "dense"})
     assert not ok
+
+
+def test_a_hanging_backend_is_given_up_in_time_to_report_it():
+    now, calls = [0.0], []
+
+    def health(url):
+        calls.append(url)
+        now[0] += 60  # every call hangs until its timeout
+        raise TimeoutError
+
+    ok, message = probe("https://api.example", "https://site.example", health=health, page=lambda url: 200,
+                        sleep=lambda s: now.__setitem__(0, now[0] + s), clock=lambda: now[0])
+    assert not ok and "TimeoutError" in message
+    assert len(calls) < 6 and now[0] <= 360  # well inside the job's ten minutes
