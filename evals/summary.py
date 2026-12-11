@@ -23,9 +23,13 @@ from evals.judge.schema import METRICS as JUDGE_METRICS
 from evals.judge.schema import read_examples
 from evals.metrics.stats import bootstrap_ci, paired_delta
 from evals.smoke.gate import GATED, REPORTED
+from rag.build_chunks import read_chunks
+from rag.fetch_docs import FASTAPI_SHA
 
 RESULTS = Path(__file__).resolve().parent / "results"
 TARGET = RESULTS.parents[1] / "frontend" / "src" / "data" / "evals-summary.json"
+# Shown in the site's sidebar on every page, so kept apart from the large summary.
+CORPUS_TARGET = TARGET.with_name("corpus.json")
 METRICS = ("recall@4", "mrr@10", "ndcg@10")
 STAGES = ("dense", "sparse", "fusion", "rerank")
 SERVED = "served"
@@ -208,19 +212,25 @@ def build_from_files(results: Path = RESULTS) -> dict[str, Any]:
                  judge=judge_summary(results.parent / "judge" / "v0"), gate=gate_summary(smoke, load("gate-demo.json")))
 
 
+def corpus_summary() -> dict[str, Any]:
+    """Which documents the deployed commit serves."""
+    return {"commit": FASTAPI_SHA, "passages": len(read_chunks(RESULTS.parents[1] / "data" / "chunks.jsonl"))}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Write the results summary for the /evals page.")
     parser.add_argument("--check", action="store_true", help="exit 1 if the committed summary is stale")
     args = parser.parse_args(argv)
-    text = json.dumps(build_from_files(), indent=1) + "\n"
-    target = TARGET
-    if args.check:
-        if not target.exists() or target.read_text(encoding="utf-8") != text:
-            print("frontend/src/data/evals-summary.json is stale: run python -m evals.summary and commit it", file=sys.stderr)
-            return 1
-        return 0
-    target.write_text(text, encoding="utf-8", newline="\n")
-    print(f"wrote {target.relative_to(RESULTS.parents[1])} ({len(text)} bytes)")
+    outputs = {TARGET: build_from_files(), CORPUS_TARGET: corpus_summary()}
+    for target, data in outputs.items():
+        text = json.dumps(data, indent=1) + "\n"
+        if args.check:
+            if not target.exists() or target.read_text(encoding="utf-8") != text:
+                print(f"frontend/src/data/{target.name} is stale: run python -m evals.summary and commit it", file=sys.stderr)
+                return 1
+            continue
+        target.write_text(text, encoding="utf-8", newline="\n")
+        print(f"wrote {target.name} ({len(text)} bytes)")
     return 0
 
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Nav } from "../components/Nav";
+import { Shell } from "../components/Shell";
+import corpus from "../data/corpus.json";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -22,8 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
-        <Nav />
-        {children}
+        <Shell corpus={corpus}>{children}</Shell>
       </body>
     </html>
   );

@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { getAuth } from "../lib/auth";
 import { useAuth } from "../lib/useAuth";
-import styles from "./Nav.module.css";
+import styles from "./Shell.module.css";
 
 const never = () => () => {};
 

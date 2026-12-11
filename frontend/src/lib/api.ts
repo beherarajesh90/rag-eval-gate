@@ -1,3 +1,4 @@
+import type { HealthBody } from "./health";
 import { parseSSE, type QueryEvent } from "./sse";
 
 export const MAX_QUESTION_CHARS = 500;
@@ -105,15 +106,15 @@ export async function streamQuery(
   }
 }
 
-/** True when the backend answers /health with JSON status "ok" (used for cold-start polling). */
-export async function checkHealth(apiUrl?: string): Promise<boolean> {
+/** The backend's /health report, or null while it does not answer with status "ok". */
+export async function fetchHealth(apiUrl?: string): Promise<HealthBody | null> {
   try {
     const response = await fetch(`${baseUrl(apiUrl)}/health`, { cache: "no-store" });
-    if (!response.ok) return false;
+    if (!response.ok) return null;
     const body = await response.json();
-    return body?.status === "ok";
+    return body?.status === "ok" ? body : null;
   } catch {
-    return false;
+    return null;
   }
 }
 

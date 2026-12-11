@@ -8,7 +8,7 @@ import {
   RATE_LIMITED_MESSAGE,
   UNAVAILABLE_MESSAGE,
   UNREACHABLE_MESSAGE,
-  checkHealth,
+  fetchHealth,
   sendFeedback,
   streamQuery,
 } from "./api";
@@ -105,14 +105,14 @@ describe("streamQuery", () => {
   });
 });
 
-describe("checkHealth", () => {
-  it("is true only for a JSON ok response", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ status: "ok", chunks: 3 })));
-    expect(await checkHealth(API)).toBe(true);
+describe("fetchHealth", () => {
+  it("returns the report only for a JSON ok response", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ status: "ok", chunks: 3, retrieval: "dense" })));
+    expect(await fetchHealth(API)).toMatchObject({ chunks: 3, retrieval: "dense" });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html/>", { status: 503 })));
-    expect(await checkHealth(API)).toBe(false);
+    expect(await fetchHealth(API)).toBeNull();
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("down")));
-    expect(await checkHealth(API)).toBe(false);
+    expect(await fetchHealth(API)).toBeNull();
   });
 });
 

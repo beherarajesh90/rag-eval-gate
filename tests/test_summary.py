@@ -147,3 +147,12 @@ def test_summary_carries_the_gate_baseline_and_the_bad_change_it_failed():
 def test_summary_without_judge_or_gate_inputs_omits_them():
     s = sm.build(*_tiny())
     assert "judge" not in s and "gate" not in s
+
+
+def test_the_site_gets_the_corpus_pin_from_the_committed_chunks():
+    from evals.summary import CORPUS_TARGET, corpus_summary
+    from rag.fetch_docs import FASTAPI_SHA
+
+    found = corpus_summary()
+    assert found["commit"] == FASTAPI_SHA and found["passages"] == 1193
+    assert json.loads(CORPUS_TARGET.read_text(encoding="utf-8")) == found, "stale: run python -m evals.summary"

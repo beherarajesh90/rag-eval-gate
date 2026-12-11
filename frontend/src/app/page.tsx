@@ -1,12 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
 import {
   MAX_QUESTION_CHARS,
   NOT_CONFIGURED_MESSAGE,
-  checkHealth,
-  isConfigured,
   isValidQuestion,
   sendFeedback,
   streamQuery,
@@ -15,15 +12,12 @@ import {
 import type { Citation } from "@/lib/sse";
 import { showWakeNote, type AskStatus } from "@/lib/wake";
 import { Answer } from "@/components/Answer";
+import { getHealth } from "@/lib/health";
+import { useHealth } from "@/lib/useHealth";
 import { getAuth } from "@/lib/auth";
 import { useAuth } from "@/lib/useAuth";
 import { EXAMPLES, findPreset, presetNote } from "@/lib/presets";
 import styles from "./page.module.css";
-
-type Server = "checking" | "ready" | "waking" | "unconfigured";
-
-const HEALTH_POLL_MS = 5000;
-const HEALTH_POLL_LIMIT = 36; // about 3 minutes
 
 export default function Home() {
   const [question, setQuestion] = useState("");
@@ -32,13 +26,13 @@ export default function Home() {
   const [cited, setCited] = useState<number[] | null>(null);
   const [status, setStatus] = useState<AskStatus>("idle");
   const [error, setError] = useState("");
-  const [server, setServer] = useState<Server>("checking");
   const abortRef = useRef<AbortController | null>(null);
   const [waitedMs, setWaitedMs] = useState(0);
   const [answerId, setAnswerId] = useState<string | null>(null);
   const [rated, setRated] = useState<Rating | "sending" | "failed" | null>(null);
   const [savedNote, setSavedNote] = useState<string | null>(null);
   const auth = useAuth();
+  const health = useHealth();
 
   // Tick while waiting for the first event, so a slow (sleeping) backend shows the wake note.
   useEffect(() => {
@@ -47,31 +41,6 @@ export default function Home() {
     const timer = setInterval(() => setWaitedMs(Date.now() - started), 500);
     return () => clearInterval(timer);
   }, [status]);
-
-  // Cold start: the free backend sleeps when idle. Poll /health until it answers.
-  useEffect(() => {
-    let cancelled = false;
-    let attempts = 0;
-    async function poll() {
-      if (!isConfigured()) {
-        setServer("unconfigured");
-        return;
-      }
-      while (!cancelled && attempts < HEALTH_POLL_LIMIT) {
-        attempts += 1;
-        if (await checkHealth()) {
-          if (!cancelled) setServer("ready");
-          return;
-        }
-        if (!cancelled) setServer("waking");
-        await new Promise((r) => setTimeout(r, HEALTH_POLL_MS));
-      }
-    }
-    poll();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   async function ask(q: string) {
     if (!isValidQuestion(q)) return;
@@ -108,7 +77,7 @@ export default function Home() {
       q,
       (event) => {
         if (abortRef.current !== controller) return; // a newer question owns the page
-        if (event.type !== "error") setServer("ready"); // a streamed event proves the backend is awake
+        if (event.type !== "error") getHealth().confirm(); // a streamed event proves the backend is awake
         switch (event.type) {
           case "citations":
             setCitations(event.items);
@@ -153,11 +122,10 @@ export default function Home() {
   return (
     <main className={styles.main}>
       <header className={styles.header}>
-        <h1>Ask the FastAPI docs</h1>
+        <h1>Assistant</h1>
         <p className={styles.sub}>
-          Answers come only from the FastAPI documentation, with numbered citations. If the docs don&apos;t cover it,
-          the assistant says so. <Link href="/evals">How well does it retrieve?</Link>{" "}
-          <Link href="/lab">Try the Ingestion Lab on your own document.</Link>
+          Answers come only from the FastAPI documentation, with numbered citations. If the documents don&apos;t cover a
+          question, the assistant says so.
         </p>
         {auth.role === "staff" && (
           <p className={styles.sub}>
@@ -165,12 +133,7 @@ export default function Home() {
             Lanternfish?&rdquo;
           </p>
         )}
-        <p className={styles.server} aria-live="polite">
-          {server === "checking" && "Checking server…"}
-          {server === "ready" && "Server ready"}
-          {server === "waking" && "Waking the server, which can take about a minute on the free tier…"}
-          {server === "unconfigured" && NOT_CONFIGURED_MESSAGE}
-        </p>
+        {health.phase === "unconfigured" && <p className={styles.error}>{NOT_CONFIGURED_MESSAGE}</p>}
       </header>
 
       <form onSubmit={onSubmit} className={styles.form}>
