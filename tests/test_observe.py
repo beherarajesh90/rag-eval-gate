@@ -123,3 +123,23 @@ def test_the_groq_client_reports_token_usage_from_the_last_chunk():
     assert list(client.stream([], on_usage=lambda p, c: seen.append((p, c)))) == ["a", "b"]
     assert seen == [(7, 2)] and GroqClient.reports_usage
     assert list(client.stream([])) == ["a", "b"]
+
+
+def test_a_sign_in_token_reaches_no_span():
+    from tests.test_auth import token, verifier
+
+    spans = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(spans))
+    client = TestClient(create_app(BASE, FakeIndex(), UsageLLM(), tracer_provider=provider, verifier=verifier(),
+                                   internal=FakeIndex()))
+    good, bad = token(), token(aud="https://other.example")
+    for t, expected in ((good, 200), (bad, 401)):
+        r = client.post("/query", json={"question": QUESTION}, headers={"Authorization": f"Bearer {t}"})
+        assert r.status_code == expected
+    finished = spans.get_finished_spans()
+    assert {"POST /query", "rag.generate"} <= {s.name for s in finished}  # the server span is really there
+    exported = "".join(s.to_json() for s in finished)  # names, attributes, events, status, resource
+    assert "staff" in exported
+    for t in (good, bad):
+        assert all(part not in exported for part in (t, *t.split(".")[1:]))
