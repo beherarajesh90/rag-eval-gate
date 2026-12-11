@@ -15,7 +15,7 @@ As deployed (the README has the same picture as a diagram):
                                                                │
                                        evals/promote_failure.py ◄┘  (local; drafts for the owner)
 
-  GitHub Actions: retrieval-check (every PR, no secrets) · qdrant-keepalive (daily)
+  GitHub Actions: retrieval-check and ci-smoke (every PR, no secrets) · qdrant-keepalive (daily) · corpus-watch (weekly)
 ```
 
 Signed-in staff (optional, D27): the browser sends an access token with `/query`; `backend/auth.py` verifies it, and `rag/access.py` searches a second, in-process index of `data/internal/` beside the public one. Anonymous requests never touch that index.

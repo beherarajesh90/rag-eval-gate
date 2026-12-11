@@ -37,13 +37,14 @@ AFTER_WRITE = """\
 Written by `--write`: data/chunks.jsonl, data/dense/, FASTAPI_SHA, data/SOURCES.md.
 
 Still to do, in this order:
-1. Relabel the broken gold items above and reread the changed ones (by hand).
-2. Set the new count and digest in tests/test_fastapi_snapshot.py, and the counts in data/SOURCES.md.
-3. `python -m evals.run_retrieval --systems bm25,hybrid,served --split all`, review, and commit the new baseline on its own.
-4. `python -m evals.summary`.
-5. Refresh the smoke caches and baseline (`python -m evals.smoke.run --env-file .env ...`): uses Groq and Gemini quota.
-6. `python -m evals.presets --env-file .env`: uses Groq quota.
-7. Upload the new collection before merging (docs/DEPLOYMENT.md, "Updating the corpus")."""
+1. `python -m rag.fetch_docs`, so data/raw/fastapi holds the new commit too.
+2. Relabel the broken gold items above and reread the changed ones (by hand).
+3. Set the new count and digest in tests/test_fastapi_snapshot.py, and the counts in data/SOURCES.md.
+4. `python -m evals.run_retrieval --systems bm25,hybrid,served --split all`, review, and commit the new baseline on its own.
+5. `python -m evals.summary`.
+6. Refresh the smoke caches and baseline (`python -m evals.smoke.run --env-file .env ...`): uses Groq and Gemini quota.
+7. `python -m evals.presets --env-file .env`: uses Groq quota.
+8. Upload the new collection before merging (docs/DEPLOYMENT.md, "Updating the corpus")."""
 
 
 def _pages(chunks: list[Chunk]) -> dict[str, list[tuple]]:
