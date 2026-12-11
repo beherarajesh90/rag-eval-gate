@@ -161,12 +161,13 @@ The Qdrant code is the same for the local folder and for Qdrant Cloud; the envir
 
 ## Ingestion Lab (P1b)
 
-`/lab` on the frontend calls three backend endpoints (`backend/lab.py`): `POST /lab/documents` (multipart field `file`), then `POST /lab/documents/{id}/chunks` and `POST /lab/documents/{id}/search`. No language model is called, so the Lab uses no Groq quota.
+`/lab` on the frontend calls four backend endpoints (`backend/lab.py`): `POST /lab/documents` (multipart field `file`) or `POST /lab/documents/url` (a link), then `POST /lab/documents/{id}/chunks` and `POST /lab/documents/{id}/search`. No language model is called, so the Lab uses no Groq quota.
 - What is kept: the loaded document and up to four chunkings with their BM25 indexes, in this process's memory, for at most 60 minutes, at most 20 documents (oldest evicted first). A restart or the free instance sleeping drops them all; the page then asks for the file again.
 - What is written: nothing by this code. Starlette spools a multipart upload over 1 MB to a temporary file for the length of the request and deletes it when the request ends. Logs record the loader, byte and character counts, section count and time, never the file name or text (a test checks this).
 - Limits: 5 MB per file (rejected from `Content-Length` before the body is read), 50 PDF pages (counted before extraction), 300,000 characters of extracted text; per client, 5 uploads a minute and 50 a day (`LAB_UPLOADS_PER_MINUTE`, `LAB_UPLOADS_PER_DAY`) and 60 chunk or search calls a minute (`LAB_CALLS_PER_MINUTE`), all separate from the chat's limits.
 - Memory, measured on Render after the deploy (2026-12-05): about 336 MB idle of a 537 MB (512 MiB) limit, so about 200 MB of headroom; three 300,000-character markdown documents, each chunked at fixed 16 and 64 tokens, raised it to 363 MB (about 9 MB per document). Each chunking took 1.2 to 2.7 s. At that rate about 20 large documents fill the headroom, roughly the 20-document cap; with four small-size chunkings per document (extrapolated, not measured) fewer than 10 could; lower `MAX_SESSIONS` or `CHUNKINGS_PER_SESSION` if restarts appear.
-- Not yet (D19): Turnstile, a parse-time limit, a memory cap, URL ingestion (waits for SSRF checks), dense retrieval.
+- Links (`backend/url_fetch.py`): http or https on ports 80 and 443, no user name in the URL; every address the host resolves to must be public, the connection goes to a checked address, and each of at most 3 redirects is checked again; at most 2 MB, uncompressed, within one 10-second deadline. Links count against the upload limits, plus 200 a day across all visitors (`LAB_URLS_PER_DAY`) and 2 at a time. The link, its host and its text are never logged. Accepted gap: the name lookup is bounded by the operating system's timeout, not by the deadline.
+- Not yet (D19): Turnstile, a parse-time limit, a memory cap, dense retrieval.
 - Needs `python-multipart` (pinned in `constraints.txt`): FastAPI cannot parse uploads without it.
 
 ## Stored feedback (P5)

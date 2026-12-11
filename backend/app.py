@@ -80,7 +80,7 @@ def create_app(settings: Settings, index: Index, llm: LLMClient, *, feedback_sto
                lab_sessions: LabSessions | None = None) -> FastAPI:
     app = FastAPI(title="rag-eval-gate", docs_url=None, redoc_url=None)
     # Added before CORS, so CORS wraps it and the browser can read a refusal.
-    app.add_middleware(BodyLimit, max_bytes=MAX_JSON_BYTES, paths=("/query", "/feedback"))
+    app.add_middleware(BodyLimit, max_bytes=MAX_JSON_BYTES, paths=("/query", "/feedback", "/lab/documents/url"))
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.allowed_origins),

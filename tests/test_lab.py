@@ -1,11 +1,13 @@
 """Ingestion Lab API (P1b): upload a document, chunk it, search it. No LLM, nothing stored."""
 
 import logging
+import threading
 from dataclasses import replace
 
 from fastapi.testclient import TestClient
 
 import backend.lab as lab
+from backend import url_fetch
 from backend.app import create_app
 from tests.pdf_fixtures import make_pdf
 from tests.test_app import BASE, ORIGIN, FakeIndex, FakeLLM
@@ -136,3 +138,105 @@ def test_document_text_never_reaches_the_logs(caplog):
     c.post(f"/lab/documents/{doc}/chunks", json=params)
     c.post(f"/lab/documents/{doc}/search", json={**params, "question": "SECRET-MARKER-42", "k": 3})
     assert "SECRET-MARKER-42" not in caplog.text and "secret-name" not in caplog.text
+
+
+def _from_url(client, url="https://docs.invalid/guide/"):
+    return client.post("/lab/documents/url", json={"url": url})
+
+
+def _serve(monkeypatch, data=HTML, content_type="text/html", final="https://docs.invalid/guide/", error=None):
+    asked = []
+
+    def fake(url, **kwargs):
+        asked.append(url)
+        if error:
+            raise error
+        return url_fetch.Fetched(data, content_type, final)
+
+    monkeypatch.setattr(url_fetch, "fetch", fake)
+    return asked
+
+
+def test_a_link_is_fetched_loaded_and_chunked(monkeypatch):
+    asked = _serve(monkeypatch)
+    client = _client()
+    r = _from_url(client)
+    assert r.status_code == 201 and asked == ["https://docs.invalid/guide/"]
+    body = r.json()
+    assert body["loader"] == "html" and "Alpha beta gamma." in body["text"] and "menu" not in body["text"]
+    assert client.post(f"/lab/documents/{body['id']}/chunks", json={}).status_code == 200
+
+
+def test_fetch_failures_become_plain_answers(monkeypatch):
+    for error, status in ((url_fetch.FetchError("No."), 422), (url_fetch.TooBig("Pages up to 2 MB."), 413)):
+        _serve(monkeypatch, error=error)
+        r = _from_url(_client())
+        assert r.status_code == status and r.json()["detail"] == str(error)
+    _serve(monkeypatch, content_type="image/png", final="https://docs.invalid/logo.png")
+    assert _from_url(_client()).status_code == 415
+
+
+def test_a_fetched_page_obeys_the_upload_limits(monkeypatch):
+    _serve(monkeypatch, data=("word " * (lab.MAX_TEXT_CHARS // 5 + 10)).encode(), content_type="text/plain")
+    assert _from_url(_client()).status_code == 413
+
+
+def test_an_inside_address_is_refused_by_the_real_fetcher():
+    for url in ("http://127.0.0.1/", "http://169.254.169.254/latest/meta-data/", "http://localhost/"):
+        r = _from_url(_client(), url)
+        assert r.status_code == 422 and r.json()["detail"] == url_fetch.NOT_ALLOWED
+
+
+def test_neither_the_link_nor_its_text_is_logged(monkeypatch, caplog):
+    _serve(monkeypatch, final="https://secret-host.invalid/private-path")
+    with caplog.at_level(logging.DEBUG, logger="backend"):
+        _from_url(_client(), "https://secret-host.invalid/private-path?token=abc")
+        _serve(monkeypatch, error=url_fetch.FetchError("No."))
+        _from_url(_client(), "https://secret-host.invalid/other")
+    assert "lab url" in caplog.text
+    for secret in ("secret-host", "private-path", "token=abc", "Alpha beta"):
+        assert secret not in caplog.text
+
+
+def test_links_count_against_the_upload_limit(monkeypatch):
+    _serve(monkeypatch)
+    client = _client(replace(BASE, lab_uploads_per_minute=2))
+    assert _upload(client).status_code == 201 and _from_url(client).status_code == 201
+    assert _from_url(client).status_code == 429
+
+
+def test_links_have_a_daily_cap_across_all_visitors(monkeypatch):
+    asked = _serve(monkeypatch)
+    client = _client(replace(BASE, lab_urls_per_day=1))
+    assert _from_url(client).status_code == 201
+    r = _from_url(client)
+    assert r.status_code == 429 and len(asked) == 1
+
+
+def test_only_a_few_links_are_fetched_at_once(monkeypatch):
+    inside, release = threading.Semaphore(0), threading.Event()
+
+    def slow(url, **kwargs):
+        inside.release()
+        release.wait(5)
+        return url_fetch.Fetched(HTML, "text/html", url)
+
+    monkeypatch.setattr(url_fetch, "fetch", slow)
+    client = _client(replace(BASE, lab_uploads_per_minute=20))
+    codes = []
+    waiting = [threading.Thread(target=lambda: codes.append(_from_url(client).status_code)) for _ in range(lab.URL_FETCHES_AT_ONCE)]
+    for t in waiting:
+        t.start()
+    for _ in waiting:
+        assert inside.acquire(timeout=5)
+    assert _from_url(client).status_code == 429
+    release.set()
+    for t in waiting:
+        t.join(5)
+    assert codes == [201] * lab.URL_FETCHES_AT_ONCE and _from_url(client).status_code == 201
+
+
+def test_a_huge_link_request_is_refused_before_it_is_read():
+    r = _client().post("/lab/documents/url", content=b'{"url": "' + b"a" * 20_000 + b'"}',
+                       headers={"Content-Type": "application/json"})
+    assert r.status_code == 413

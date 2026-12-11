@@ -4,6 +4,7 @@ import {
   LAB_RATE_LIMITED_MESSAGE,
   MAX_UPLOAD_BYTES,
   fetchChunks,
+  ingestUrl,
   searchDocument,
   uploadDocument,
 } from "./lab";
@@ -92,5 +93,26 @@ describe("fetchChunks and searchDocument", () => {
     vi.stubGlobal("fetch", fetchMock);
     await searchDocument("a/b", { ...params, question: "q", k: 5 }, { apiUrl: API });
     expect(fetchMock.mock.calls[0][0]).toBe(`${API}/lab/documents/a%2Fb/search`);
+  });
+});
+
+describe("ingestUrl", () => {
+  it("posts the trimmed link as JSON", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json(201, { id: "abc", loader: "html" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await ingestUrl("  https://docs.example/page  ", { apiUrl: API });
+    expect(r).toEqual({ ok: true, data: { id: "abc", loader: "html" } });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(`${API}/lab/documents/url`);
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body as string)).toEqual({ url: "https://docs.example/page" });
+  });
+
+  it("shows the server's reason when a link is refused", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json(422, { detail: "It must be a public web page." })));
+    expect(await ingestUrl("http://10.0.0.1/", { apiUrl: API })).toEqual({
+      ok: false,
+      error: "It must be a public web page.",
+    });
   });
 });

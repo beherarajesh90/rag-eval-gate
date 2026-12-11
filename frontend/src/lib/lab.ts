@@ -1,10 +1,11 @@
 /**
- * Client for the Ingestion Lab API (backend/lab.py): upload a document, chunk it, search it.
+ * Client for the Ingestion Lab API (backend/lab.py): upload a document or give a link, chunk it, search it.
  * Every function resolves to a Result and never throws.
  */
 import { NOT_CONFIGURED_MESSAGE, UNAVAILABLE_MESSAGE, UNREACHABLE_MESSAGE, isConfigured } from "./api";
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+export const MAX_URL_CHARS = 2048;
 export const ACCEPT = ".md,.markdown,.pdf,.html,.htm";
 export const TOO_BIG_MESSAGE = "Files up to 5 MB.";
 export const LAB_RATE_LIMITED_MESSAGE = "Too many Lab requests for now. Wait about a minute, then try again.";
@@ -80,6 +81,10 @@ export async function uploadDocument(file: File, opts: Opts = {}): Promise<Resul
 
 function postJson(body: unknown): RequestInit {
   return { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+}
+
+export function ingestUrl(url: string, opts: Opts = {}): Promise<Result<LabDocument>> {
+  return call<LabDocument>("/lab/documents/url", postJson({ url: url.trim() }), opts);
 }
 
 export function fetchChunks(id: string, params: ChunkParams, opts: Opts = {}): Promise<Result<Chunking>> {

@@ -4,7 +4,7 @@ Question answering over the FastAPI documentation with numbered citations, and a
 
 - **Live demo:** https://rag-eval-gate-ivory.vercel.app (free tier; the backend sleeps when idle and takes about a minute to wake)
 - **Results page:** [`/evals`](https://rag-eval-gate-ivory.vercel.app/evals), built from the committed results at deploy time
-- **Ingestion Lab:** [`/lab`](https://rag-eval-gate-ivory.vercel.app/lab): upload a markdown, PDF or HTML file and see how it is loaded, chunked by each strategy, and searched (BM25, no language model)
+- **Ingestion Lab:** [`/lab`](https://rag-eval-gate-ivory.vercel.app/lab): upload a markdown, PDF or HTML file, or give a link to a public page, and see how it is loaded, chunked by each strategy, and searched (BM25, no language model)
 - **Backend API:** https://rag-eval-gate-h3ln.onrender.com (`GET /health`, `POST /query` streaming Server-Sent Events, `POST /feedback`)
 
 ## What is measured, and what is not yet
@@ -214,7 +214,7 @@ The local default is `RETRIEVAL=hybrid`; add `RETRIEVAL=dense` to `.env` to matc
   - P2: calibration of the judge against human labels on a held-out split, and the closed-book row.
   - P3: the nightly full run (the pull-request gate is built).
   - P4: Turnstile, tracing.
-- **Later:** the Lab's audit step (P3b), URL ingestion with SSRF checks, dense retrieval in the Lab.
+- **Later:** the Lab's audit step (P3b), dense retrieval in the Lab.
 
 Checklist: `docs/TASKS.md`. Decisions and their trade-offs: `docs/DECISIONS.md`. Plan: `PLAN.md`.
 

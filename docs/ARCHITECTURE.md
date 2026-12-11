@@ -64,7 +64,7 @@ Every input format goes through one interface: a loader turns bytes into a `Docu
 
 - **Markdown:** sections at `#`, `##`, `###` outside fenced code (CommonMark fence rules); explicit heading ids (`{ #id }`, `{#id}`); optional front matter removal for uploads; FastAPI code includes resolved for the benchmark corpus.
 - **PDF** (pypdf): one section per page, linked as `file.pdf#page=N`; heading paths from the PDF outline; repeated header and footer lines removed; scanned PDFs load as empty documents with a warning; unreadable or password-protected files raise `LoadError`.
-- **HTML** (BeautifulSoup): main content only (`main`, `role=main`, largest `article`, else `body`); scripts, navigation, hidden elements and page furniture removed; sections at `h1`–`h3` built straight from the DOM, using element ids as anchors. No network access; URL fetching belongs to the Lab (P1b).
+- **HTML** (BeautifulSoup): main content only (`main`, `role=main`, largest `article`, else `body`); scripts, navigation, hidden elements and page furniture removed; sections at `h1`–`h3` built straight from the DOM, using element ids as anchors. The loader makes no network access; the Lab fetches links itself, behind the checks in `backend/url_fetch.py`.
 - `python -m rag.ingest <file>` prints what each stage did: loader, sections, chunk sizes, drops and warnings; `--strategy`, `--size`, `--overlap` and `--compare` show the chunking strategies.
 - The chat server never imports the PDF and HTML loaders at startup (a test enforces this), to keep memory low on Render.
 

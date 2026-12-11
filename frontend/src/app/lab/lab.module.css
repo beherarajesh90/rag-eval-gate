@@ -69,6 +69,17 @@
   width: 90px;
 }
 
+.link {
+  flex: 1;
+  min-width: min(240px, 100%);
+  font: inherit;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: inherit;
+}
+
 .question {
   flex: 1;
   min-width: min(240px, 100%);

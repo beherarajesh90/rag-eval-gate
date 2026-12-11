@@ -3,13 +3,16 @@
 import { useState, type FormEvent } from "react";
 import {
   ACCEPT,
+  MAX_URL_CHARS,
   fetchChunks,
+  ingestUrl,
   searchDocument,
   uploadDocument,
   type ChunkParams,
   type Chunking,
   type LabDocument,
   type LabHit,
+  type Result,
   type Strategy,
 } from "@/lib/lab";
 import styles from "./lab.module.css";
@@ -21,6 +24,7 @@ const DEFAULT_PARAMS: ChunkParams = { strategy: "heading", size: 256, overlap: 0
 
 export default function Lab() {
   const [file, setFile] = useState<File | null>(null);
+  const [link, setLink] = useState("");
   const [doc, setDoc] = useState<LabDocument | null>(null);
   const [params, setParams] = useState<ChunkParams>(DEFAULT_PARAMS);
   const [applied, setApplied] = useState<ChunkParams | null>(null);
@@ -39,15 +43,23 @@ export default function Lab() {
     setError(message);
   }
 
-  async function onUpload(e: FormEvent) {
+  function onUpload(e: FormEvent) {
     e.preventDefault();
-    if (!file) return;
+    if (file) void load(() => uploadDocument(file));
+  }
+
+  function onLink(e: FormEvent) {
+    e.preventDefault();
+    if (link.trim()) void load(() => ingestUrl(link));
+  }
+
+  async function load(send: () => Promise<Result<LabDocument>>) {
     setBusy("upload");
     setError("");
     setHits(null);
     setChunking(null);
     setApplied(null);
-    const r = await uploadDocument(file);
+    const r = await send();
     setBusy(null);
     if (!r.ok) return forget(r.error);
     setDoc(r.data);
@@ -85,13 +97,14 @@ export default function Lab() {
       <header>
         <h1>Ingestion Lab</h1>
         <p className={styles.sub}>
-          Upload a document and see the three steps before any answer is written: how it is <b>loaded</b>, how each
+          Upload a document or give a link, and see the three steps before any answer is written: how it is <b>loaded</b>, how each
           strategy <b>chunks</b> it, and which chunks a question <b>retrieves</b>. No language model is called.
         </p>
         <p className={styles.notice}>
-          Your file is processed in this server&apos;s memory only: not saved, not logged, and forgotten within an hour
-          (sooner if the free server sleeps). Please don&apos;t upload confidential material. Markdown, PDF or HTML, up
-          to 5 MB, 50 PDF pages and 300,000 characters of text.
+          Your document is processed in this server&apos;s memory only: not saved, not logged, and forgotten within an
+          hour (sooner if the free server sleeps). Please don&apos;t send confidential material. Markdown, PDF or HTML,
+          up to 5 MB for a file and 2 MB for a link, 50 PDF pages and 300,000 characters of text. A link is fetched by
+          this server, so it must be a public page that needs no sign-in.
         </p>
       </header>
 
@@ -102,6 +115,23 @@ export default function Lab() {
         <input id="lab-file" type="file" accept={ACCEPT} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         <button type="submit" disabled={!file || busy !== null}>
           {busy === "upload" ? "Uploading…" : "Upload"}
+        </button>
+      </form>
+      <form onSubmit={onLink} className={styles.upload}>
+        <label htmlFor="lab-url" className={styles.fieldLabel}>
+          Or a link
+        </label>
+        <input
+          id="lab-url"
+          type="url"
+          className={styles.link}
+          value={link}
+          maxLength={MAX_URL_CHARS}
+          placeholder="https://fastapi.tiangolo.com/tutorial/cors/"
+          onChange={(e) => setLink(e.target.value)}
+        />
+        <button type="submit" disabled={!link.trim() || busy !== null}>
+          {busy === "upload" ? "Loading…" : "Fetch"}
         </button>
       </form>
       {busy === "upload" && (

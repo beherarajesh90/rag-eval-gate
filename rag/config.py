@@ -35,6 +35,7 @@ class Settings:
     lab_uploads_per_minute: int = 5
     lab_uploads_per_day: int = 50
     lab_calls_per_minute: int = 60
+    lab_urls_per_day: int = 200
     # Proxies that append to X-Forwarded-For after the real client (Render: 2). 0 = rightmost entry.
     trusted_proxy_hops: int = 0
     allowed_origin: str = "http://localhost:3000"
@@ -85,6 +86,7 @@ class Settings:
             lab_uploads_per_minute=int(get("LAB_UPLOADS_PER_MINUTE", str(d.lab_uploads_per_minute))),
             lab_uploads_per_day=int(get("LAB_UPLOADS_PER_DAY", str(d.lab_uploads_per_day))),
             lab_calls_per_minute=int(get("LAB_CALLS_PER_MINUTE", str(d.lab_calls_per_minute))),
+            lab_urls_per_day=int(get("LAB_URLS_PER_DAY", str(d.lab_urls_per_day))),
             trusted_proxy_hops=int(get("TRUSTED_PROXY_HOPS", str(d.trusted_proxy_hops))),
             allowed_origin=get("ALLOWED_ORIGIN", d.allowed_origin),
             index_dir=get("INDEX_DIR", d.index_dir),

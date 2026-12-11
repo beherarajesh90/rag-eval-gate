@@ -1,16 +1,17 @@
 """Ingestion Lab API (P1b, D14): upload a document, see how it loads, chunks and retrieves.
 
 POST /lab/documents                  multipart `file` (.md, .pdf, .html): load report and text
+POST /lab/documents/url              {url}: the same, for a public web page (backend/url_fetch.py)
 POST /lab/documents/{id}/chunks      {strategy, size, overlap}: chunks and chunk statistics
 POST /lab/documents/{id}/search      {question, strategy, size, overlap, k}: BM25 hits
 
 No LLM is called and nothing is stored: a document lives in this process's memory for up
 to 60 minutes, or until newer uploads evict it, or until the free instance sleeps. Logs
-record only sizes, counts and timings, never the file name or its text. The session id
+record only sizes, counts and timings, never the file name, a link or the text. The session id
 (random, 128 bits or more) is the only access control, and there is no list endpoint.
 
 Uploads over 1 MB are spooled by Starlette to a temporary file for the length of the
-request; it is deleted when the request ends. URL ingestion waits for SSRF checks.
+request; it is deleted when the request ends.
 """
 
 from __future__ import annotations
@@ -32,7 +33,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from starlette.datastructures import UploadFile
 
-from backend.limits import SlidingWindowLimiter
+from backend import url_fetch
+from backend.limits import DailyCap, SlidingWindowLimiter
 from rag.bm25 import BM25Index
 from rag.chunk import approx_tokens
 from rag.chunk_stats import chunk_stats
@@ -49,10 +51,15 @@ MAX_TEXT_CHARS = 300_000
 SESSION_TTL_SECONDS = 60 * 60
 MAX_SESSIONS = 20
 CHUNKINGS_PER_SESSION = 4
+URL_FETCHES_AT_ONCE = 2  # each holds a worker thread and a page in memory for up to 10 seconds
 RATE_LIMITED = {"error": "rate_limited"}
 
 Strategy = Literal["heading", "fixed", "recursive"]
 ChunkKey = tuple[str, int, int]
+
+
+class UrlParams(BaseModel):
+    url: str = Field(min_length=1, max_length=url_fetch.MAX_URL_CHARS)
 
 
 class ChunkParams(BaseModel):
@@ -160,6 +167,18 @@ def lab_router(settings: Any, sessions: LabSessions, key_of: Callable[[Request],
     uploads = SlidingWindowLimiter(settings.lab_uploads_per_minute, 60)
     uploads_day = SlidingWindowLimiter(settings.lab_uploads_per_day, 24 * 60 * 60)
     calls = SlidingWindowLimiter(settings.lab_calls_per_minute, 60)
+    # Visitors' addresses can be rotated, so links also have a limit that none of them can raise.
+    urls_day = DailyCap(settings.lab_urls_per_day)
+    fetching = threading.BoundedSemaphore(URL_FETCHES_AT_ONCE)
+
+    async def _load(data: bytes, filename: str) -> tuple[str, Document]:
+        try:
+            doc = await run_in_threadpool(load_upload, data, filename)
+        except TooLarge as e:
+            raise HTTPException(413, str(e)) from e
+        except LoadError as e:
+            raise HTTPException(422, str(e)) from e
+        return sessions.put(doc), doc
 
     def _found(sid: str, p: ChunkParams):
         try:
@@ -191,14 +210,36 @@ def lab_router(settings: Any, sessions: LabSessions, key_of: Callable[[Request],
         if PurePosixPath(filename).suffix.lower() not in SUPPORTED:
             raise HTTPException(415, "Supported files: .md, .markdown, .pdf, .html, .htm.")
         began = time.perf_counter()
-        try:
-            doc = await run_in_threadpool(load_upload, data, filename)
-        except TooLarge as e:
-            raise HTTPException(413, str(e)) from e
-        except LoadError as e:
-            raise HTTPException(422, str(e)) from e
-        sid = sessions.put(doc)
+        sid, doc = await _load(data, filename)
         log.info("lab upload: %s, %d bytes, %d chars, %d sections, %.0f ms", doc.report.loader, len(data),
+                 len(doc.text), len(doc.sections), (time.perf_counter() - began) * 1000)
+        return _doc_json(sid, doc)
+
+    @router.post("/documents/url", status_code=201)
+    async def from_url(p: UrlParams, request: Request):
+        key = key_of(request)
+        if not uploads.allow(key) or not uploads_day.allow(key) or not urls_day.take():
+            return JSONResponse(RATE_LIMITED, status_code=429, headers={"Retry-After": "60"})
+        if not fetching.acquire(blocking=False):
+            return JSONResponse(RATE_LIMITED, status_code=429, headers={"Retry-After": "10"})
+        began = time.perf_counter()
+
+        def fetch() -> url_fetch.Fetched:
+            try:
+                return url_fetch.fetch(p.url)
+            finally:
+                fetching.release()  # here, so a visitor who leaves cannot free the slot while the fetch runs
+
+        try:
+            page = await run_in_threadpool(fetch)
+        except url_fetch.FetchError as e:
+            log.info("lab url: not fetched (%s), %.0f ms", type(e).__name__, (time.perf_counter() - began) * 1000)
+            raise HTTPException(413 if isinstance(e, url_fetch.TooBig) else 422, str(e)) from e
+        suffix = url_fetch.suffix_for(page.content_type, page.url)
+        if suffix is None:
+            raise HTTPException(415, "That link is not a web page, PDF or markdown file.")
+        sid, doc = await _load(page.data, url_fetch.filename_for(page.url, suffix))
+        log.info("lab url: %s, %d bytes, %d chars, %d sections, %.0f ms", doc.report.loader, len(page.data),
                  len(doc.text), len(doc.sections), (time.perf_counter() - began) * 1000)
         return _doc_json(sid, doc)
 
